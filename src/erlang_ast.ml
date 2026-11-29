@@ -158,7 +158,7 @@ let pr_module = function
   | {name = m; exports = e; locals = fns} ->
      pr_mod_preamble m ++
        pr_exports e ++
-       pr_toplevels fns
+       pr_toplevels (List.rev fns)
 
 let e_atom_literal a = ELit (EAtom (Atom a))
 

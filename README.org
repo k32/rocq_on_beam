@@ -16,3 +16,21 @@ make dunestrap
 dune build -p rocq-runtime,coq-core,rocq-core
 dune install --prefix=${HOME}/.local/ rocq-runtime coq-core rocq-core
 #+end_src
+
+* Not supported
+
+** Mutually-recursive closures
+
+[[https:rocq-prover.org/doc/V9.2.0/refman/language/core/inductive.html#recursive-functions-fix][I.e.:]]
+
+#+begin_src Rocq
+Definition ... :=
+  fix f1 ... := ...
+  with f2 ... := ...
+  with f2 ... := ...
+  for ...
+#+end_src
+
+...There's no efficient way to implement them in Erlang.
+Thankfully, this feature is seldom used.
+Regular =let fix='es and top-level mutually-recursive definitions are supported.

@@ -260,8 +260,8 @@ let rec ml_to_erlang ctx bound_to all_ast =
   | MLdummy kill_reason ->
      tr_kill_reason kill_reason
   | MLaxiom axiom ->
-     (* Other languages translate as a runtime exception. We probably don't
-        want that *)
+     (* Other languages translate this as a runtime exception. We
+        probably don't want that *)
      panic ctx (str "AXIOM TO BE REALIZED " ++ str axiom)
   | MLmagic ast ->
      (* Type coersion, e.g. [Object.magic] in OCaml. This is NOP in Erlang *)

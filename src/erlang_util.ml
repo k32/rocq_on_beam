@@ -46,18 +46,14 @@ let push_defn mod_path exported (defn : e_defn) ctx =
   let m = (match ModPath.Map.find_opt mod_path ctx.modules with
            | Some m ->
               {m with
-                exports = if exported then
-                            exp () :: m.exports
-                          else
-                            m.exports;
+                exports = if exported then exp () :: m.exports
+                          else m.exports;
                 locals = defn :: m.locals
               }
            | None ->
               { name = erl_mod_name mod_path;
-                exports = if exported then
-                            [exp ()]
-                          else
-                            [];
+                exports = if exported then [exp ()]
+                          else [];
                 locals = [defn]
           }) in
   {ctx with modules = ModPath.Map.add mod_path m ctx.modules}

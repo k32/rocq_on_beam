@@ -10,14 +10,14 @@
   -compile(no_auto_import).
   -export(['bar'/1, 'hi'/0]).
   
+  'hi'() ->
+    {'S', 'O'}.
+  
   'bar'(_a@0) ->
     case 'struct.m':'foo'(_a@0) of
       {'pair', _@1, _x@2} ->
         'Corelib.Init.Nat':'add'(_x@2, _x@2)
     end.
-  
-  'hi'() ->
-    {'S', 'O'}.
   
   -module('Corelib.Init.Nat').
   -compile(no_auto_import).
