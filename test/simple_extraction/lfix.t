@@ -1,0 +1,51 @@
+Extract:
+
+  $ rocq compile -I ../../../install/default/lib/ lfix.v
+  File "./lfix.v", line 26, characters 0-45:
+  Warning: Setting extraction output directory by default to
+  "$TESTCASE_ROOT".
+  Use "Set Extraction Output Directory" or command line option
+  "-output-directory" to set a different directory for extracted files to
+  appear in. [extraction-default-directory,extraction,default]
+
+  $ cat lfix.gluerl
+  -module('lfix').
+  -compile(no_auto_import).
+  -export(['t_lfix_captures'/1, 't_is_odd'/1]).
+  
+  't_is_odd'(_a@0) ->
+    (fun _fix@1(_odd@2, _n@3) ->
+       case _n@3 of
+         'O' ->
+           _odd@2;
+         {'S', _a@4} ->
+           _fix@1('Corelib.Init.Datatypes':'negb'(_odd@2), _a@4)
+       end
+     end)('false', _a@0).
+  
+  't_lfix_captures'(_x@0) ->
+    _v@1 = 'Corelib.Init.Nat':'add'(_x@0, _x@0),
+    (fun _fix@2(_n@3) ->
+       case _n@3 of
+         'O' ->
+           'Corelib.Init.Nat':'add'(_x@0, _v@1);
+         {'S', _a@4} ->
+           _v@5 = 'Corelib.Init.Nat':'add'('Corelib.Init.Nat':'add'(_x@0, _v@1),
+                                           _a@4),
+           'Corelib.Init.Nat':'add'('Corelib.Init.Nat':'add'(_x@0, _v@5),
+                                    _fix@2(_a@4))
+       end
+     end)(_x@0).
+  
+
+
+
+FIXME: use proper unglue
+  $ for i in $(ls | grep gluerl); do mv $i $(basename $i).erl; done
+
+
+Compile:
+
+  $ touch extr.hrl
+
+  $ erlc +no_error_module_mismatch *.erl

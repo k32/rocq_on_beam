@@ -123,9 +123,7 @@ let push_lams ctx ast =
 let push_var id ctx =
   let fresh = ctx_fresh_id ctx in
   let evar = Var (mlvar_to_name id, fresh) in
-  ( evar
-  , {ctx with scope = evar :: ctx.scope}
-  )
+  evar, {ctx with scope = evar :: ctx.scope}
 
 let rec push_vars ctx vars =
   let rec go ctx acc = function
@@ -142,13 +140,6 @@ let push_n_vars name n ctx =
   let rec ids n = if n > 0 then name :: ids (n - 1)
                   else [] in
   push_vars ctx (ids n)
-
-let push_fix ctx =
-  let fresh = ctx_fresh_id ctx in
-  let evar = Var ("@fix", fresh) in
-  ( evar,
-    {ctx with scope = evar :: ctx.scope}
-  )
 
 let label_of_global (r : global) : Id.t =
   match r.glob with
@@ -196,7 +187,9 @@ let loc_arity ctx idx =
   | Some a ->
      a
   | None ->
-     panic ctx (str "Reference to an unknown local function " ++ pr_var var)
+     let lvars = List.map fst (EVarMap.to_list !(ctx.local_arity)) in
+     panic ctx (str "Reference to an unknown local function " ++ pr_var var ++
+                  fnl () ++ str "Context: " ++ prlist_with_sep pr_comma pr_var lvars)
 
 let is_local {this_function = this} gl =
   let m = Table.modpath_of_r gl in
@@ -229,8 +222,7 @@ let rec tr_pattern ctx evars = function
      | l ->
         EPTuple (tag :: List.map (fun i -> EPVar i) l)
 
-let rec ml_to_erlang ctx bound_to all_ast =
-  match all_ast with
+let rec ml_to_erlang ctx bound_to = function
   | MLcons (tp, gl, args) ->
      tr_constructor ctx gl args
   | MLtuple elems ->
@@ -251,10 +243,10 @@ let rec ml_to_erlang ctx bound_to all_ast =
      EVar (lookup_var ctx idx)
   | MLglob gl ->
      tr_global ctx gl
-  | MLfix  (i, ids, defs) ->
-     unsup "MLfix"
-  | MLlam (_, _) ->
-     tr_lam ctx bound_to all_ast
+  | MLfix (i, ids, defs) ->
+     fst (tr_fix ctx bound_to i ids defs)
+  | MLlam (_, _) as lam ->
+     fst (tr_lam ctx bound_to lam)
   | MLexn str ->
      tr_exception str
   | MLdummy kill_reason ->
@@ -268,21 +260,39 @@ let rec ml_to_erlang ctx bound_to all_ast =
      ml_to_erlang ctx None ast
   | MLstring pstr ->
      ELit (EBinary (String.to_bytes (Pstring.to_string pstr)))
-  | MLparray (asts, ast) ->
-     unsup "MLparray"
+  | MLparray (asts, _) ->
+     (* Array is translated into a tuple: *)
+     ETuple (List.map (ml_to_erlang ctx None) (Array.to_list asts))
 
 and tr_case ctx bound_to tp scrutinee branches =
   ECase (ml_to_erlang ctx None scrutinee,
          List.map (tr_branch ctx) (Array.to_list branches))
 
+and tr_fix ctx bound_to i ids defs =
+  if Array.length ids = 1 && i = 0 then
+    let id, ctx = (match bound_to with
+                   | Some v -> v, ctx
+                   | None -> push_var (Id (Id.of_string "fix")) ctx) in
+    (* Add function itself into the scope - that requires shifting the
+       de Brujin indices: *)
+    let ctx = {ctx with scope = id :: ctx.scope } in
+    let ast = ast_lift 1 defs.(0) in
+    (* Compute and add arity of the fixpoint into the context: *)
+    let (ctx, vars, ast) = push_lams ctx ast in
+    let arity = List.length vars in
+    push_loc_arity id (Some arity) ctx;
+    (* Create it: *)
+    EFix (id, vars, ml_to_erlang ctx None ast), arity
+  else
+    panic ctx (str "Mutual local fixpoints are not supported")
+
 and tr_lam ctx bound_to ast =
   let (ctx, vars, ast) = push_lams ctx ast in
+  let arity = List.length vars in
   (match bound_to with
-   | None ->
-      ()
-   | Some var ->
-      push_loc_arity var (Some (List.length vars)) ctx);
-  EFun (vars, ml_to_erlang ctx None ast)
+   | None -> ()
+   | Some var -> push_loc_arity var (Some arity) ctx);
+  EFun (vars, ml_to_erlang ctx None ast), arity
 
 and tr_global ctx gl =
   (* TODO: distinguish global / local fun references - this is
@@ -308,7 +318,7 @@ and tr_app ctx callee args =
     | MLglob gl when is_custom gl ->
        let str = find_custom gl in
        let (m, f, arity) = parse_erl_mfa ctx str in
-       (ECallG (Atom m, Atom f, arity), arity)
+       ECallG (Atom m, Atom f, arity), arity
     | MLglob gl ->
        let arity = gl_arity ctx gl in
        (match is_local ctx gl with
@@ -319,7 +329,7 @@ and tr_app ctx callee args =
            let t = (Atom (ModPath.to_string m),
                     Atom (global_name gl),
                     arity) in
-           (ECallG t, arity))
+           ECallG t, arity)
     | MLrel var ->
        let arity = (match loc_arity ctx var with
                     | Some a ->
@@ -330,6 +340,12 @@ and tr_app ctx callee args =
                           *assuming* it to be properly uncurried. *)
                        List.length args) in
        (ECallV (lookup_var ctx var), arity)
+    | MLlam (_, _) as lam ->
+       let lam, arity = tr_lam ctx None lam in
+       ECallExpr lam, arity
+    | MLfix (i, ids, defs) ->
+       let fix, arity = tr_fix ctx None i ids defs in
+       ECallExpr fix, arity
     | what ->
        panic ctx (str "Unsupported type of callee " ++ str (mlconstr_name what))
   in

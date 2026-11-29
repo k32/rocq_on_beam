@@ -7,4 +7,5 @@
        eta.v
        mutual_fix.v
        struct.v
-       custom.v))
+       custom.v
+       lfix.v))

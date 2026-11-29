@@ -32,6 +32,7 @@ and e_callee =
   | ECallL of e_local
   | ECallG of e_global
   | ECallV of var
+  | ECallExpr of e_ast
 
 and e_ast =
   | ELit of e_literal
@@ -98,11 +99,6 @@ let rec pr_pattern = function
      let pr_assoc (k, v) = pr_pattern k ++ str " := " ++ pr_pattern v in
      hv 2 (str "#{" ++ prlist_with_sep pr_comma pr_assoc l ++ str "}")
 
-let pr_callee = function
-  | ECallL (f, _) -> pr_atom f
-  | ECallG (m, f, _) -> h (pr_atom m ++ str ":" ++ pr_atom f)
-  | ECallV v -> pr_var v
-
 let pr_block preamble body =
   h (v 2 (preamble ++ cut () ++ body) ++
        fnl () ++ str "end" ++ cut ())
@@ -133,6 +129,12 @@ let rec pr_ast = function
   | EFix (name, args, body) ->
      let preamble = str "fun " ++ pr_var name ++ surround (prlist_with_sep pr_comma pr_var args) ++ str " ->" in
      pr_block preamble (pr_ast body)
+
+and pr_callee = function
+  | ECallL (f, _) -> pr_atom f
+  | ECallG (m, f, _) -> h (pr_atom m ++ str ":" ++ pr_atom f)
+  | ECallV v -> pr_var v
+  | ECallExpr a -> surround (pr_ast a)
 
 let pr_toplevel = function
   | {name; args; ast} ->
