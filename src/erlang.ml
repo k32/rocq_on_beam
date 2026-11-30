@@ -41,7 +41,6 @@ type loc_arity = (int option) EVarMap.t
 
 (* Context used during translation of top-level functions *)
 type ctx = {
-    table : Table.t;
     (* Arities of previously extracted top-level definitions *)
     top_arity : int KerName.Map.t;
     (* Local lambda arities *)
@@ -386,8 +385,7 @@ and tr_kill_reason = function
 
 let decl_to_erlang ar_map table gl ast tp =
   let name = label_of_global gl in
-  let ctx = { table;
-              top_arity = ar_map;
+  let ctx = { top_arity = ar_map;
               local_arity = ref EVarMap.empty;
               this_function = gl;
               var_ctr = ref 0;
