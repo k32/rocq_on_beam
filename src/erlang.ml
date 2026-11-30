@@ -10,9 +10,6 @@ open Common
 open Erlang_ast
 open Erlang_util
 
-(* FIXME: This guy should be gone in the final product *)
-let unsup what = ELit (EAtom (Atom ("Not supported: " ^ what)))
-
 (* Format constructor name for debugging *)
 let mlconstr_name = function
   | MLcons (_, _, _) -> "MLcons"

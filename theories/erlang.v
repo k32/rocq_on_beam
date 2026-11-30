@@ -32,3 +32,5 @@ Definition yield {env : Env} : unit :=
   end.
 
 Extract Constant yield => "erlang:yield/0".
+
+Extract Inductive unit => "ok" [ "ok" ].
