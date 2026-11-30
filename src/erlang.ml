@@ -194,18 +194,49 @@ let is_local {this_function = this} gl =
   else
     Some m
 
-let tr_constr_tag ctx gl = EAtom (Atom (Id.to_string (label_of_global gl)))
+(* How to extract a constructor tag *)
+type constr_tag_t =
+  | CTLit of e_literal (* Constructor tag is a literal *)
+  | CTErase            (* Constructor tag is erased - term is extracted as a bare tuple *)
+  | CTNil              (* [] *)
+  | CTCons             (* [ | ] *)
+
+let tr_constr_tag ctx gl =
+  if is_custom gl then
+    let cust = find_custom gl in
+    if cust = "'erase" then
+      CTErase
+    else if cust = "'nil" then
+      CTNil
+    else if cust = "'cons" then
+      CTCons
+    else
+      CTLit (EAtom (Atom cust))
+  else
+    CTLit (EAtom (Atom (Id.to_string (label_of_global gl))))
 
 (* Translate a match pattern.
    [evars] is a list of Erlang variables bound by the original top level branch *)
 let rec tr_pattern ctx evars = function
   | Pcons (gl, args) ->
-     let tag = EPLit (tr_constr_tag ctx gl) in
-     (match args with
-      | [] ->
-         tag
-      | l ->
-         EPTuple (tag :: List.map (tr_pattern ctx evars) l))
+     let tag = tr_constr_tag ctx gl in
+     (match tag, args with
+      | CTErase, [] ->
+         EPTuple []
+      | CTErase, _ ->
+         EPTuple (List.map (tr_pattern ctx evars) args)
+      | CTNil, [] ->
+         EPLit ENil
+      | CTNil, _ ->
+         panic ctx (str "Too many args are passed to [] constructor - invalid Extract Inductive")
+      | CTCons, [a; b] ->
+         EPCons (tr_pattern ctx evars a, tr_pattern ctx evars b)
+      | CTCons, _ ->
+         panic ctx (str "Invalid args are passed to [|] constructor - invalid Extract Inductive")
+      | CTLit tag, [] ->
+         EPLit tag
+      | CTLit tag, _ ->
+         EPTuple (EPLit tag :: List.map (tr_pattern ctx evars) args))
   | Ptuple elems ->
      EPTuple (List.map (tr_pattern ctx evars) elems)
   | Prel idx ->
@@ -361,12 +392,24 @@ and tr_app ctx callee args =
                  surround (prlist_with_sep pr_comma pr_ast eargs))
 
 and tr_constructor ctx gl args =
-  let tag = ELit (tr_constr_tag ctx gl) in
-  match args with
-  | [] ->
-     tag
-  | l ->
-     ETuple (tag :: List.map (ml_to_erlang ctx None) l)
+  let tag = tr_constr_tag ctx gl in
+  match tag, args with
+  | CTErase, [] ->
+     ETuple []
+  | CTErase, _ ->
+     ETuple (List.map (ml_to_erlang ctx None) args)
+  | CTNil, [] ->
+     ELit ENil
+  | CTNil, _ ->
+     panic ctx (str "Too many args are passed to [] constructor - invalid Extract Inductive")
+  | CTCons, [a; b] ->
+     ECons (ml_to_erlang ctx None a, ml_to_erlang ctx None b)
+  | CTCons, _ ->
+     panic ctx (str "Invalid args are passed to [|] constructor - invalid Extract Inductive")
+  | CTLit tag, [] ->
+     ELit tag
+  | CTLit tag, _ ->
+     ETuple (ELit tag :: List.map (ml_to_erlang ctx None) args)
 
 and tr_exception str =
   let callee = ECallG ((Atom "erlang"), (Atom "error"), 1) in
