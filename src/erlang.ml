@@ -115,9 +115,9 @@ let push_lams ctx ast =
        let ctx = {ctx with scope = evar :: ctx.scope} in
        go ctx (evar :: vars) ast
     | ast ->
-       (vars, ctx, ast) in
-  let (vars, ctx, ast) = go ctx [] ast in
-  (ctx, List.rev vars, ast)
+       vars, ctx, ast in
+  let vars, ctx, ast = go ctx [] ast in
+  ctx, List.rev vars, ast
 
 (* Add a new variable into the context *)
 let push_var id ctx =
@@ -130,10 +130,10 @@ let rec push_vars ctx vars =
     | [] ->
        (acc, ctx)
     | v :: l ->
-       let (ev, ctx) = push_var v ctx in
+       let ev, ctx = push_var v ctx in
        go ctx (ev :: acc) l in
-  let (evars, ctx) = go ctx [] vars in
-  (List.rev evars, ctx)
+  let evars, ctx = go ctx [] vars in
+  List.rev evars, ctx
 
 let push_n_vars name n ctx =
   let name = Id (Id.of_string name) in
@@ -232,7 +232,7 @@ let rec ml_to_erlang ctx bound_to = function
   | MLfloat netyx ->
      ELit (EFloat netyx)
   | MLletin (ident, val_ast, in_ast) ->
-     let (v, ctx') = push_var ident ctx in
+     let v, ctx' = push_var ident ctx in
      let value = ml_to_erlang ctx (Some v) val_ast in
      ELet (v, value, ml_to_erlang ctx' None in_ast)
   | MLapp (callee, args) ->
@@ -278,7 +278,7 @@ and tr_fix ctx bound_to i ids defs =
     let ctx = {ctx with scope = id :: ctx.scope } in
     let ast = ast_lift 1 defs.(0) in
     (* Compute and add arity of the fixpoint into the context: *)
-    let (ctx, vars, ast) = push_lams ctx ast in
+    let ctx, vars, ast = push_lams ctx ast in
     let arity = List.length vars in
     push_loc_arity id (Some arity) ctx;
     (* Create it: *)
@@ -287,7 +287,7 @@ and tr_fix ctx bound_to i ids defs =
     panic ctx (str "Mutual local fixpoints are not supported")
 
 and tr_lam ctx bound_to ast =
-  let (ctx, vars, ast) = push_lams ctx ast in
+  let ctx, vars, ast = push_lams ctx ast in
   let arity = List.length vars in
   (match bound_to with
    | None -> ()
@@ -307,17 +307,17 @@ and tr_global ctx gl =
      ELit (EFunRefL (Atom f, a))
 
 and tr_branch ctx (vars, pat, ast) =
-  let (evars, ctx) = push_vars ctx vars in
+  let evars, ctx = push_vars ctx vars in
   ( tr_pattern ctx evars pat
   , ml_to_erlang ctx None ast
   )
 
 and tr_app ctx callee args =
-  let (callee, arity) =
+  let callee, arity =
     match callee with
     | MLglob gl when is_custom gl ->
        let str = find_custom gl in
-       let (m, f, arity) = parse_erl_mfa ctx str in
+       let m, f, arity = parse_erl_mfa ctx str in
        ECallG (Atom m, Atom f, arity), arity
     | MLglob gl ->
        let arity = gl_arity ctx gl in
@@ -355,7 +355,7 @@ and tr_app ctx callee args =
     EApply (callee, eargs)
   else if delta > 0 then
     (* η-abstraction *)
-    let (vars, _) = push_n_vars "eta" delta ctx in
+    let vars, _ = push_n_vars "eta" delta ctx in
     let evars = List.map (fun i -> EVar i) vars in
     EFun (vars, EApply (callee, List.append eargs evars))
   else
@@ -396,7 +396,7 @@ let decl_to_erlang ar_map table gl ast tp =
               var_ctr = ref 0;
               scope = []
             } in
-  let (ctx, vars, ast) = push_lams ctx ast in
+  let ctx, vars, ast = push_lams ctx ast in
   List.iter (fun v -> push_loc_arity v None ctx) vars;
   { name = Atom (Id.to_string name);
     args = vars;
