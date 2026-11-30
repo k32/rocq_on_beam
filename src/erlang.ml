@@ -194,11 +194,13 @@ let is_local {this_function = this} gl =
   else
     Some m
 
+let tr_constr_tag ctx gl = EAtom (Atom (Id.to_string (label_of_global gl)))
+
 (* Translate a match pattern.
    [evars] is a list of Erlang variables bound by the original top level branch *)
 let rec tr_pattern ctx evars = function
   | Pcons (gl, args) ->
-     let tag = EPLit (EAtom (Atom (Id.to_string (label_of_global gl)))) in
+     let tag = EPLit (tr_constr_tag ctx gl) in
      (match args with
       | [] ->
          tag
@@ -359,7 +361,7 @@ and tr_app ctx callee args =
                  surround (prlist_with_sep pr_comma pr_ast eargs))
 
 and tr_constructor ctx gl args =
-  let tag = ELit (EAtom (Atom (Id.to_string (label_of_global gl)))) in
+  let tag = ELit (tr_constr_tag ctx gl) in
   match args with
   | [] ->
      tag
