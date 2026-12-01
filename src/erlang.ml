@@ -41,8 +41,6 @@ type loc_arity = (int option) EVarMap.t
 
 (* Context used during translation of top-level functions *)
 type ctx = {
-    (* Arities of previously extracted top-level definitions *)
-    top_arity : int KerName.Map.t;
     (* Local lambda arities *)
     local_arity : loc_arity ref;
     (* Function that is being extracted: *)
@@ -168,21 +166,20 @@ let is_exported {glob = gl} =
      true
 
 let push_arity gl ast (gctx : gctx) =
-  let am = gctx.top_arity in
   let rec go acc = function
     | MLlam (_, ast) ->
        go (acc + 1) ast
     | _ ->
        acc in
   let arity = go 0 ast in
-  am := KerName.Map.add (Table.repr_of_r gl) arity !am;
+  Arity.push (Table.repr_of_r gl) arity;
   gctx
 
 let push_loc_arity var arity {local_arity = l} =
   l := EVarMap.add var arity !l
 
 let gl_arity ctx gl =
-  match KerName.Map.find_opt (Table.repr_of_r gl) ctx.top_arity with
+  match Arity.lookup (Table.repr_of_r gl) with
   | Some a ->
      a
   | None ->
@@ -445,10 +442,9 @@ and tr_kill_reason = function
 
 (** Extraction of top-level definitions *)
 
-let decl_to_erlang ar_map table gl ast tp =
+let decl_to_erlang table gl ast tp =
   let name = label_of_global gl in
-  let ctx = { top_arity = ar_map;
-              local_arity = ref EVarMap.empty;
+  let ctx = { local_arity = ref EVarMap.empty;
               this_function = gl;
               var_ctr = ref 0;
               scope = []
@@ -465,7 +461,7 @@ let tr_top_fun mod_path gl ast tp (gctx : gctx) =
   then
     gctx
   else
-    let east = decl_to_erlang !(gctx.top_arity) (State.get_table gctx.state) gl ast tp in
+    let east = decl_to_erlang (State.get_table gctx.state) gl ast tp in
     push_defn mod_path (is_exported gl) east gctx
 
 let tr_decl gctx mod_path = function

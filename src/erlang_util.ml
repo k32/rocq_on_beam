@@ -21,21 +21,37 @@ module EVarMap = Map.Make(EVar)
 
 type e_mod_map = e_module ModPath.Map.t
 
-type top_arity_map = int KerName.Map.t
+(** Global cache of top-level functions' arity *)
+module Arity =
+struct
+  open Summary
+
+  module Map = KerName.Map
+
+  type t = int KerName.Map.t
+
+  let empty : t = Map.empty
+
+  let table = Summary.local_ref ~name:"erlang_arity" empty
+
+  let push name arity =
+    table := Map.add name arity !table
+
+  let lookup name = KerName.Map.find_opt name !table
+
+  let debug () =
+    let f (k, ar) = Pp.(str (KerName.debug_to_string k) ++ str " of " ++ int ar) in
+    Feedback.msg_info Pp.(hv 0 (prlist_with_sep pr_comma f (Map.bindings !table)))
+end
 
 (** "Global" context used for recursive extraction *)
-
 type gctx = {
     state : State.t;
-    top_arity : top_arity_map ref;
     modules : e_mod_map;
 }
 
-let gl_top_arity : top_arity_map ref = ref KerName.Map.empty
-
 let new_gctx state =
   { state = state;
-    top_arity = gl_top_arity;
     modules = ModPath.Map.empty
   }
 

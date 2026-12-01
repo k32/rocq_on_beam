@@ -2,12 +2,13 @@
 open Extraction_plugin
 open Stdarg
 open Libnames
-
-let global = Procq.Constr.global
+open Erlang_util
+open Pp
 }
 
 DECLARE PLUGIN "rocq_on_beam"
 
-{
-open Erlang
-}
+VERNAC COMMAND EXTEND ErlangExtractionFile CLASSIFIED AS QUERY
+| [ "Erlang" "List" "Arity" ]
+  -> { Arity.debug () }
+END
