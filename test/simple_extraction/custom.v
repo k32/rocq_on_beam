@@ -1,5 +1,6 @@
 (* Test extraction of external functions *)
 Declare ML Module "rocq_on_beam".
+
 Require Extraction.
 Extraction Language Erlang.
 
@@ -10,4 +11,26 @@ Extract Constant plus => "erlang:+/2".
 
 Definition t_call_custom a := a + a.
 
-Recursive Extraction t_call_custom.
+Definition t_call_custom_eta a := plus (a + 1).
+
+Extract Inductive prod => "prod" ["'erase"].
+
+Definition constr_pair {T : Type} (a : T) := (a, a).
+
+Definition match_pair {T : Type} (p : T * T) :=
+  let (a, _) := p in
+  a.
+
+Extract Inductive list => "list" ["'nil" "'cons"].
+
+Definition constr_list {T : Type} (a : T) := [a; a; a].
+
+Definition mylen {T : Type} (l : list T) :=
+  let fix go len l := match l with
+                      | [] => len
+                      | _ :: l => go (S len) l
+                      end in
+  go 0 l.
+
+Set Extraction Output Directory ".".
+Separate Extraction t_call_custom t_call_custom_eta constr_pair match_pair constr_list mylen.

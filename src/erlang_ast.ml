@@ -92,7 +92,7 @@ let rec pr_pattern = function
   | EPLit l -> pr_literal l
   | EPVar v -> pr_var v
   | EPCons (hd, tl) ->
-     str "[" ++ pr_pattern hd ++ pr_spcbar () ++ pr_pattern tl ++ str "]"
+     hv 1 (str "[" ++ pr_pattern hd ++ pr_spcbar () ++ pr_pattern tl ++ str "]")
   | EPTuple l ->
      hv 1 (str "{" ++ prlist_with_sep pr_comma pr_pattern l ++ str "}")
   | EPMap l ->

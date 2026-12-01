@@ -221,38 +221,36 @@ let tr_constr_tag ctx gl =
    [evars] is a list of Erlang variables bound by the original top level branch *)
 let rec tr_pattern ctx evars = function
   | Pcons (gl, args) ->
-     let tag = tr_constr_tag ctx gl in
-     begin match tag, args with
-      | CTErase, [] ->
-         EPTuple []
-      | CTErase, _ ->
-         EPTuple (List.map (tr_pattern ctx evars) args)
-      | CTNil, [] ->
-         EPLit ENil
-      | CTNil, _ ->
-         panic ctx (str "Too many args are passed to [] constructor - invalid Extract Inductive")
-      | CTCons, [a; b] ->
-         EPCons (tr_pattern ctx evars a, tr_pattern ctx evars b)
-      | CTCons, _ ->
-         panic ctx (str "Invalid args are passed to [|] constructor - invalid Extract Inductive")
-      | CTLit tag, [] ->
-         EPLit tag
-      | CTLit tag, _ ->
-         EPTuple (EPLit tag :: List.map (tr_pattern ctx evars) args)
-     end
+     tr_cons_destr ctx evars gl args
+  | Pusual gl ->
+     tr_cons_destr ctx evars gl evars
   | Ptuple elems ->
      EPTuple (List.map (tr_pattern ctx evars) elems)
   | Prel idx ->
      EPVar (lookup_var ctx idx)
   | Pwild ->
      EPWildcard
-  | Pusual gl ->
-     let tag = EPLit (EAtom (Atom (global_name gl))) in
-     match evars with
-     | [] ->
-        tag
-     | l ->
-        EPTuple (tag :: List.map (fun i -> EPVar i) l)
+
+and tr_cons_destr ctx evars gl args =
+  let tag = tr_constr_tag ctx gl in
+  begin match tag, args with
+  | CTErase, [] ->
+     EPTuple []
+  | CTErase, _ ->
+     EPTuple (List.map (tr_pattern ctx evars) args)
+  | CTNil, [] ->
+     EPLit ENil
+  | CTNil, _ ->
+     panic ctx (str "Too many args are passed to [] constructor - invalid Extract Inductive")
+  | CTCons, [a; b] ->
+     EPCons (tr_pattern ctx evars a, tr_pattern ctx evars b)
+  | CTCons, _ ->
+     panic ctx (str "Invalid args are passed to [|] constructor - invalid Extract Inductive")
+  | CTLit tag, [] ->
+     EPLit tag
+  | CTLit tag, _ ->
+     EPTuple (EPLit tag :: List.map (tr_pattern ctx evars) args)
+  end
 
 let rec ml_to_erlang ctx bound_to = function
   | MLcons (tp, gl, args) ->
@@ -341,7 +339,8 @@ and tr_global ctx gl =
      ELit (EFunRefL (Atom f, a))
 
 and tr_branch ctx (vars, pat, ast) =
-  let evars, ctx = push_vars ctx vars in
+  let _, ctx = push_vars ctx vars in
+  let _, evars = List.fold_left_map (fun i _ -> i - 1, Prel i) (List.length vars) vars in
   ( tr_pattern ctx evars pat
   , ml_to_erlang ctx None ast
   )
