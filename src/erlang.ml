@@ -81,17 +81,19 @@ let mlvar_to_name = function
        ""
 
 let parse_erl_mfa ctx s =
-  (* FIXME: handle atom escaping *)
+  (* FIXME: handle atom escaping when splitting by : *)
   let panic () = panic ctx (str s ++ str " is not a valid Erlang m:f/a") in
   match String.split_last ~sep:"/" s with
   | Some (mf, a) ->
-     (match int_of_string_opt a with
-      | Some a ->
-         (match String.split_first ~sep:":" mf with
-          | Some (m, f) -> (m, f, a)
-          | None -> panic ())
-      | None ->
-         panic ())
+     begin match int_of_string_opt a with
+     | Some a ->
+        begin match String.split_first ~sep:":" mf with
+        | Some (m, f) -> (m, f, a)
+        | None -> panic ()
+        end
+     | None ->
+        panic ()
+     end
   | None ->
      panic ()
 
@@ -220,7 +222,7 @@ let tr_constr_tag ctx gl =
 let rec tr_pattern ctx evars = function
   | Pcons (gl, args) ->
      let tag = tr_constr_tag ctx gl in
-     (match tag, args with
+     begin match tag, args with
       | CTErase, [] ->
          EPTuple []
       | CTErase, _ ->
@@ -236,7 +238,8 @@ let rec tr_pattern ctx evars = function
       | CTLit tag, [] ->
          EPLit tag
       | CTLit tag, _ ->
-         EPTuple (EPLit tag :: List.map (tr_pattern ctx evars) args))
+         EPTuple (EPLit tag :: List.map (tr_pattern ctx evars) args)
+     end
   | Ptuple elems ->
      EPTuple (List.map (tr_pattern ctx evars) elems)
   | Prel idx ->
@@ -299,9 +302,10 @@ and tr_case ctx bound_to tp scrutinee branches =
 
 and tr_fix ctx bound_to i ids defs =
   if Array.length ids = 1 && i = 0 then
-    let id, ctx = (match bound_to with
-                   | Some v -> v, ctx
-                   | None -> push_var (Id (Id.of_string "fix")) ctx) in
+    let id, ctx = begin match bound_to with
+                  | Some v -> v, ctx
+                  | None -> push_var (Id (Id.of_string "fix")) ctx
+                  end in
     (* Add function itself into the scope - that requires shifting the
        de Brujin indices: *)
     let ctx = {ctx with scope = id :: ctx.scope } in
@@ -318,9 +322,10 @@ and tr_fix ctx bound_to i ids defs =
 and tr_lam ctx bound_to ast =
   let ctx, vars, ast = push_lams ctx ast in
   let arity = List.length vars in
-  (match bound_to with
-   | None -> ()
-   | Some var -> push_loc_arity var (Some arity) ctx);
+  begin match bound_to with
+  | None -> ()
+  | Some var -> push_loc_arity var (Some arity) ctx
+  end;
   EFun (vars, ml_to_erlang ctx None ast), arity
 
 and tr_global ctx gl =
@@ -350,7 +355,7 @@ and tr_app ctx callee args =
        ECallG (Atom m, Atom f, arity), arity
     | MLglob gl ->
        let arity = gl_arity ctx gl in
-       (match is_local ctx gl with
+       begin match is_local ctx gl with
         | None ->
            let t = (Atom (global_name gl), arity) in
            (ECallL t, arity)
@@ -358,16 +363,18 @@ and tr_app ctx callee args =
            let t = (Atom (ModPath.to_string m),
                     Atom (global_name gl),
                     arity) in
-           ECallG t, arity)
+           ECallG t, arity
+       end
     | MLrel var ->
-       let arity = (match loc_arity ctx var with
+       let arity = begin match loc_arity ctx var with
                     | Some a ->
                        a
                     | None ->
                        (* This is a callback passed in an argument of the toplevel definition.
                           We don't have the data to check its arity -
                           *assuming* it to be properly uncurried. *)
-                       List.length args) in
+                       List.length args
+                   end in
        (ECallV (lookup_var ctx var), arity)
     | MLlam (_, _) as lam ->
        let lam, arity = tr_lam ctx None lam in
@@ -477,13 +484,14 @@ let pp_decl state mldecl =
 
 let rec tr_struct1 mod_path (ctx : gctx) = function
   | _, SEdecl d ->
-     (match d with
-      | Dterm (_, _, _) ->
-         tr_decl ctx mod_path d
-      | Dfix (_, _, _) ->
-         tr_decl ctx mod_path d
-      | _ ->
-         ctx)
+     begin match d with
+     | Dterm (_, _, _) ->
+        tr_decl ctx mod_path d
+     | Dfix (_, _, _) ->
+        tr_decl ctx mod_path d
+     | _ ->
+        ctx
+     end
   | _, SEmodule {ml_mod_expr = MEstruct (mod_path, m)} ->
      let f i gctx = tr_struct1 mod_path i gctx in
      List.fold_left f ctx m
