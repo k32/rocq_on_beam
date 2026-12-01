@@ -156,6 +156,17 @@ let global_name (r : global) =
   | None -> s
   | Some code -> s ^ "_" ^ code
 
+let is_exported {glob = gl} =
+  (* TODO: there's a hook that allows to capture the definition's
+     locality and other attributes - use it after introducing the
+     object *)
+  match gl with
+  | GlobRef.ConstRef c ->
+     true
+  | _ ->
+     (* Should not happen, but err on the safe side *)
+     true
+
 let push_arity gl ast (gctx : gctx) =
   let am = gctx.top_arity in
   let rec go acc = function
@@ -455,8 +466,7 @@ let tr_top_fun mod_path gl ast tp (gctx : gctx) =
     gctx
   else
     let east = decl_to_erlang !(gctx.top_arity) (State.get_table gctx.state) gl ast tp in
-    (* FIXME: exported *)
-    push_defn mod_path true east gctx
+    push_defn mod_path (is_exported gl) east gctx
 
 let tr_decl gctx mod_path = function
   | Dind _ ->

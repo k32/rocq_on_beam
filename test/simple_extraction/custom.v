@@ -11,6 +11,7 @@ Extract Constant plus => "erlang:+/2".
 
 Definition t_call_custom a := a + a.
 
+#[local]
 Definition t_call_custom_eta a := plus (a + 1).
 
 Extract Inductive prod => "prod" ["'erase"].
