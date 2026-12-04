@@ -43,6 +43,8 @@ Extract Inductive sumbool => "boolean()" [ "true" "false" ].
 Extract Inductive sumor => "rocq_shim:option()" [ "value" "undefined" ].
 Extract Inductive sum => "rocq_shim:sum()" [ "left" "right" ].
 
+Extract Constant length => "erlang:length/1".
+
 (* TODO: support infix in AST *)
 (* Extract Inlined Constant andb => "andalso". *)
 (* Extract Inlined Constant orb => "orelse". *)

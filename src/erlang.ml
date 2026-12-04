@@ -353,45 +353,47 @@ and tr_branch ctx (vars, pat, ast) =
   , ml_to_erlang ctx None ast
   )
 
+and tr_callee ctx args = function
+  | MLglob gl when is_custom gl ->
+     let str = find_custom gl in
+     let m, f, arity = parse_erl_mfa ctx str in
+     ECallG (Atom m, Atom f, arity), arity
+  | MLglob gl ->
+     let arity = gl_arity ctx gl in
+     begin match is_local ctx gl with
+      | None ->
+         let t = (Atom (global_name gl), arity) in
+         (ECallL t, arity)
+      | Some m ->
+         let t = (Atom (ModPath.to_string m),
+                  Atom (global_name gl),
+                  arity) in
+         ECallG t, arity
+     end
+  | MLrel var ->
+     let arity = begin match loc_arity ctx var with
+                  | Some a ->
+                     a
+                  | None ->
+                     (* This is a callback passed in an argument of the toplevel definition.
+                        We don't have the data to check its arity -
+                        *assuming* it to be properly uncurried. *)
+                     List.length args
+                 end in
+     (ECallV (lookup_var ctx var), arity)
+  | MLlam (_, _) as lam ->
+     let lam, arity = tr_lam ctx None lam in
+     ECallExpr lam, arity
+  | MLfix (i, ids, defs) ->
+     let fix, arity = tr_fix ctx None i ids defs in
+     ECallExpr fix, arity
+  | MLmagic ast ->
+     tr_callee ctx args ast
+  | what ->
+     panic ctx (str "Unsupported type of callee " ++ str (mlconstr_name what))
+
 and tr_app ctx callee args =
-  let callee, arity =
-    match callee with
-    | MLglob gl when is_custom gl ->
-       let str = find_custom gl in
-       let m, f, arity = parse_erl_mfa ctx str in
-       ECallG (Atom m, Atom f, arity), arity
-    | MLglob gl ->
-       let arity = gl_arity ctx gl in
-       begin match is_local ctx gl with
-        | None ->
-           let t = (Atom (global_name gl), arity) in
-           (ECallL t, arity)
-        | Some m ->
-           let t = (Atom (ModPath.to_string m),
-                    Atom (global_name gl),
-                    arity) in
-           ECallG t, arity
-       end
-    | MLrel var ->
-       let arity = begin match loc_arity ctx var with
-                    | Some a ->
-                       a
-                    | None ->
-                       (* This is a callback passed in an argument of the toplevel definition.
-                          We don't have the data to check its arity -
-                          *assuming* it to be properly uncurried. *)
-                       List.length args
-                   end in
-       (ECallV (lookup_var ctx var), arity)
-    | MLlam (_, _) as lam ->
-       let lam, arity = tr_lam ctx None lam in
-       ECallExpr lam, arity
-    | MLfix (i, ids, defs) ->
-       let fix, arity = tr_fix ctx None i ids defs in
-       ECallExpr fix, arity
-    | what ->
-       panic ctx (str "Unsupported type of callee " ++ str (mlconstr_name what))
-  in
+  let callee, arity = tr_callee ctx args callee in
   let delta = arity - List.length args in
   let eargs = List.map (ml_to_erlang ctx None) args in
   if delta = 0 then
