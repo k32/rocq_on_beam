@@ -28,9 +28,22 @@ Definition make_ref {env} : NRef :=
 Extract Constant make_ref => "erlang:make_ref/0".
 
 Definition yield {env : Env} : unit :=
-  match env with
-  end.
+  match env with end.
 
 Extract Constant yield => "erlang:yield/0".
 
 Extract Inductive unit => "ok" [ "ok" ].
+
+Extract Inductive option => "rocq_shim:option()" [ "value" "undefined" ].
+Extract Inductive unit => "rocq_shim:unit()" [ "ok" ].
+Extract Inductive list => "list()" [ "'nil" "'cons" ].
+Extract Inductive prod => "rocq_shim:pair()" [ "'erase" ].
+
+Extract Inductive sumbool => "boolean()" [ "true" "false" ].
+Extract Inductive sumor => "rocq_shim:option()" [ "value" "undefined" ].
+Extract Inductive sum => "rocq_shim:sum()" [ "left" "right" ].
+
+(* TODO: support infix in AST *)
+(* Extract Inlined Constant andb => "andalso". *)
+(* Extract Inlined Constant orb => "orelse". *)
+(* Extract Inlined Constant negb => "not". *)

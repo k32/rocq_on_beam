@@ -1,0 +1,4 @@
+(rule
+ (target "_build")
+ (deps (source_tree "."))
+ (action (run "rebar3" "compile")))
