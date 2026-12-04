@@ -1,0 +1,25 @@
+(cram
+ (deps
+  %{lib:rocq_on_beam:rocq_on_beam_plugin.cmxs}
+  ../theories/erlang.v))
+
+(rocq.extraction
+ (prelude gen_server_test)
+ (plugins rocq_on_beam)
+ (theories Stdlib rocq_on_beam_theories)
+ (extracted_files
+  Datatypes.gluerl
+  Nat.gluerl
+  gen_server.gluerl
+  gen_server_test.gluerl))
+
+;; (rule
+;;  (target "gen_server_test.erl")
+;;  (deps gen_server_test.gluerl)
+;;  (action (run "mv" "gen_server_test.gluerl" "gen_server_test.erl")))
+
+;; (rule
+;;  (target "gen_server_test.beam")
+;;  (deps gen_server_test.erl)
+;;  (alias runtest)
+;;  (action (run "erlc" "gen_server_test.erl")))
