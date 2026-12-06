@@ -6,7 +6,7 @@ This project relies on features that will be available in Rocq 9.4,
 which at the moment is not yet released.
 
 Currently, the easiest way to test this project is via the provided docker image:
-[[ghcr.io/k32/rocq_on_beam-base:latest]] ([[.docker/Dockerfile][defined here]])
+[[https://github.com/users/k32/packages/container/package/rocq_on_beam-base][ghcr.io/k32/rocq_on_beam-base:latest]] ([[.docker/Dockerfile][defined here]])
 
 * Concept mapping
 ** Exported / private functions
@@ -24,7 +24,7 @@ that exports =#[local]= definitions.
 
 ** Mutually-recursive closures
 
-[[https:rocq-prover.org/doc/V9.2.0/refman/language/core/inductive.html#recursive-functions-fix][I.e.:]]
+[[https://rocq-prover.org/doc/V9.2.0/refman/language/core/inductive.html#recursive-functions-fix][I.e.:]]
 
 #+begin_src Rocq
 Definition ... :=
