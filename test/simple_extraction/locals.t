@@ -1,6 +1,8 @@
+  $ source ./env.sh
+
 Extract:
 
-  $ rocq compile -I ../../../install/default/lib/ locals.v
+  $ rocq compile -I $TESTDIR locals.v
   -module('locals.m').
   -compile(no_auto_import).
   -export(['bar'/1]).
@@ -28,3 +30,11 @@ Extract:
     fun 'locals.m':'foo'/1.
   'call_local'() ->
     'locals.m':'foo'({'S', 'O'}).
+
+
+
+
+
+
+
+

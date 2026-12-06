@@ -1,6 +1,8 @@
+  $ source ./env.sh
+
 Extract:
 
-  $ rocq compile -I ../../../install/default/lib/ custom.v
+  $ rocq compile -I $TESTDIR custom.v
        = false
        : bool
        = true
@@ -53,6 +55,14 @@ Extract:
     andalso
     ((_a@0) orelse ('erlang':'xor'(_b@1, _a@0))).
   
+
+
+
+
+
+
+
+
 
 
 

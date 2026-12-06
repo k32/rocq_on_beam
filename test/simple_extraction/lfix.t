@@ -1,6 +1,8 @@
+  $ source ./env.sh
+
 Extract:
 
-  $ rocq compile -I ../../../install/default/lib/ lfix.v
+  $ rocq compile -I $TESTDIR lfix.v
   File "./lfix.v", line 26, characters 0-45:
   Warning: Setting extraction output directory by default to
   "$TESTCASE_ROOT".
@@ -37,6 +39,9 @@ Extract:
        end
      end)(_x@0).
   
+
+
+
 
 
 

@@ -1,4 +1,6 @@
-  $ rocq compile -I ../../../install/default/lib/ struct.v
+  $ source ./env.sh
+
+  $ rocq compile -I $TESTDIR struct.v
   -module('struct.m').
   -compile(no_auto_import).
   -export(['foo'/1]).
@@ -32,3 +34,9 @@
     end.
   
   
+
+
+
+
+
+
