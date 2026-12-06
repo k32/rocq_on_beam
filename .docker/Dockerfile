@@ -1,9 +1,10 @@
 FROM debian:13
 
-RUN apt-get update && apt-get install -y \
-    opam pkg-config libgmp-ocaml-dev \
-    python3 python-is-python3 \
-    proofgeneral graphviz rebar3
+RUN apt-get update && apt-get install --no-install-recommends -y \
+    ca-certificates \
+    opam git pkg-config libgmp-ocaml-dev \
+    python3 python-is-python3 graphviz \
+    rebar3
 
 RUN useradd -ms /bin/bash user
 
@@ -15,7 +16,7 @@ RUN opam init --disable-sandboxing && \
 
 RUN echo 'eval $(opam env)' >> /home/user/.bashrc
 
-RUN opam install -y dune ocamlfind zarith
+RUN opam install -y dune ocamlfind zarith eio eio_main
 
 RUN git clone https://github.com/rocq-prover/rocq.git && \
     cd rocq && \
