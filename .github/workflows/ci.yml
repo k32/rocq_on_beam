@@ -1,0 +1,14 @@
+name: build
+
+on: [push, pull_request]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          docker run -t --rm -v $GITHUB_WORKSPACE:/ws ghcr.io/k32/rocq_on_beam-base:latest \
+          bash -c 'eval $(opam env) && cp -r /ws /home/user/rocq_on_beam && cd /home/user/rocq_on_beam && dune runtest'
+    permissions:
+      contents: read
