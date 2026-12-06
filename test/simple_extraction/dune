@@ -8,4 +8,5 @@
        mutual_fix.v
        struct.v
        custom.v
-       lfix.v))
+       lfix.v
+       locals.v))

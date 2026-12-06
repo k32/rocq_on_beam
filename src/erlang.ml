@@ -154,16 +154,39 @@ let global_name (r : global) =
   | None -> s
   | Some code -> s ^ "_" ^ code
 
+let force_export qualid =
+  match Smartlocate.global_with_alias qualid with
+  | ConstRef const ->
+     ForceExport.add (Constant.canonical const)
+  | _ ->
+     CErrors.user_err (str "Only constants can be force-exported")
+
+(** We treat #[local] definitions as non-exported. *)
 let is_exported {glob = gl} =
-  (* TODO: there's a hook that allows to capture the definition's
-     locality and other attributes - use it after introducing the
-     object *)
   match gl with
   | GlobRef.ConstRef c ->
-     true
+     (* TODO: is_local_constant works only for modules that are
+        [Require]'d. In an open file, it always returns [false].
+        There's a hook that allows to capture the definition's
+        locality and other attributes - use it after introducing the
+        object. This won't be foolproof also - the hook will only
+        activate after loading the plugin, so some local definitions
+        may be exported *)
+     if Declare.is_local_constant c then
+       ForceExport.mem (Constant.canonical c)
+     else
+       true
   | _ ->
      (* Should not happen, but err on the safe side *)
      true
+
+let check_exported gl =
+  if is_exported gl then
+    ()
+  else
+    let gl = str (Id.to_string (label_of_global gl)) in
+    CErrors.user_err (str "Remote call to a non-exported function " ++ gl ++ fnl () ++
+                        str "Fix using 'Erlang Export " ++ gl ++ str "'")
 
 let push_arity gl ast (gctx : gctx) =
   let rec go acc = function
@@ -342,6 +365,7 @@ and tr_global ctx gl =
   let a = gl_arity ctx gl in
   match is_local ctx gl with
   | Some m ->
+     check_exported gl;
      ELit (EFunRefG (Atom (ModPath.to_string m), Atom f, a))
   | None ->
      ELit (EFunRefL (Atom f, a))
@@ -373,6 +397,7 @@ and tr_callee ctx args = function
          let t = (Atom (ModPath.to_string m),
                   Atom (global_name gl),
                   arity) in
+         check_exported gl;
          ECallG t, arity
      end
   | MLrel var ->

@@ -1,0 +1,30 @@
+Extract:
+
+  $ rocq compile -I ../../../install/default/lib/ locals.v
+  -module('locals.m').
+  -compile(no_auto_import).
+  -export(['bar'/1]).
+  
+  'foo'(_x@0) ->
+    {'S', _x@0}.
+  
+  'bar'(_a@0) ->
+    'foo'('foo'(_a@0)).
+  
+  
+  locals.m.foo
+  -module('locals.m').
+  -compile(no_auto_import).
+  -export(['bar'/1, 'foo'/1]).
+  
+  'foo'(_x@0) ->
+    {'S', _x@0}.
+  
+  'bar'(_a@0) ->
+    'foo'('foo'(_a@0)).
+  
+  
+  'refer_local'() ->
+    fun 'locals.m':'foo'/1.
+  'call_local'() ->
+    'locals.m':'foo'({'S', 'O'}).

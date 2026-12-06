@@ -28,7 +28,7 @@ struct
 
   module Map = KerName.Map
 
-  type t = int KerName.Map.t
+  type t = int Map.t
 
   let empty : t = Map.empty
 
@@ -42,6 +42,27 @@ struct
   let debug () =
     let f (k, ar) = Pp.(str (KerName.debug_to_string k) ++ str " of " ++ int ar) in
     Feedback.msg_info Pp.(hv 0 (prlist_with_sep pr_comma f (Map.bindings !table)))
+end
+
+(** Set of functions that should be exported despite thier #[local] attribute. *)
+module ForceExport =
+struct
+  module Set = KerName.Set
+
+  type t = Set.t
+
+  let empty = Set.empty
+
+  let table = Summary.local_ref ~name:"erlang_force_export" empty
+
+  let add name =
+    table := Set.add name !table
+
+  let mem name = Set.mem name !table
+
+  let debug () =
+    let f n = Pp.(str (KerName.debug_to_string n)) in
+    Feedback.msg_info Pp.(hv 0 (prlist_with_sep pr_comma f (Set.elements !table)))
 end
 
 (** "Global" context used for recursive extraction *)

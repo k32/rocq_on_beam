@@ -17,6 +17,18 @@ dune build -p rocq-runtime,coq-core,rocq-core
 dune install --prefix=${HOME}/.local/ rocq-runtime coq-core rocq-core
 #+end_src
 
+* Concept mapping
+** Exported / private functions
+
+By default,
+Rocq definitions marked with =#[local]= attribute don't appear in the Erlang module's export list.
+
+Please note that in Rocq this attribute only affects /importing/:
+it is still possible to call these functions from the outside by the fully qualified name.
+To resolve such calls,
+=rocq_on_beam= plugin provides =Erlang Export <qualid>.= command
+that exports =#[local]= definitions.
+
 * Not supported
 
 ** Mutually-recursive closures

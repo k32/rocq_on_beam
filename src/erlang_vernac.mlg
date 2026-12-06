@@ -8,7 +8,17 @@ open Pp
 
 DECLARE PLUGIN "rocq_on_beam"
 
-VERNAC COMMAND EXTEND ErlangExtractionFile CLASSIFIED AS QUERY
+VERNAC COMMAND EXTEND ErlangArity CLASSIFIED AS QUERY
 | [ "Erlang" "List" "Arity" ]
   -> { Arity.debug () }
+END
+
+VERNAC COMMAND EXTEND ErlangForcedExports CLASSIFIED AS QUERY
+| [ "Erlang" "Forced" "Exports" ]
+  -> { ForceExport.debug () }
+END
+
+VERNAC COMMAND EXTEND ErlangExport CLASSIFIED AS SIDEFF
+| [ "Erlang" "Export" global(gl) ]
+  -> { Erlang.force_export gl }
 END
