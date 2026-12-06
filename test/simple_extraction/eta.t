@@ -64,9 +64,17 @@ Extract:
 
 
 
-FIXME do proper unglue
 
-  $ mv eta.gluerl eta.erl
+
+
+
+
+
+
+
+
+  $ unglue_erl eta.gluerl
+  eta
 
 Compile:
 

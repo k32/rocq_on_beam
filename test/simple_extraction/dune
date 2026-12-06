@@ -1,6 +1,7 @@
 (cram
  (deps %{lib:rocq_on_beam:rocq_on_beam_plugin.cmxs}
        %{lib:rocq_on_beam:META}
+       %{bin:unglue_erl}
        env.sh
        extr.erl
        constr.v

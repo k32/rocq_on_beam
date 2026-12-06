@@ -73,8 +73,17 @@ Extract:
 
 
 
-FIXME: use proper unglue
-  $ mv custom.gluerl custom.erl
+
+
+
+
+
+
+
+
+
+  $ unglue_erl.exe custom.gluerl
+  custom
 
 Compile and run:
 

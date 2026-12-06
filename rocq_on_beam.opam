@@ -11,6 +11,8 @@ depends: [
   "ocaml"
   "coq-libtx-storage"
   "rocq-prover" {>= "9.4" | = "dev"}
+  "eio" {>= "1.5"}
+  "eio_main" {>= "1.5"}
   "odoc" {with-doc}
 ]
 build: [

@@ -13,6 +13,9 @@
   (depends
     ocaml
     coq-libtx-storage
-    (rocq-prover (or (>= 9.4) (= "dev")))))
+    (rocq-prover (or (>= 9.4) (= "dev")))
+    ;; For unglue tool:
+    (eio (>= 1.5))
+    (eio_main (>= 1.5))))
 
 (generate_opam_files)

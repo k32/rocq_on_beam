@@ -45,8 +45,14 @@ Extract:
 
 
 
-FIXME: use proper unglue
-  $ for i in $(ls | grep gluerl); do mv $i $(basename $i).erl; done
+
+
+
+
+  $ unglue_erl.exe *.gluerl
+  Corelib.Init.Datatypes
+  Corelib.Init.Nat
+  lfix
 
 
 Compile:
