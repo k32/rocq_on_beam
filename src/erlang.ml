@@ -356,8 +356,13 @@ and tr_branch ctx (vars, pat, ast) =
 and tr_callee ctx args = function
   | MLglob gl when is_custom gl ->
      let str = find_custom gl in
-     let m, f, arity = parse_erl_mfa ctx str in
-     ECallG (Atom m, Atom f, arity), arity
+     if str = "'orelse" then
+       EOrElse, 2
+     else if str = "'andalso" then
+       EAndAlso, 2
+     else
+       let m, f, arity = parse_erl_mfa ctx str in
+       ECallG (Atom m, Atom f, arity), arity
   | MLglob gl ->
      let arity = gl_arity ctx gl in
      begin match is_local ctx gl with

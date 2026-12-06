@@ -1,11 +1,16 @@
 Extract:
 
   $ rocq compile -I ../../../install/default/lib/ custom.v
+       = false
+       : bool
+       = true
+       : bool
 
   $ cat custom.gluerl
   -module('custom').
   -compile(no_auto_import).
-  -export(['mylen'/1,
+  -export(['t_bool_ops'/2,
+           'mylen'/1,
            'constr_list'/1,
            'match_pair'/1,
            'constr_pair'/1,
@@ -43,6 +48,18 @@ Extract:
        end
      end)('O', _l@0).
   
+  't_bool_ops'(_a@0, _b@1) ->
+    ('erlang':'not'(_a@0))
+    andalso
+    ((_a@0) orelse ('erlang':'xor'(_b@1, _a@0))).
+  
+
+
+
+
+
+
+
 
 
 
@@ -67,3 +84,9 @@ Compile and run:
 
   $ erl -pa . -noshell -eval 'io:format("~p~n", [custom:mylen([1, 2, 3, 4])]), halt().'
   {'S',{'S',{'S',{'S','O'}}}}
+
+  $ erl -pa . -noshell -eval 'io:format("~p~n", [custom:t_bool_ops(true, true)]), halt().'
+  false
+
+  $ erl -pa . -noshell -eval 'io:format("~p~n", [custom:t_bool_ops(false, true)]), halt().'
+  true

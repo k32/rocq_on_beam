@@ -33,5 +33,16 @@ Definition mylen {T : Type} (l : list T) :=
                       end in
   go 0 l.
 
+Extract Constant andb => "'andalso".
+Extract Constant orb => "'orelse".
+Extract Constant negb => "erlang:not/1".
+Extract Constant xorb => "erlang:xor/2".
+
+Definition t_bool_ops a b :=
+  andb (negb a) (orb a (xorb b a)).
+
+Compute t_bool_ops true true.
+Compute t_bool_ops false true.
+
 Set Extraction Output Directory ".".
-Separate Extraction t_call_custom t_call_custom_eta constr_pair match_pair constr_list mylen.
+Separate Extraction t_call_custom t_call_custom_eta constr_pair match_pair constr_list mylen t_bool_ops.
