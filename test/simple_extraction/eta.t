@@ -1,4 +1,4 @@
-  $ source ./env.sh
+  $ . ./env.sh
 
 Extract:
 
@@ -54,6 +54,15 @@ Extract:
       _fn@1(_fn@1(_a@0, _a@0), _eta@4)
     end.
   
+
+
+
+
+
+
+
+
+
 
 
 

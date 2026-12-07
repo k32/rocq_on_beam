@@ -1,4 +1,4 @@
-  $ source ./env.sh
+  $ . ./env.sh
 
   $ rocq compile -I $TESTDIR constr.v
   't_nat'() ->

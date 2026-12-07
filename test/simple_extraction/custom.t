@@ -1,4 +1,4 @@
-  $ source ./env.sh
+  $ . ./env.sh
 
 Extract:
 
@@ -55,6 +55,14 @@ Extract:
     andalso
     ((_a@0) orelse ('erlang':'xor'(_b@1, _a@0))).
   
+
+
+
+
+
+
+
+
 
 
 

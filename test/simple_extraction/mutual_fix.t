@@ -1,4 +1,4 @@
-  $ source ./env.sh
+  $ . ./env.sh
 
 Extract:
 
@@ -21,6 +21,7 @@ Extract:
       {'S', _a@2} ->
         't_mutual_fix2'(_a@2)
     end.
+
 
 
 

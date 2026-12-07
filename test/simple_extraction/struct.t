@@ -1,4 +1,4 @@
-  $ source ./env.sh
+  $ . ./env.sh
 
   $ rocq compile -I $TESTDIR struct.v
   -module('struct.m').
