@@ -27,6 +27,7 @@ Module LIFO <: gen_server.
     | c_push _ => unit
     end.
 
+  #[local]
   Definition t :=
     {| init_arg_t := list nat;
        state_t := State;

@@ -1,0 +1,13 @@
+{application, my_awesome_lib, [
+    {description, "A test library extracted from Rocq"},
+    {vsn, "0.0.1"},
+    {registered, []},
+    {applications,
+     [ kernel
+     , stdlib
+     , rocq_shim
+     ]},
+    {env, []},
+    {modules, []},
+    {links, []}
+ ]}.

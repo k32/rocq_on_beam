@@ -1,4 +1,7 @@
 (rule
- (target "_build")
+ (target "_rbuild")
  (deps (source_tree "."))
- (action (run "rebar3" "compile")))
+ (action
+  (setenv
+   REBAR_BASE_DIR _rbuild
+   (run "rebar3" "compile"))))
