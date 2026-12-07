@@ -1,6 +1,8 @@
+  $ . ./env.sh
+
 Extract:
 
-  $ rocq compile -I ../../../install/default/lib/ eta.v
+  $ rocq compile -I $TESTDIR eta.v
 
   $ cat eta.gluerl
   -module('eta').
@@ -53,9 +55,35 @@ Extract:
     end.
   
 
-FIXME do proper unglue
 
-  $ mv eta.gluerl eta.erl
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  $ unglue_erl eta.gluerl
+  eta
 
 Compile:
 

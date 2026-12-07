@@ -1,6 +1,8 @@
+  $ . ./env.sh
+
 Extract:
 
-  $ rocq compile -I ../../../install/default/lib/ mutual_fix.v > extr.hrl
+  $ rocq compile -I $TESTDIR mutual_fix.v > extr.hrl
 
   $ cat extr.hrl
   't_mutual_fix2'(_a@0) ->
@@ -19,6 +21,8 @@ Extract:
       {'S', _a@2} ->
         't_mutual_fix2'(_a@2)
     end.
+
+
 
 
 

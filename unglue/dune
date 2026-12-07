@@ -1,0 +1,5 @@
+(executable
+ (name unglue_erl)
+ (public_name unglue_erl)
+ (modules unglue_erl)
+ (libraries str eio eio_main))

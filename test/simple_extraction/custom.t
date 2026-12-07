@@ -1,6 +1,8 @@
+  $ . ./env.sh
+
 Extract:
 
-  $ rocq compile -I ../../../install/default/lib/ custom.v
+  $ rocq compile -I $TESTDIR custom.v
        = false
        : bool
        = true
@@ -63,8 +65,33 @@ Extract:
 
 
 
-FIXME: use proper unglue
-  $ mv custom.gluerl custom.erl
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  $ unglue_erl.exe custom.gluerl
+  custom
 
 Compile and run:
 

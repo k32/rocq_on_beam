@@ -1,6 +1,8 @@
+  $ . ./env.sh
+
 Extract:
 
-  $ rocq compile -I ../../../install/default/lib/ var_uniq.v > extr.hrl
+  $ rocq compile -I $TESTDIR var_uniq.v > extr.hrl
 
   $ cat extr.hrl
   't_all_var_suff_unique'(_a@0) ->
