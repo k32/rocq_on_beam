@@ -58,6 +58,10 @@ type ctx = {
 let panic {this_function = f} what =
   CErrors.user_err Pp.(str "In " ++ GlobRef.print f.glob ++ str ": " ++ what)
 
+let badconstr ctx constr =
+  panic ctx (str "Invalid args are passed to constructor " ++ constr ++
+               str ". Invalid Extract Inductive.")
+
 (* Resolve a de Brujin index into a variable name *)
 let lookup_var ctx idx =
   let idx = idx - 1 in (* de Brujin indices in MiniML are 1-based *)
@@ -99,6 +103,8 @@ let ctx_fresh_id {var_ctr = ctr} =
   let fresh = !ctr in
   ctr := fresh + 1;
   fresh
+
+let bif_plus = (Atom "erlang", Atom "+", 2)
 
 (* Iterate over nested lambdas, adding variables into the context.
    Return the updated context, list of variables in the Erlang AST format (outermost first)
@@ -226,6 +232,8 @@ type constr_tag_t =
   | CTErase            (* Constructor tag is erased - term is extracted as a bare tuple *)
   | CTNil              (* [] *)
   | CTCons             (* [ | ] *)
+  | CTZero
+  | CTPlus
 
 let tr_constr_tag ctx gl =
   if is_custom gl then
@@ -236,6 +244,10 @@ let tr_constr_tag ctx gl =
       CTNil
     else if cust = "'cons" then
       CTCons
+    else if cust = "'0" then
+      CTZero
+    else if cust = "'+1" then
+      CTPlus
     else
       CTLit (EAtom (Atom cust))
   else
@@ -265,11 +277,15 @@ and tr_cons_destr ctx evars gl args =
   | CTNil, [] ->
      EPLit ENil
   | CTNil, _ ->
-     panic ctx (str "Too many args are passed to [] constructor - invalid Extract Inductive")
+     badconstr ctx @@ str "[]"
   | CTCons, [a; b] ->
      EPCons (tr_pattern ctx evars a, tr_pattern ctx evars b)
   | CTCons, _ ->
-     panic ctx (str "Invalid args are passed to [|] constructor - invalid Extract Inductive")
+     badconstr ctx @@ str "[ | ]"
+  | CTZero, _ ->
+     panic ctx @@ str "Unexpected matching on integers"
+  | CTPlus, _ ->
+     panic ctx @@ str "Unexpected matching on integers"
   | CTLit tag, [] ->
      EPLit tag
   | CTLit tag, _ ->
@@ -291,8 +307,10 @@ let rec ml_to_erlang ctx bound_to = function
      ELet (v, value, ml_to_erlang ctx' None in_ast)
   | MLapp (callee, args) ->
      tr_app ctx callee args
-  | MLcase (tp, scrutinee, branches) ->
-     tr_case ctx bound_to tp scrutinee branches
+  | MLcase (_, scrutinee, branches) when is_custom_match branches ->
+     tr_custom_match ctx bound_to scrutinee branches
+  | MLcase (_, scrutinee, branches) ->
+     tr_case ctx bound_to scrutinee branches
   | MLrel idx ->
      EVar (lookup_var ctx idx)
   | MLglob gl ->
@@ -318,7 +336,20 @@ let rec ml_to_erlang ctx bound_to = function
      (* Array is translated into a tuple: *)
      ETuple (List.map (ml_to_erlang ctx None) (Array.to_list asts))
 
-and tr_case ctx bound_to tp scrutinee branches =
+and tr_custom_match ctx bound_to scrutinee branches =
+  if not (is_regular_match branches) then
+    panic ctx @@ str "General pattern in string_match."
+  else
+    let mkfun (vars, _, ast) =
+      let vars, ctx = push_vars ctx vars in
+      EFun (vars, ml_to_erlang ctx None ast)
+    in
+    let funs = branches |> Array.to_list |> List.map mkfun in
+    let custom_match = find_custom_match branches in
+    let args = List.append funs [ml_to_erlang ctx None scrutinee] in
+    EApply (ECallRaw custom_match, args)
+
+and tr_case ctx bound_to scrutinee branches =
   ECase (ml_to_erlang ctx None scrutinee,
          List.map (tr_branch ctx) (Array.to_list branches))
 
@@ -440,11 +471,19 @@ and tr_constructor ctx gl args =
   | CTNil, [] ->
      ELit ENil
   | CTNil, _ ->
-     panic ctx @@ str "Too many args are passed to [] constructor - invalid Extract Inductive"
+     badconstr ctx @@ str "[]"
   | CTCons, [a; b] ->
      ECons (ml_to_erlang ctx None a, ml_to_erlang ctx None b)
   | CTCons, _ ->
-     panic ctx @@ str "Invalid args are passed to [|] constructor - invalid Extract Inductive"
+     badconstr ctx @@ str "[ | ]"
+  | CTZero, [] ->
+     ELit (EInt Z.zero)
+  | CTZero, _ ->
+     badconstr ctx @@ str "0"
+  | CTPlus, [a] ->
+     EApply (ECallG bif_plus, [ml_to_erlang ctx None a; ELit (EInt Z.one)])
+  | CTPlus, _ ->
+     badconstr ctx @@ str "+1"
   | CTLit tag, [] ->
      ELit tag
   | CTLit tag, _ ->

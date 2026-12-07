@@ -39,7 +39,7 @@ Extract Constant negb => "erlang:not/1".
 Extract Constant xorb => "erlang:xor/2".
 
 Definition t_bool_ops a b :=
-  andb (negb a) (orb a (xorb b a)).
+  andb (andb (negb a) (orb a (xorb b a))) (xorb a b).
 
 Compute t_bool_ops true true.
 Compute t_bool_ops false true.

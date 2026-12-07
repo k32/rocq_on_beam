@@ -51,9 +51,9 @@ Extract:
      end)('O', _l@0).
   
   't_bool_ops'(_a@0, _b@1) ->
-    ('erlang':'not'(_a@0))
-    andalso
-    ((_a@0) orelse ('erlang':'xor'(_b@1, _a@0))).
+    (('erlang':'not'(_a@0)) andalso ((_a@0) orelse ('erlang':'xor'(_b@1, _a@0))))
+      andalso
+      ('erlang':'xor'(_a@0, _b@1)).
   
 
 
