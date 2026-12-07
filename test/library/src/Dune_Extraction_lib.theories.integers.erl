@@ -1,4 +1,4 @@
--module('Dune_Extraction_integers.integers').
+-module('Dune_Extraction_lib.theories.integers').
 -compile(no_auto_import).
 -export(['islt1'/1, 'two'/0]).
 
