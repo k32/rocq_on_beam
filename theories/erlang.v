@@ -32,17 +32,21 @@ Definition yield {env : Env} : unit :=
 
 Extract Constant yield => "erlang:yield/0".
 
-Extract Inductive unit => "ok" [ "ok" ].
-
-Extract Inductive option => "rocq_shim:option()" [ "value" "undefined" ].
+(** ** Unit type *)
 Extract Inductive unit => "rocq_shim:unit()" [ "ok" ].
-Extract Inductive list => "list()" [ "'nil" "'cons" ].
+
+(** ** Option *)
+Extract Inductive option => "rocq_shim:option()" [ "value" "undefined" ].
+
+(** ** Product *)
 Extract Inductive prod => "rocq_shim:pair()" [ "'erase" ].
 
+(** ** Sum type *)
 Extract Inductive sumor => "rocq_shim:option()" [ "value" "undefined" ].
 Extract Inductive sum => "rocq_shim:sum()" [ "left" "right" ].
 
 (** ** Lists *)
+Extract Inductive list => "list()" [ "'nil" "'cons" ].
 Extract Constant length => "erlang:length/1".
 
 (** ** Booleans *)
@@ -53,7 +57,13 @@ Extract Constant orb => "'orelse".
 Extract Constant negb => "erlang:not/1".
 Extract Constant xorb => "erlang:xor/2".
 
-(* TODO: support infix in AST *)
-(* Extract Inlined Constant andb => "andalso". *)
-(* Extract Inlined Constant orb => "orelse". *)
-(* Extract Inlined Constant negb => "not". *)
+(** ** Nat *)
+Extract Inductive nat => "non_neg_integer()" ["'0" "'+1"] "fun rocq_shim:nat_match/3".
+
+Extract Constant Nat.eqb => "erlang:=/2".
+Extract Constant Nat.leb => "erlang:=</2".
+Extract Constant Nat.leb => "erlang:</2".
+Extract Constant Nat.add => "erlang:+/2".
+Extract Constant Nat.sub => "rocq_shim:nat_sub/2".
+Extract Constant Nat.mul => "erlang:*/2".
+Extract Constant Nat.div => "rocq_shim:nat_div/2".

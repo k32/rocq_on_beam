@@ -33,6 +33,7 @@ and e_callee =
   | ECallG of e_global
   | ECallV of var
   | ECallExpr of e_ast
+  | ECallRaw of string (* Extract Inductive with string_match *)
   | EOrElse
   | EAndAlso
 
@@ -114,13 +115,13 @@ let rec pr_ast = function
      hv 1 (str "{" ++ prlist_with_sep pr_comma pr_ast l ++ str "}")
   | EMap l ->
      let pr_assoc (k, v) = pr_ast k ++ str " => " ++ pr_ast v in
-     hv 2 (str "#{" ++ prlist_with_sep pr_comma pr_assoc l ++ str "}")
+     hv 2 @@ str "#{" ++ prlist_with_sep pr_comma pr_assoc l ++ str "}"
   | EApply (EOrElse, [a; b]) ->
-     surround (pr_ast a) ++ spc () ++ str "orelse" ++ spc () ++ surround (pr_ast b)
+     h @@ surround (pr_ast a) ++ spc () ++ str "orelse" ++ spc () ++ surround (pr_ast b)
   | EApply (EAndAlso, [a; b]) ->
-     surround (pr_ast a) ++ spc () ++ str "andalso" ++ spc () ++ surround (pr_ast b)
+     hv 2 @@ surround (pr_ast a) ++ spc () ++ str "andalso" ++ spc () ++ surround (pr_ast b)
   | EApply (callee, args) ->
-     pr_callee callee ++ surround (prlist_with_sep pr_comma pr_ast args)
+     hv 2 @@ pr_callee callee ++ surround (prlist_with_sep pr_comma pr_ast args)
   | ELet (v, a, rest) ->
      pr_var v ++ str " = " ++ h (pr_ast a) ++ str "," ++ fnl () ++
        pr_ast rest
@@ -141,6 +142,7 @@ and pr_callee = function
   | ECallG (m, f, _) -> h (pr_atom m ++ str ":" ++ pr_atom f)
   | ECallV v -> pr_var v
   | ECallExpr a -> surround (pr_ast a)
+  | ECallRaw s -> surround (str s)
   | EOrElse | EAndAlso ->
      CErrors.user_err (str "Invalid invokation of orelse or andalso.")
 
