@@ -165,15 +165,8 @@ let force_export qualid =
 let is_exported {glob = gl} =
   match gl with
   | GlobRef.ConstRef c ->
-     (* TODO: is_local_constant works only for modules that are
-        [Require]'d. In an open file, it always returns [false].
-        There's a hook that allows to capture the definition's
-        locality and other attributes - use it after introducing the
-        object. This won't be foolproof also - the hook will only
-        activate after loading the plugin, so some local definitions
-        may be exported *)
      if Declare.is_local_constant c then
-       ForceExport.mem (Constant.canonical c)
+       ForceExport.mem @@ Constant.canonical c
      else
        true
   | _ ->
@@ -315,7 +308,7 @@ let rec ml_to_erlang ctx bound_to = function
   | MLaxiom axiom ->
      (* Other languages translate this as a runtime exception. We
         probably don't want that *)
-     panic ctx (str "AXIOM TO BE REALIZED " ++ str axiom)
+     panic ctx @@ str "AXIOM TO BE REALIZED " ++ str axiom
   | MLmagic ast ->
      (* Type coersion, e.g. [Object.magic] in OCaml. This is NOP in Erlang *)
      ml_to_erlang ctx None ast
@@ -447,11 +440,11 @@ and tr_constructor ctx gl args =
   | CTNil, [] ->
      ELit ENil
   | CTNil, _ ->
-     panic ctx (str "Too many args are passed to [] constructor - invalid Extract Inductive")
+     panic ctx @@ str "Too many args are passed to [] constructor - invalid Extract Inductive"
   | CTCons, [a; b] ->
      ECons (ml_to_erlang ctx None a, ml_to_erlang ctx None b)
   | CTCons, _ ->
-     panic ctx (str "Invalid args are passed to [|] constructor - invalid Extract Inductive")
+     panic ctx @@ str "Invalid args are passed to [|] constructor - invalid Extract Inductive"
   | CTLit tag, [] ->
      ELit tag
   | CTLit tag, _ ->
