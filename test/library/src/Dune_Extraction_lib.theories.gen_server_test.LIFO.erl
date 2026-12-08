@@ -20,16 +20,12 @@
          ]).
 
 'data'(_s@0) ->
-  case _s@0 of
-    {'Build_State', _data@1, _@2} ->
-      _data@1
-  end.
+  {'Build_State', _data@1, _@2} = _s@0,
+  _data@1.
 
 'len'(_s@0) ->
-  case _s@0 of
-    {'Build_State', _@1, _len@2} ->
-      _len@2
-  end.
+  {'Build_State', _@1, _len@2} = _s@0,
+  _len@2.
 
 'Call_rect'(_@0, _@1, _@2, _c@3) ->
   case _c@3 of
@@ -80,49 +76,45 @@
   {'ok', {'Build_State', _l@0, 'erlang':'length'(_l@0)}}.
 
 'handle_cast'(_cast@0, _s@1) ->
-  case _s@1 of
-    {'Build_State', _d@2, _l@3} ->
-      case _cast@0 of
-        {'c_apush', _n@4} ->
-          _@5 = {'Build_State',
-                 [_n@4 | _d@2],
-                 'erlang':'+'(_l@3, 'erlang':'+'(0, 1))},
-          {'noreply', _@5};
-        'c_adrop' ->
-          case _d@2 of
-            [] ->
-              {'noreply', _s@1};
-            [_@6 | _d@7] ->
-              _@8 = {'Build_State',
-                     _d@7,
-                     'rocq_shim':'nat_sub'(_l@3, 'erlang':'+'(0, 1))},
-              {'noreply', _@8}
-          end
+  {'Build_State', _d@2, _l@3} = _s@1,
+  case _cast@0 of
+    {'c_apush', _n@4} ->
+      _@5 = {'Build_State',
+             [_n@4 | _d@2],
+             'erlang':'+'(_l@3, 'erlang':'+'(0, 1))},
+      {'noreply', _@5};
+    'c_adrop' ->
+      case _d@2 of
+        [] ->
+          {'noreply', _s@1};
+        [_@6 | _d@7] ->
+          _@8 = {'Build_State',
+                 _d@7,
+                 'rocq_shim':'nat_sub'(_l@3, 'erlang':'+'(0, 1))},
+          {'noreply', _@8}
       end
   end.
 
 'handle_call'(_call@0, _@1, _s@2) ->
-  case _s@2 of
-    {'Build_State', _d@3, _l@4} ->
-      case _call@0 of
-        'c_pop' ->
-          case _d@3 of
-            [] ->
-              {'reply', 'undefined', _s@2};
-            [_n@5 | _d@6] ->
-              _@7 = {'Build_State',
-                     _d@6,
-                     'rocq_shim':'nat_sub'(_l@4, 'erlang':'+'(0, 1))},
-              {'reply', {'value', _n@5}, _@7}
-          end;
-        'c_get_len' ->
-          {'reply', _l@4, _s@2};
-        {'c_push', _n@8} ->
-          _@9 = {'Build_State',
-                 [_n@8 | _d@3],
-                 'erlang':'+'(_l@4, 'erlang':'+'(0, 1))},
-          {'reply', 'ok', _@9}
-      end
+  {'Build_State', _d@3, _l@4} = _s@2,
+  case _call@0 of
+    'c_pop' ->
+      case _d@3 of
+        [] ->
+          {'reply', 'undefined', _s@2};
+        [_n@5 | _d@6] ->
+          _@7 = {'Build_State',
+                 _d@6,
+                 'rocq_shim':'nat_sub'(_l@4, 'erlang':'+'(0, 1))},
+          {'reply', {'value', _n@5}, _@7}
+      end;
+    'c_get_len' ->
+      {'reply', _l@4, _s@2};
+    {'c_push', _n@8} ->
+      _@9 = {'Build_State',
+             [_n@8 | _d@3],
+             'erlang':'+'(_l@4, 'erlang':'+'(0, 1))},
+      {'reply', 'ok', _@9}
   end.
 
 'handle_info'(_@0, _@1) ->

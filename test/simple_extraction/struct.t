@@ -16,10 +16,8 @@
     {'S', 'O'}.
   
   'bar'(_a@0) ->
-    case 'struct.m':'foo'(_a@0) of
-      {'pair', _@1, _x@2} ->
-        'Corelib.Init.Nat':'add'(_x@2, _x@2)
-    end.
+    {'pair', _@1, _x@2} = 'struct.m':'foo'(_a@0),
+    'Corelib.Init.Nat':'add'(_x@2, _x@2).
   
   -module('Corelib.Init.Nat').
   -compile(no_auto_import).
