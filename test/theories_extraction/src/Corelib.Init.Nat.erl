@@ -43,7 +43,6 @@
          'even'/1,
          'min'/2,
          'max'/2,
-         'ltb'/2,
          'double'/1,
          'pred'/1,
          'succ'/1,
@@ -73,9 +72,6 @@
 
 'double'(_n@0) ->
   'erlang':'+'(_n@0, _n@0).
-
-'ltb'(_n@0, _m@1) ->
-  'erlang':'<'('erlang':'+'(_n@0, 1), _m@1).
 
 'max'(_n@0, _m@1) ->
   (fun rocq_shim:nat_match/3)(fun() ->

@@ -3,7 +3,7 @@
 %% API:
 -export([nat_match/3, nat_compare/2, nat_sub/2, nat_div/2]).
 
--export_type([unit/0, option/0, pair/0, sum/0]).
+-export_type([unit/0, option/0, pair/0, result/0]).
 
 %%================================================================================
 %% Type declarations
@@ -15,7 +15,7 @@
 
 -type pair() :: {term(), term()}.
 
--type sum() :: {left, term()} | {right, term()}.
+-type result() :: {ok, term()} | {error, term()}.
 
 %%================================================================================
 %% API functions

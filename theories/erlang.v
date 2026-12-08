@@ -41,13 +41,13 @@ Extract Inductive option => "rocq_shim:option()" [ "value" "undefined" ].
 (** ** Product *)
 Extract Inductive prod => "rocq_shim:pair()" [ "'erase" ].
 
-(** ** Sum type *)
-Extract Inductive sumor => "rocq_shim:option()" [ "value" "undefined" ].
-Extract Inductive sum => "rocq_shim:sum()" [ "left" "right" ].
+(** ** Result type *)
+Extract Inductive result => "rocq_shim:result()" ["ok" "error"].
 
 (** ** Lists *)
 Extract Inductive list => "list()" [ "'nil" "'cons" ].
 Extract Constant length => "erlang:length/1".
+Extract Constant app => "erlang:++/2".
 
 (** ** Booleans *)
 Extract Inductive sumbool => "boolean()" [ "true" "false" ].
@@ -62,8 +62,10 @@ Extract Inductive Datatypes.nat => "non_neg_integer()" ["'0" "'+1"] "fun rocq_sh
 
 Extract Constant Nat.compare => "rocq_shim:nat_compare/2".
 Extract Constant Nat.eqb => "erlang:=:=/2".
+
 Extract Constant Nat.leb => "erlang:=</2".
-Extract Constant Nat.leb => "erlang:</2".
+Extract Constant Nat.ltb => "erlang:</2".
+
 Extract Constant Nat.add => "erlang:+/2".
 Extract Constant Nat.sub => "rocq_shim:nat_sub/2".
 Extract Constant Nat.mul => "erlang:*/2".
