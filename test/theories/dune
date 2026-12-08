@@ -1,6 +1,5 @@
 (rocq.theory
- ;; Dune stupidity: it hardcodes the paths.
- (name Dune_Extraction_lib.theories)
+ (name my_awesome_lib)
  (synopsis "Test library extractoin")
  (theories Stdlib rocq_on_beam_theories)
  (plugins rocq_on_beam)

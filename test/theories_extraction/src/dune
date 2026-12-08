@@ -1,0 +1,14 @@
+(rule
+ (alias runtest)
+ (mode promote)
+ (action (diff "my_awesome_lib.integers.erl" "../my_awesome_lib.integers.erl")))
+
+(rule
+ (alias runtest)
+ (mode promote)
+ (action (diff "my_awesome_lib.gen_server_test.LIFO.erl" "../my_awesome_lib.gen_server_test.LIFO.erl")))
+
+(rule
+ (alias runtest)
+ (mode promote)
+ (action (diff "Corelib.Init.Nat.erl" "../Corelib.Init.Nat.erl")))

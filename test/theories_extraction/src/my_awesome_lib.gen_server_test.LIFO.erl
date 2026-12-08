@@ -1,4 +1,4 @@
--module('Dune_Extraction_lib.theories.gen_server_test.LIFO').
+-module('my_awesome_lib.gen_server_test.LIFO').
 -compile([no_auto_import, nowarn_unused_function]).
 -export(['adrop'/1,
          'apush'/2,

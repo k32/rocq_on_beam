@@ -1,7 +1,7 @@
 -module(gen_server_tests).
 -include_lib("eunit/include/eunit.hrl").
 
--define(m, 'Dune_Extraction_lib.theories.gen_server_test.LIFO').
+-define(m, 'my_awesome_lib.gen_server_test.LIFO').
 
 basic_test() ->
   {ok, Serv} = gen_server:start_link(?m, [2, 1], []),

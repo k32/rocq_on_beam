@@ -1,4 +1,4 @@
--module('Dune_Extraction_lib.theories.integers').
+-module('my_awesome_lib.integers').
 -compile([no_auto_import, nowarn_unused_function]).
 -export(['islt1'/1, 'large'/0, 'thousand'/0, 'two'/0]).
 
