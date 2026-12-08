@@ -452,8 +452,10 @@ and tr_branch ctx (vars, pat, ast) =
   match branch_type ctx evars pat with
   | Alit n ->
      ERegBranch (EPLit (EInt n), east)
+  | Aplus (n, Prel 1) when not (ast_occurs 1 ast) ->
+     ESBranch (tmp_var "S" ctx, None, east)
   | Aplus (n, pat) ->
-     ESBranch (tmp_var "S" ctx, tr_pattern ctx evars pat, east)
+     ESBranch (tmp_var "S" ctx, Some (tr_pattern ctx evars pat), east)
   | Areg ->
      ERegBranch (tr_pattern ctx evars pat, east)
 

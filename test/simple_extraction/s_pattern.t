@@ -3,17 +3,11 @@
 Extract:
 
   $ rocq compile -I $TESTDIR s_pattern.v
-  File "./s_pattern.v", line 25, characters 0-29:
-  Warning: Setting extraction output directory by default to
-  "$TESTCASE_ROOT".
-  Use "Set Extraction Output Directory" or command line option
-  "-output-directory" to set a different directory for extracted files to
-  appear in. [extraction-default-directory,extraction,default]
 
   $ cat s_pattern.gluerl
   -module('s_pattern').
   -compile([no_auto_import, nowarn_unused_function]).
-  -export(['m2'/1, 'm1'/1, 'm0'/1]).
+  -export(['m4'/1, 'm2'/1, 'm1'/1, 'm0'/1]).
   
   'm0'(_a@0) ->
     case _a@0 of
@@ -29,7 +23,6 @@ Extract:
       0 ->
         'true';
       _S@2 when erlang:is_integer(_S@2), _S@2 > 0 ->
-        _@1 = _S@2 - 1,
         'false'
     end.
   
@@ -52,6 +45,21 @@ Extract:
                 _a@3
             end
         end
+    end.
+  
+  'm4'(_a@0) ->
+    case _a@0 of
+      0 ->
+        {1, fun(_@1) ->
+              0
+            end};
+      _S@5 when erlang:is_integer(_S@5), _S@5 > 0 ->
+        _a@2 = _S@5 - 1,
+        {2,
+         fun(_b@3) ->
+           _x@4 = 'Corelib.Init.Nat':'mul'(_b@3, _b@3),
+           'Corelib.Init.Nat':'add'(_x@4, _a@2)
+         end}
     end.
   
 

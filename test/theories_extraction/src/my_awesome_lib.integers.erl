@@ -40,7 +40,6 @@
         0 ->
           'true';
         _S@3 when erlang:is_integer(_S@3), _S@3 > 0 ->
-          _@2 = _S@3 - 1,
           'false'
       end
   end.

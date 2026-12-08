@@ -39,7 +39,7 @@ and e_callee =
 
 and e_branch =
   | ERegBranch of (e_pattern * e_ast)
-  | ESBranch of (var * e_pattern * e_ast) (* Destruction of Nat.S *)
+  | ESBranch of (var * e_pattern option * e_ast) (* Destruction of Nat.S *)
 
 and e_ast =
   | ELit of e_literal
@@ -151,8 +151,12 @@ and pr_branch = function
      let guard1 = str "erlang:is_integer" ++ surround tmp in
      let guard2 = tmp ++ str " > 0" in
      let clause = h (tmp ++ spc () ++ str "when" ++ spc () ++ guard1 ++ pr_comma () ++ guard2) in
-     let arith = h (pr_pattern pat ++ str " = " ++ tmp ++ str " - 1,") in
-     v 2 (clause ++ str " ->" ++ cut () ++ arith ++ cut () ++ pr_ast ast)
+     match pat with
+     | Some pat ->
+        let arith = h (pr_pattern pat ++ str " = " ++ tmp ++ str " - 1,") in
+        v 2 (clause ++ str " ->" ++ cut () ++ arith ++ cut () ++ pr_ast ast)
+     | None ->
+        v 2 (clause ++ str " ->" ++ cut () ++ pr_ast ast)
 
 and pr_callee = function
   | ECallL (f, _) -> pr_atom f
