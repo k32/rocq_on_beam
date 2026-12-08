@@ -161,7 +161,7 @@ let pr_toplevels fns =
 
 let pr_mod_preamble m =
   h (str "-module" ++ surround (pr_atom m) ++ str ".") ++ fnl () ++
-    str "-compile(no_auto_import)." ++ fnl ()
+    str "-compile([no_auto_import, nowarn_unused_function])." ++ fnl ()
 
 let pr_exports e =
   let pr_export (f, a) = h (pr_atom f ++ str "/" ++ int a) in

@@ -104,7 +104,7 @@ let ctx_fresh_id {var_ctr = ctr} =
   ctr := fresh + 1;
   fresh
 
-let bif_plus = (Atom "erlang", Atom "+", 2)
+let bif_plus = ECallG (Atom "erlang", Atom "+", 2)
 
 (* Iterate over nested lambdas, adding variables into the context.
    Return the updated context, list of variables in the Erlang AST format (outermost first)
@@ -226,14 +226,40 @@ let is_local {this_function = this} gl =
   else
     Some m
 
+type fold_arith_ret =
+  | Alit of Z.t           (* Constructor is a literal integer *)
+  | Aplus of Z.t * ml_ast (* Constructor is literal integer + AST (call or variable) *)
+  | Areg                  (* None of the above *)
+
+let fold_arith ctx ast =
+  (* TODO: this can be optimized by keeping a lookup set of KerNames
+     of arith constructors and avoiding a double-lookup per
+     iteration *)
+  let rec f tr n =
+    begin function
+      | MLcons (_, gl, []) when is_custom gl && find_custom gl = "'0" ->
+         true, n, None
+      | MLcons (_, gl, [a]) when is_custom gl && find_custom gl = "'+1" ->
+         f true (Z.succ n) a
+      | ast ->
+         tr, n, Some ast
+    end in
+  match f false Z.zero ast with
+  | false, _, Some a ->
+     Areg
+  | true, n, None ->
+     Alit n
+  | true, n, Some ast ->
+     Aplus (n, ast)
+  | _, _, _ ->
+     panic ctx @@ str "Bug in erlang.fold_arith"
+
 (* How to extract a constructor tag *)
 type constr_tag_t =
   | CTLit of e_literal (* Constructor tag is a literal *)
   | CTErase            (* Constructor tag is erased - term is extracted as a bare tuple *)
   | CTNil              (* [] *)
   | CTCons             (* [ | ] *)
-  | CTZero
-  | CTPlus
 
 let tr_constr_tag ctx gl =
   if is_custom gl then
@@ -244,10 +270,6 @@ let tr_constr_tag ctx gl =
       CTNil
     else if cust = "'cons" then
       CTCons
-    else if cust = "'0" then
-      CTZero
-    else if cust = "'+1" then
-      CTPlus
     else
       CTLit (EAtom (Atom cust))
   else
@@ -282,10 +304,6 @@ and tr_cons_destr ctx evars gl args =
      EPCons (tr_pattern ctx evars a, tr_pattern ctx evars b)
   | CTCons, _ ->
      badconstr ctx @@ str "[ | ]"
-  | CTZero, _ ->
-     panic ctx @@ str "Unexpected matching on integers"
-  | CTPlus, _ ->
-     panic ctx @@ str "Unexpected matching on integers"
   | CTLit tag, [] ->
      EPLit tag
   | CTLit tag, _ ->
@@ -293,8 +311,16 @@ and tr_cons_destr ctx evars gl args =
   end
 
 let rec ml_to_erlang ctx bound_to = function
-  | MLcons (tp, gl, args) ->
-     tr_constructor ctx gl args
+  | MLcons (tp, gl, args) as ast ->
+     begin match fold_arith ctx ast with
+     | Alit n ->
+        ELit (EInt n)
+     | Aplus (n, ast) ->
+        let east = ml_to_erlang ctx None ast in
+        EApply (bif_plus, [east; ELit (EInt n)])
+     | Areg ->
+        tr_constructor ctx gl args
+     end
   | MLtuple elems ->
      ETuple (List.map (ml_to_erlang ctx None) elems)
   | MLuint int ->
@@ -476,14 +502,6 @@ and tr_constructor ctx gl args =
      ECons (ml_to_erlang ctx None a, ml_to_erlang ctx None b)
   | CTCons, _ ->
      badconstr ctx @@ str "[ | ]"
-  | CTZero, [] ->
-     ELit (EInt Z.zero)
-  | CTZero, _ ->
-     badconstr ctx @@ str "0"
-  | CTPlus, [a] ->
-     EApply (ECallG bif_plus, [ml_to_erlang ctx None a; ELit (EInt Z.one)])
-  | CTPlus, _ ->
-     badconstr ctx @@ str "+1"
   | CTLit tag, [] ->
      ELit tag
   | CTLit tag, _ ->

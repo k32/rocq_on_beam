@@ -2,13 +2,14 @@
  (prelude lib)
  (plugins rocq_on_beam)
  (theories Stdlib rocq_on_beam_theories Dune_Extraction_lib.theories)
- (extracted_files integers.gluerl gen_server_test.gluerl))
+ (extracted_files integers.gluerl gen_server_test.gluerl Nat.gluerl))
 
 (rule
  (targets
   "Dune_Extraction_lib.theories.gen_server_test.LIFO.erl"
-  "Dune_Extraction_lib.theories.integers.erl")
- (deps %{bin:unglue_erl} integers.gluerl gen_server_test.gluerl)
+  "Dune_Extraction_lib.theories.integers.erl"
+  "Corelib.Init.Nat.erl")
+ (deps %{bin:unglue_erl} integers.gluerl gen_server_test.gluerl Nat.gluerl)
  (action
   (run %{deps})))
 

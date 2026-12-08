@@ -10,7 +10,7 @@ Extract:
 
   $ cat custom.gluerl
   -module('custom').
-  -compile(no_auto_import).
+  -compile([no_auto_import, nowarn_unused_function]).
   -export(['t_bool_ops'/2,
            'mylen'/1,
            'constr_list'/1,

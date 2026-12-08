@@ -7,3 +7,8 @@
  (alias runtest)
  (mode promote)
  (action (diff "Dune_Extraction_lib.theories.gen_server_test.LIFO.erl" "../Dune_Extraction_lib.theories.gen_server_test.LIFO.erl")))
+
+(rule
+ (alias runtest)
+ (mode promote)
+ (action (diff "Corelib.Init.Nat.erl" "../Corelib.Init.Nat.erl")))
