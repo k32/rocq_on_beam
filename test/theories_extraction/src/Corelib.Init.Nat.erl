@@ -64,87 +64,91 @@
   'erlang':'+'(_x@0, 1).
 
 'pred'(_n@0) ->
-  (fun rocq_shim:nat_match/3)(fun() ->
-                                _n@0
-                              end, fun(_u@1) ->
-                                     _u@1
-                                   end, _n@0).
+  case _n@0 of
+    0 ->
+      _n@0;
+    _S@2 when erlang:is_integer(_S@2), _S@2 > 0 ->
+      _u@1 = _S@2 - 1,
+      _u@1
+  end.
 
 'double'(_n@0) ->
   'erlang':'+'(_n@0, _n@0).
 
 'max'(_n@0, _m@1) ->
-  (fun rocq_shim:nat_match/3)(fun() ->
-                                _m@1
-                              end,
-                              fun(_@2) ->
-                                (fun rocq_shim:nat_match/3)(fun() ->
-                                                              _n@0
-                                                            end,
-                                                            fun(_@3) ->
-                                                              'erlang':'+'
-                                                                ('max'
-                                                                   (_@2, _@3),
-                                                                 1)
-                                                            end, _m@1)
-                              end, _n@0).
+  case _n@0 of
+    0 ->
+      _m@1;
+    _S@5 when erlang:is_integer(_S@5), _S@5 > 0 ->
+      _@2 = _S@5 - 1,
+      case _m@1 of
+        0 ->
+          _n@0;
+        _S@4 when erlang:is_integer(_S@4), _S@4 > 0 ->
+          _@3 = _S@4 - 1,
+          'erlang':'+'('max'(_@2, _@3), 1)
+      end
+  end.
 
 'min'(_n@0, _m@1) ->
-  (fun rocq_shim:nat_match/3)(fun() ->
-                                0
-                              end,
-                              fun(_@2) ->
-                                (fun rocq_shim:nat_match/3)(fun() ->
-                                                              0
-                                                            end,
-                                                            fun(_@3) ->
-                                                              'erlang':'+'
-                                                                ('min'
-                                                                   (_@2, _@3),
-                                                                 1)
-                                                            end, _m@1)
-                              end, _n@0).
+  case _n@0 of
+    0 ->
+      0;
+    _S@5 when erlang:is_integer(_S@5), _S@5 > 0 ->
+      _@2 = _S@5 - 1,
+      case _m@1 of
+        0 ->
+          0;
+        _S@4 when erlang:is_integer(_S@4), _S@4 > 0 ->
+          _@3 = _S@4 - 1,
+          'erlang':'+'('min'(_@2, _@3), 1)
+      end
+  end.
 
 'even'(_n@0) ->
-  (fun rocq_shim:nat_match/3)(fun() ->
-                                'true'
-                              end,
-                              fun(_n0@1) ->
-                                (fun rocq_shim:nat_match/3)(fun() ->
-                                                              'false'
-                                                            end,
-                                                            fun(_@2) ->
-                                                              'even'(_@2)
-                                                            end, _n0@1)
-                              end, _n@0).
+  case _n@0 of
+    0 ->
+      'true';
+    _S@4 when erlang:is_integer(_S@4), _S@4 > 0 ->
+      _n0@1 = _S@4 - 1,
+      case _n0@1 of
+        0 ->
+          'false';
+        _S@3 when erlang:is_integer(_S@3), _S@3 > 0 ->
+          _@2 = _S@3 - 1,
+          'even'(_@2)
+      end
+  end.
 
 'odd'(_n@0) ->
   'erlang':'not'('even'(_n@0)).
 
 'pow'(_n@0, _m@1) ->
-  (fun rocq_shim:nat_match/3)(fun() ->
-                                1
-                              end,
-                              fun(_m@2) ->
-                                'erlang':'*'(_n@0, 'pow'(_n@0, _m@2))
-                              end, _m@1).
+  case _m@1 of
+    0 ->
+      1;
+    _S@3 when erlang:is_integer(_S@3), _S@3 > 0 ->
+      _m@2 = _S@3 - 1,
+      'erlang':'*'(_n@0, 'pow'(_n@0, _m@2))
+  end.
 
 'tail_add'(_n@0, _m@1) ->
-  (fun rocq_shim:nat_match/3)(fun() ->
-                                _m@1
-                              end,
-                              fun(_n@2) ->
-                                'tail_add'(_n@2, 'erlang':'+'(_m@1, 1))
-                              end, _n@0).
+  case _n@0 of
+    0 ->
+      _m@1;
+    _S@3 when erlang:is_integer(_S@3), _S@3 > 0 ->
+      _n@2 = _S@3 - 1,
+      'tail_add'(_n@2, 'erlang':'+'(_m@1, 1))
+  end.
 
 'tail_addmul'(_r@0, _n@1, _m@2) ->
-  (fun rocq_shim:nat_match/3)(fun() ->
-                                _r@0
-                              end,
-                              fun(_n@3) ->
-                                'tail_addmul'('tail_add'(_m@2, _r@0), 
-                                              _n@3, _m@2)
-                              end, _n@1).
+  case _n@1 of
+    0 ->
+      _r@0;
+    _S@4 when erlang:is_integer(_S@4), _S@4 > 0 ->
+      _n@3 = _S@4 - 1,
+      'tail_addmul'('tail_add'(_m@2, _r@0), _n@3, _m@2)
+  end.
 
 'tail_mul'(_n@0, _m@1) ->
   'tail_addmul'(0, _n@0, _m@1).
@@ -228,27 +232,26 @@
   end.
 
 'to_little_uint'(_n@0, _acc@1) ->
-  (fun rocq_shim:nat_match/3)(fun() ->
-                                _acc@1
-                              end,
-                              fun(_n@2) ->
-                                'to_little_uint'(_n@2,
-                                                 'Corelib.Init.Decimal.Little':'succ'
-                                                   (_acc@1))
-                              end, _n@0).
+  case _n@0 of
+    0 ->
+      _acc@1;
+    _S@3 when erlang:is_integer(_S@3), _S@3 > 0 ->
+      _n@2 = _S@3 - 1,
+      'to_little_uint'(_n@2, 'Corelib.Init.Decimal.Little':'succ'(_acc@1))
+  end.
 
 'to_uint'(_n@0) ->
   'Corelib.Init.Decimal':'rev'('to_little_uint'(_n@0, {'D0', 'Nil'})).
 
 'to_little_hex_uint'(_n@0, _acc@1) ->
-  (fun rocq_shim:nat_match/3)(fun() ->
-                                _acc@1
-                              end,
-                              fun(_n@2) ->
-                                'to_little_hex_uint'(_n@2,
-                                                     'Corelib.Init.Hexadecimal.Little':'succ'
-                                                       (_acc@1))
-                              end, _n@0).
+  case _n@0 of
+    0 ->
+      _acc@1;
+    _S@3 when erlang:is_integer(_S@3), _S@3 > 0 ->
+      _n@2 = _S@3 - 1,
+      'to_little_hex_uint'(_n@2,
+                           'Corelib.Init.Hexadecimal.Little':'succ'(_acc@1))
+  end.
 
 'to_hex_uint'(_n@0) ->
   'Corelib.Init.Hexadecimal':'rev'('to_little_hex_uint'(_n@0, {'D0', 'Nil'})).
@@ -293,172 +296,148 @@
   {'IntDecimal', 'to_int'(_n@0)}.
 
 'divmod'(_x@0, _y@1, _q@2, _u@3) ->
-  (fun rocq_shim:nat_match/3)(fun() ->
-                                {_q@2, _u@3}
-                              end,
-                              fun(_@4) ->
-                                (fun rocq_shim:nat_match/3)(fun() ->
-                                                              'divmod'
-                                                                (_@4, 
-                                                                 _y@1,
-                                                                 'erlang':'+'
-                                                                   (_q@2, 1),
-                                                                 _y@1)
-                                                            end,
-                                                            fun(_@5) ->
-                                                              'divmod'
-                                                                (_@4, 
-                                                                 _y@1, 
-                                                                 _q@2, 
-                                                                 _@5)
-                                                            end, _u@3)
-                              end, _x@0).
+  case _x@0 of
+    0 ->
+      {_q@2, _u@3};
+    _S@7 when erlang:is_integer(_S@7), _S@7 > 0 ->
+      _@4 = _S@7 - 1,
+      case _u@3 of
+        0 ->
+          'divmod'(_@4, _y@1, 'erlang':'+'(_q@2, 1), _y@1);
+        _S@6 when erlang:is_integer(_S@6), _S@6 > 0 ->
+          _@5 = _S@6 - 1,
+          'divmod'(_@4, _y@1, _q@2, _@5)
+      end
+  end.
 
 'modulo'(_x@0, _y@1) ->
-  (fun rocq_shim:nat_match/3)(fun() ->
-                                _x@0
-                              end,
-                              fun(_@2) ->
-                                'rocq_shim':'nat_sub'(_@2,
-                                                      'Corelib.Init.Datatypes':'snd'
-                                                        ('divmod'(_x@0, 
-                                                                  _@2, 0, 
-                                                                  _@2)))
-                              end, _y@1).
+  case _y@1 of
+    0 ->
+      _x@0;
+    _S@3 when erlang:is_integer(_S@3), _S@3 > 0 ->
+      _@2 = _S@3 - 1,
+      'rocq_shim':'nat_sub'(_@2,
+                            'Corelib.Init.Datatypes':'snd'('divmod'(_x@0, 
+                                                                    _@2, 0,
+                                                                    _@2)))
+  end.
 
 'gcd'(_a@0, _b@1) ->
-  (fun rocq_shim:nat_match/3)(fun() ->
-                                _b@1
-                              end,
-                              fun(_@2) ->
-                                'gcd'('modulo'(_b@1, 'erlang':'+'(_@2, 1)),
-                                      'erlang':'+'(_@2, 1))
-                              end, _a@0).
+  case _a@0 of
+    0 ->
+      _b@1;
+    _S@3 when erlang:is_integer(_S@3), _S@3 > 0 ->
+      _@2 = _S@3 - 1,
+      'gcd'('modulo'(_b@1, 'erlang':'+'(_@2, 1)), 'erlang':'+'(_@2, 1))
+  end.
 
 'square'(_n@0) ->
   'erlang':'*'(_n@0, _n@0).
 
 'sqrt_iter'(_k@0, _p@1, _q@2, _r@3) ->
-  (fun rocq_shim:nat_match/3)(fun() ->
-                                _p@1
-                              end,
-                              fun(_@4) ->
-                                (fun rocq_shim:nat_match/3)(fun() ->
-                                                              'sqrt_iter'
-                                                                (_@4,
-                                                                 'erlang':'+'
-                                                                   (_p@1, 1),
-                                                                 'erlang':'+'
-                                                                   (_q@2, 2),
-                                                                 'erlang':'+'
-                                                                   (_q@2, 2))
-                                                            end,
-                                                            fun(_@5) ->
-                                                              'sqrt_iter'
-                                                                (_@4, 
-                                                                 _p@1, 
-                                                                 _q@2, 
-                                                                 _@5)
-                                                            end, _r@3)
-                              end, _k@0).
+  case _k@0 of
+    0 ->
+      _p@1;
+    _S@7 when erlang:is_integer(_S@7), _S@7 > 0 ->
+      _@4 = _S@7 - 1,
+      case _r@3 of
+        0 ->
+          'sqrt_iter'(_@4, 'erlang':'+'(_p@1, 1), 'erlang':'+'(_q@2, 2),
+                      'erlang':'+'(_q@2, 2));
+        _S@6 when erlang:is_integer(_S@6), _S@6 > 0 ->
+          _@5 = _S@6 - 1,
+          'sqrt_iter'(_@4, _p@1, _q@2, _@5)
+      end
+  end.
 
 'sqrt'(_n@0) ->
   'sqrt_iter'(_n@0, 0, 0, 0).
 
 'log2_iter'(_k@0, _p@1, _q@2, _r@3) ->
-  (fun rocq_shim:nat_match/3)(fun() ->
-                                _p@1
-                              end,
-                              fun(_@4) ->
-                                (fun rocq_shim:nat_match/3)(fun() ->
-                                                              'log2_iter'
-                                                                (_@4,
-                                                                 'erlang':'+'
-                                                                   (_p@1, 1),
-                                                                 'erlang':'+'
-                                                                   (_q@2, 1),
-                                                                 _q@2)
-                                                            end,
-                                                            fun(_@5) ->
-                                                              'log2_iter'
-                                                                (_@4, 
-                                                                 _p@1,
-                                                                 'erlang':'+'
-                                                                   (_q@2, 1),
-                                                                 _@5)
-                                                            end, _r@3)
-                              end, _k@0).
+  case _k@0 of
+    0 ->
+      _p@1;
+    _S@7 when erlang:is_integer(_S@7), _S@7 > 0 ->
+      _@4 = _S@7 - 1,
+      case _r@3 of
+        0 ->
+          'log2_iter'(_@4, 'erlang':'+'(_p@1, 1), 'erlang':'+'(_q@2, 1), _q@2);
+        _S@6 when erlang:is_integer(_S@6), _S@6 > 0 ->
+          _@5 = _S@6 - 1,
+          'log2_iter'(_@4, _p@1, 'erlang':'+'(_q@2, 1), _@5)
+      end
+  end.
 
 'log2'(_n@0) ->
   'log2_iter'('pred'(_n@0), 0, 1, 0).
 
 'iter'(_n@0, _f@1, _x@2) ->
-  (fun rocq_shim:nat_match/3)(fun() ->
-                                _x@2
-                              end,
-                              fun(_n0@3) ->
-                                _f@1('iter'(_n0@3, _f@1, _x@2))
-                              end, _n@0).
+  case _n@0 of
+    0 ->
+      _x@2;
+    _S@4 when erlang:is_integer(_S@4), _S@4 > 0 ->
+      _n0@3 = _S@4 - 1,
+      _f@1('iter'(_n0@3, _f@1, _x@2))
+  end.
 
 'div2'(_n@0) ->
-  (fun rocq_shim:nat_match/3)(fun() ->
-                                0
-                              end,
-                              fun(_n0@1) ->
-                                (fun rocq_shim:nat_match/3)(fun() ->
-                                                              0
-                                                            end,
-                                                            fun(_@2) ->
-                                                              'erlang':'+'
-                                                                ('div2'(_@2),
-                                                                 1)
-                                                            end, _n0@1)
-                              end, _n@0).
+  case _n@0 of
+    0 ->
+      0;
+    _S@4 when erlang:is_integer(_S@4), _S@4 > 0 ->
+      _n0@1 = _S@4 - 1,
+      case _n0@1 of
+        0 ->
+          0;
+        _S@3 when erlang:is_integer(_S@3), _S@3 > 0 ->
+          _@2 = _S@3 - 1,
+          'erlang':'+'('div2'(_@2), 1)
+      end
+  end.
 
 'testbit'(_a@0, _n@1) ->
-  (fun rocq_shim:nat_match/3)(fun() ->
-                                'odd'(_a@0)
-                              end,
-                              fun(_n@2) ->
-                                'testbit'('div2'(_a@0), _n@2)
-                              end, _n@1).
+  case _n@1 of
+    0 ->
+      'odd'(_a@0);
+    _S@3 when erlang:is_integer(_S@3), _S@3 > 0 ->
+      _n@2 = _S@3 - 1,
+      'testbit'('div2'(_a@0), _n@2)
+  end.
 
 'shiftl'(_a@0, _n@1) ->
-  (fun rocq_shim:nat_match/3)(fun() ->
-                                _a@0
-                              end,
-                              fun(_n0@2) ->
-                                'double'('shiftl'(_a@0, _n0@2))
-                              end, _n@1).
+  case _n@1 of
+    0 ->
+      _a@0;
+    _S@3 when erlang:is_integer(_S@3), _S@3 > 0 ->
+      _n0@2 = _S@3 - 1,
+      'double'('shiftl'(_a@0, _n0@2))
+  end.
 
 'shiftr'(_a@0, _n@1) ->
-  (fun rocq_shim:nat_match/3)(fun() ->
-                                _a@0
-                              end,
-                              fun(_n0@2) ->
-                                'div2'('shiftr'(_a@0, _n0@2))
-                              end, _n@1).
+  case _n@1 of
+    0 ->
+      _a@0;
+    _S@3 when erlang:is_integer(_S@3), _S@3 > 0 ->
+      _n0@2 = _S@3 - 1,
+      'div2'('shiftr'(_a@0, _n0@2))
+  end.
 
 'bitwise'(_op@0, _n@1, _a@2, _b@3) ->
-  (fun rocq_shim:nat_match/3)(fun() ->
-                                0
-                              end,
-                              fun(_@4) ->
-                                'erlang':'+'(case _op@0('odd'(_a@2),
-                                                        'odd'(_b@3)) of
-                                               'true' ->
-                                                 1;
-                                               'false' ->
-                                                 0
-                                             end,
-                                             'erlang':'*'(2,
-                                                          'bitwise'(_op@0,
-                                                                    _@4,
-                                                                    'div2'
-                                                                    (_a@2),
-                                                                    'div2'
-                                                                    (_b@3))))
-                              end, _n@1).
+  case _n@1 of
+    0 ->
+      0;
+    _S@5 when erlang:is_integer(_S@5), _S@5 > 0 ->
+      _@4 = _S@5 - 1,
+      'erlang':'+'(case _op@0('odd'(_a@2), 'odd'(_b@3)) of
+                     'true' ->
+                       1;
+                     'false' ->
+                       0
+                   end,
+                   'erlang':'*'(2,
+                                'bitwise'(_op@0, _@4, 'div2'(_a@2),
+                                          'div2'(_b@3))))
+  end.
 
 'land'(_a@0, _b@1) ->
   'bitwise'(fun 'Corelib.Init.Datatypes':'andb'/2, _a@0, _a@0, _b@1).

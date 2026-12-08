@@ -31,15 +31,17 @@
                                                       {'D1', {'D7', 'Nil'}}}}}}}}}}}}}}}}}}}}}).
 
 'islt1'(_a@0) ->
-  (fun rocq_shim:nat_match/3)(fun() ->
-                                'true'
-                              end,
-                              fun(_a@1) ->
-                                (fun rocq_shim:nat_match/3)(fun() ->
-                                                              'true'
-                                                            end,
-                                                            fun(_@2) ->
-                                                              'false'
-                                                            end, _a@1)
-                              end, _a@0).
+  case _a@0 of
+    0 ->
+      'true';
+    _S@4 when erlang:is_integer(_S@4), _S@4 > 0 ->
+      _a@1 = _S@4 - 1,
+      case _a@1 of
+        0 ->
+          'true';
+        _S@3 when erlang:is_integer(_S@3), _S@3 > 0 ->
+          _@2 = _S@3 - 1,
+          'false'
+      end
+  end.
 
