@@ -1,7 +1,7 @@
 -module(rocq_shim).
 
 %% API:
--export([nat_match/3, nat_sub/2, nat_div/2]).
+-export([nat_match/3, nat_compare/2, nat_sub/2, nat_div/2]).
 
 -export_type([unit/0, option/0, pair/0, sum/0]).
 
@@ -28,6 +28,13 @@ nat_match(Z, NZ, N) ->
       Z();
     _ when is_integer(N), N > 0 ->
       NZ(N - 1)
+  end.
+
+-spec nat_compare(non_neg_integer(), non_neg_integer()) -> 'Lt' | 'Eq' | 'Gt'.
+nat_compare(A, B) when is_integer(A), is_integer(B), A >= 0, B >= 0 ->
+  if A =:= B -> 'Eq';
+     A < B   -> 'Lt';
+     A > B   -> 'Gt'
   end.
 
 -spec nat_sub(non_neg_integer(), non_neg_integer()) -> non_neg_integer().

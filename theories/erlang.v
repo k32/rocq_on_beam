@@ -58,9 +58,10 @@ Extract Constant negb => "erlang:not/1".
 Extract Constant xorb => "erlang:xor/2".
 
 (** ** Nat *)
-Extract Inductive nat => "non_neg_integer()" ["'0" "'+1"] "fun rocq_shim:nat_match/3".
+Extract Inductive Datatypes.nat => "non_neg_integer()" ["'0" "'+1"] "fun rocq_shim:nat_match/3".
 
-Extract Constant Nat.eqb => "erlang:=/2".
+Extract Constant Nat.compare => "rocq_shim:nat_compare/2".
+Extract Constant Nat.eqb => "erlang:=:=/2".
 Extract Constant Nat.leb => "erlang:=</2".
 Extract Constant Nat.leb => "erlang:</2".
 Extract Constant Nat.add => "erlang:+/2".

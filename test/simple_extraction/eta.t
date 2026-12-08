@@ -6,7 +6,7 @@ Extract:
 
   $ cat eta.gluerl
   -module('eta').
-  -compile(no_auto_import).
+  -compile([no_auto_import, nowarn_unused_function]).
   -export(['t_local_eta'/1,
            't_plus0'/0,
            't_plus1'/1,

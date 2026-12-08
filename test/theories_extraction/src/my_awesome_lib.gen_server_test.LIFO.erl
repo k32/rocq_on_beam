@@ -1,5 +1,5 @@
--module('Dune_Extraction_lib.theories.gen_server_test.LIFO').
--compile(no_auto_import).
+-module('my_awesome_lib.gen_server_test.LIFO').
+-compile([no_auto_import, nowarn_unused_function]).
 -export(['adrop'/1,
          'apush'/2,
          'get_len'/1,
@@ -79,18 +79,14 @@
   {'Build_State', _d@2, _l@3} = _s@1,
   case _cast@0 of
     {'c_apush', _n@4} ->
-      _@5 = {'Build_State',
-             [_n@4 | _d@2],
-             'erlang':'+'(_l@3, 'erlang':'+'(0, 1))},
+      _@5 = {'Build_State', [_n@4 | _d@2], 'erlang':'+'(_l@3, 1)},
       {'noreply', _@5};
     'c_adrop' ->
       case _d@2 of
         [] ->
           {'noreply', _s@1};
         [_@6 | _d@7] ->
-          _@8 = {'Build_State',
-                 _d@7,
-                 'rocq_shim':'nat_sub'(_l@3, 'erlang':'+'(0, 1))},
+          _@8 = {'Build_State', _d@7, 'rocq_shim':'nat_sub'(_l@3, 1)},
           {'noreply', _@8}
       end
   end.
@@ -103,17 +99,13 @@
         [] ->
           {'reply', 'undefined', _s@2};
         [_n@5 | _d@6] ->
-          _@7 = {'Build_State',
-                 _d@6,
-                 'rocq_shim':'nat_sub'(_l@4, 'erlang':'+'(0, 1))},
+          _@7 = {'Build_State', _d@6, 'rocq_shim':'nat_sub'(_l@4, 1)},
           {'reply', {'value', _n@5}, _@7}
       end;
     'c_get_len' ->
       {'reply', _l@4, _s@2};
     {'c_push', _n@8} ->
-      _@9 = {'Build_State',
-             [_n@8 | _d@3],
-             'erlang':'+'(_l@4, 'erlang':'+'(0, 1))},
+      _@9 = {'Build_State', [_n@8 | _d@3], 'erlang':'+'(_l@4, 1)},
       {'reply', 'ok', _@9}
   end.
 

@@ -3,6 +3,10 @@ Import Nat.
 
 Definition two := 2.
 
+Definition thousand := Eval vm_compute in 1000.
+
+Definition large := 18446744073709551617.
+
 Definition islt1 a :=
   match a with
   | O => true
@@ -14,4 +18,4 @@ Definition islt1 a :=
   end.
 
 Set Extraction Output Directory ".".
-Separate Extraction two islt1.
+Separate Extraction two thousand large islt1.

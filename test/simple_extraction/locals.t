@@ -4,7 +4,7 @@ Extract:
 
   $ rocq compile -I $TESTDIR locals.v
   -module('locals.m').
-  -compile(no_auto_import).
+  -compile([no_auto_import, nowarn_unused_function]).
   -export(['bar'/1]).
   
   'foo'(_x@0) ->
@@ -16,7 +16,7 @@ Extract:
   
   locals.m.foo
   -module('locals.m').
-  -compile(no_auto_import).
+  -compile([no_auto_import, nowarn_unused_function]).
   -export(['bar'/1, 'foo'/1]).
   
   'foo'(_x@0) ->

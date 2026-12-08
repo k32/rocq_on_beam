@@ -12,7 +12,7 @@ Extract:
 
   $ cat lfix.gluerl
   -module('lfix').
-  -compile(no_auto_import).
+  -compile([no_auto_import, nowarn_unused_function]).
   -export(['t_lfix_captures'/1, 't_is_odd'/1]).
   
   't_is_odd'(_a@0) ->
