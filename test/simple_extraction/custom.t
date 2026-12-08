@@ -32,10 +32,8 @@ Extract:
     {_a@0, _a@0}.
   
   'match_pair'(_p@0) ->
-    case _p@0 of
-      {_a@1, _@2} ->
-        _a@1
-    end.
+    {_a@1, _@2} = _p@0,
+    _a@1.
   
   'constr_list'(_a@0) ->
     [_a@0 | [_a@0 | [_a@0 | []]]].

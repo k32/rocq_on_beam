@@ -125,6 +125,9 @@ let rec pr_ast = function
   | ELet (v, a, rest) ->
      pr_var v ++ str " = " ++ h (pr_ast a) ++ str "," ++ fnl () ++
        pr_ast rest
+  | ECase (scrutinee, [pat, ast]) ->
+     v 0 (h (pr_pattern pat ++ str " = " ++ pr_ast scrutinee ++ str ",") ++
+            cut () ++ pr_ast ast)
   | ECase (scrutinee, branches) ->
      let preamble = str "case " ++ pr_ast scrutinee ++ str " of" in
      let br_sep () = str ";" ++ fnl () in
