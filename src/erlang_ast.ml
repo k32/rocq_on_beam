@@ -37,6 +37,10 @@ and e_callee =
   | EOrElse
   | EAndAlso
 
+and e_branch =
+  | ERegBranch of (e_pattern * e_ast)
+  | ESBranch of (var * e_pattern option * e_ast) (* Destruction of Nat.S *)
+
 and e_ast =
   | ELit of e_literal
   | EVar of var
@@ -45,7 +49,7 @@ and e_ast =
   | EMap of (e_ast * e_ast) list
   | EApply of e_callee * e_ast list
   | ELet of var * e_ast * e_ast
-  | ECase of e_ast * (e_pattern * e_ast) list
+  | ECase of e_ast * e_branch list
   | EFun of var list * e_ast
   | EFix of var * var list * e_ast
 
@@ -125,13 +129,12 @@ let rec pr_ast = function
   | ELet (v, a, rest) ->
      pr_var v ++ str " = " ++ h (pr_ast a) ++ str "," ++ fnl () ++
        pr_ast rest
-  | ECase (scrutinee, [pat, ast]) ->
+  | ECase (scrutinee, [ERegBranch (pat, ast)]) ->
      v 0 (h (pr_pattern pat ++ str " = " ++ pr_ast scrutinee ++ str ",") ++
             cut () ++ pr_ast ast)
   | ECase (scrutinee, branches) ->
      let preamble = str "case " ++ pr_ast scrutinee ++ str " of" in
      let br_sep () = str ";" ++ fnl () in
-     let pr_branch (pat, ast) = v 2 (pr_pattern pat ++ str " ->" ++ cut () ++ pr_ast ast) in
      pr_block preamble (prlist_with_sep br_sep pr_branch branches)
   | EFun (args, body) ->
      let preamble = str "fun" ++ surround (prlist_with_sep pr_comma pr_var args) ++ str " ->" in
@@ -139,6 +142,21 @@ let rec pr_ast = function
   | EFix (name, args, body) ->
      let preamble = str "fun " ++ pr_var name ++ surround (prlist_with_sep pr_comma pr_var args) ++ str " ->" in
      pr_block preamble (pr_ast body)
+
+and pr_branch = function
+  | ERegBranch (pat, ast) ->
+     v 2 (pr_pattern pat ++ str " ->" ++ cut () ++ pr_ast ast)
+  | ESBranch (tmp, pat, ast) ->
+     let tmp = pr_var tmp in
+     let guard1 = str "erlang:is_integer" ++ surround tmp in
+     let guard2 = tmp ++ str " > 0" in
+     let clause = h (tmp ++ spc () ++ str "when" ++ spc () ++ guard1 ++ pr_comma () ++ guard2) in
+     match pat with
+     | Some pat ->
+        let arith = h (pr_pattern pat ++ str " = " ++ tmp ++ str " - 1,") in
+        v 2 (clause ++ str " ->" ++ cut () ++ arith ++ cut () ++ pr_ast ast)
+     | None ->
+        v 2 (clause ++ str " ->" ++ cut () ++ pr_ast ast)
 
 and pr_callee = function
   | ECallL (f, _) -> pr_atom f

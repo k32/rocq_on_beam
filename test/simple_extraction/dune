@@ -11,4 +11,5 @@
        struct.v
        custom.v
        lfix.v
-       locals.v))
+       locals.v
+       s_pattern.v))

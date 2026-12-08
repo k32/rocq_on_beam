@@ -127,6 +127,12 @@ let push_var id ctx =
   let evar = Var (mlvar_to_name id, fresh) in
   evar, {ctx with scope = evar :: ctx.scope}
 
+(* Make a temporary variable without adding it to the context -
+   regular code cannot and should not reference it *)
+let tmp_var str ctx =
+  let fresh = ctx_fresh_id ctx in
+  Var (str, fresh)
+
 let rec push_vars ctx vars =
   let rec go ctx acc = function
     | [] ->
@@ -226,20 +232,25 @@ let is_local {this_function = this} gl =
   else
     Some m
 
-type fold_arith_ret =
+type 'a fold_arith_ret =
   | Alit of Z.t           (* Constructor is a literal integer *)
-  | Aplus of Z.t * ml_ast (* Constructor is literal integer + AST (call or variable) *)
+  | Aplus of Z.t * 'a     (* Constructor is literal integer + AST (call or variable) *)
   | Areg                  (* None of the above *)
 
-let fold_arith ctx ast =
+let is'0 gl = is_custom gl && find_custom gl = "'0"
+
+let is'1 gl = is_custom gl && find_custom gl = "'+1"
+
+(* Properly unfold integers *)
+let constr_type ctx ast =
   (* TODO: this can be optimized by keeping a lookup set of KerNames
      of arith constructors and avoiding a double-lookup per
      iteration *)
   let rec f tr n =
     begin function
-      | MLcons (_, gl, []) when is_custom gl && find_custom gl = "'0" ->
+      | MLcons (_, gl, []) when is'0 gl ->
          true, n, None
-      | MLcons (_, gl, [a]) when is_custom gl && find_custom gl = "'+1" ->
+      | MLcons (_, gl, [a]) when is'1 gl ->
          f true (Z.succ n) a
       | ast ->
          tr, n, Some ast
@@ -252,7 +263,21 @@ let fold_arith ctx ast =
   | true, n, Some ast ->
      Aplus (n, ast)
   | _, _, _ ->
-     panic ctx @@ str "Bug in erlang.fold_arith"
+     panic ctx @@ str "Bug in erlang.constr_type"
+
+let branch_type ctx evars pat =
+  match pat, evars with
+  | Pusual gl, []         when is'0 gl ->
+     Alit Z.zero
+  | Pusual gl, _        when is'1 gl ->
+     Aplus (Z.one, Prel 1)
+  (* These two branches are probably unused *)
+  | Pcons (gl, [a]),  _   when is'1 gl ->
+     Aplus (Z.one, a)
+  | Pcons (gl, []), _     when is'0 gl ->
+     Alit Z.zero
+  | _, _ ->
+     Areg
 
 (* How to extract a constructor tag *)
 type constr_tag_t =
@@ -312,7 +337,7 @@ and tr_cons_destr ctx evars gl args =
 
 let rec ml_to_erlang ctx bound_to = function
   | MLcons (tp, gl, args) as ast ->
-     begin match fold_arith ctx ast with
+     begin match constr_type ctx ast with
      | Alit n ->
         ELit (EInt n)
      | Aplus (n, ast) ->
@@ -423,9 +448,16 @@ and tr_global ctx gl =
 and tr_branch ctx (vars, pat, ast) =
   let _, ctx = push_vars ctx vars in
   let _, evars = List.fold_left_map (fun i _ -> i - 1, Prel i) (List.length vars) vars in
-  ( tr_pattern ctx evars pat
-  , ml_to_erlang ctx None ast
-  )
+  let east = ml_to_erlang ctx None ast in
+  match branch_type ctx evars pat with
+  | Alit n ->
+     ERegBranch (EPLit (EInt n), east)
+  | Aplus (n, Prel 1) when not (ast_occurs 1 ast) ->
+     ESBranch (tmp_var "S" ctx, None, east)
+  | Aplus (n, pat) ->
+     ESBranch (tmp_var "S" ctx, Some (tr_pattern ctx evars pat), east)
+  | Areg ->
+     ERegBranch (tr_pattern ctx evars pat, east)
 
 and tr_callee ctx args = function
   | MLglob gl when is_custom gl ->
