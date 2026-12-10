@@ -2,17 +2,17 @@
 open Eio
 open Eio.Std
 module Write = Buf_write
-module StringSet = Set.Make (String)
+module SM = Map.Make (String)
 
 let ( / ) = Eio.Path.( / )
 
-let extracted = ref StringSet.empty
+let extracted : (string SM.t) ref = ref SM.empty
 
-let push_extracted fn =
-  if StringSet.mem fn !extracted then
-    failwith @@ "Multiple implementations of " ^ fn
+let push_extracted emod src =
+  if SM.mem emod !extracted then
+    failwith @@ "Multiple implementations of " ^ emod
   else
-    extracted := StringSet.add fn !extracted
+    extracted := SM.add emod src !extracted
 
 let maybe_module regexp str =
   if Str.string_match regexp str 0 then
@@ -24,15 +24,15 @@ let maybe_module regexp str =
 let copy_line f l =
   Write.with_flow f @@ fun f -> Write.string f l; Write.char f '\n'
 
-let rec read_glued regexp outdir i line fn =
-  push_extracted fn;
+let rec read_glued regexp outdir src i line fn =
+  push_extracted fn src;
   let next = Path.with_open_out ~follow:true ~append:false ~create:(`Or_truncate 0o600)
                (outdir / (fn ^ ".erl"))
                (fun o -> copy_line o line;
                          read_module regexp i o) in
   match next with
   | None -> ()
-  | Some (i, line, fn) -> read_glued regexp outdir i line fn
+  | Some (i, line, fn) -> read_glued regexp outdir src i line fn
 
 and read_module regexp i o =
   match Seq.uncons i with
@@ -56,27 +56,43 @@ let process_file regexp outdir input () =
          | None ->
             failwith @@ "Not a valid gluerl: " ^ Path.native_exn input
          | Some fn ->
-            read_glued regexp outdir i line fn
+            read_glued regexp outdir (Path.native_exn input) i line fn
 
-let usage_msg = "unglue_erl [ -o <dir> ] <file1> [ <file2> ] ..."
+let usage_msg = "unglue_erl [ -o <dir> ] [--dune] <file1> [ <file2> ] ..."
 
 let outdir : string ref = ref "."
+
+let promdir : string ref = ref "."
 
 let input_files : string list ref = ref []
 
 let add_inputs filename = input_files := filename :: !input_files
 
-let cli_spec = [("-o", Arg.Set_string outdir, "Set output directory")]
+let is_dune = ref false
+
+let cli_spec = [ ("-o", Arg.Set_string outdir, "Set output directory");
+                 ("--dune", Arg.Set is_dune, "Output dune stanzas for promoting generated files");
+                 ("-p", Arg.Set_string promdir, "Target directory for dune promote stanzas")
+               ]
+
+let print_extracted outdir promdir emod src =
+  if !is_dune then
+    let emod = emod ^ ".erl" in
+    let prom = Path.native_exn (promdir / emod) in
+    let gen = Path.native_exn (outdir / emod) in
+    Format.printf "@[(rule @[<v>(mode promote)@ (deps %s)@ (alias all)@ (action (diff @[<hov>%s %s@]))@])@]@." src prom gen
+  else
+    Format.printf "%s@." emod
 
 let main env =
-  let stdout = Stdenv.stdout env in
   let outdir = Stdenv.fs env / !outdir in
+  let promdir = Stdenv.fs env / !promdir in
   let regexp = Str.regexp {|-module('\(.+\)').|} in
+  Path.mkdirs ~exists_ok:true ~perm:0o777 outdir;
   let doit input = process_file regexp outdir (Stdenv.fs env / input) in
   Fiber.all (List.map doit !input_files);
-  Write.with_flow stdout @@ fun f ->
-                            StringSet.iter (fun e -> Write.string f e; Write.char f '\n') !extracted
-
+  (* Print output files: *)
+  SM.iter (print_extracted outdir promdir) !extracted
 
 let () =
   Arg.parse cli_spec add_inputs usage_msg;
