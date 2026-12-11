@@ -5,15 +5,6 @@
  (extracted_files integers.gluerl gen_server_test.gluerl Nat.gluerl))
 
 (rule
- (targets
-  "my_awesome_lib.gen_server_test.LIFO.erl"
-  "my_awesome_lib.integers.erl"
-  "Corelib.Init.Nat.erl")
- (deps %{bin:unglue_erl} integers.gluerl gen_server_test.gluerl Nat.gluerl)
- (action
-  (run %{deps})))
-
-(rule
  (target "_rbuild")
  (alias runtest)
  (deps (source_tree ".") (source_tree "../../shim"))
