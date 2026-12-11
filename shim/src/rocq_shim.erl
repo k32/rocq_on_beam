@@ -1,7 +1,7 @@
 -module(rocq_shim).
 
 %% API:
--export([nat_match/3, nat_compare/2, nat_sub/2, nat_div/2]).
+-export([nat_match/3, nat_compare/2, nat_sub/2, nat_div/2, nat_div2/1]).
 
 -export_type([unit/0, option/0, pair/0, result/0]).
 
@@ -49,6 +49,10 @@ nat_div(A, B) when is_integer(A), is_integer(B), A >= 0, B >= 0 ->
     0 -> 0;
     _ -> A div B
   end.
+
+-spec nat_div2(non_neg_integer()) -> non_neg_integer().
+nat_div2(N) ->
+  nat_div(N, 2).
 
 %%================================================================================
 %% Internal functions

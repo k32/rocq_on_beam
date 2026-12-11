@@ -12,5 +12,5 @@ lt1_test_() ->
   , ?_assertNot(?m:islt1(2))
   ].
 
-%% large_test() ->
-%%   ?assertEqual(18446744073709551617, ?m:large()).
+large_test() ->
+  ?assertEqual(18446744073709551617, ?m:large()).
