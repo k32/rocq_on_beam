@@ -67,6 +67,22 @@ Extract Constant Nat.leb => "erlang:=</2".
 Extract Constant Nat.ltb => "erlang:</2".
 
 Extract Constant Nat.add => "erlang:+/2".
+Extract Constant Nat.tail_add => "erlang:+/2".
+
 Extract Constant Nat.sub => "rocq_shim:nat_sub/2".
+
 Extract Constant Nat.mul => "erlang:*/2".
+Extract Constant Nat.tail_mul => "erlang:*/2".
+
 Extract Constant Nat.div => "rocq_shim:nat_div/2".
+Extract Constant Nat.div2 => "rocq_shim:nat_div2/1".
+Extract Constant Nat.modulo => "erlang:rem/2".
+
+Extract Constant Nat.max => "erlang:max/2".
+Extract Constant Nat.min => "erlang:min/2".
+
+Extract Constant Nat.lxor => "erlang:bxor/2".
+Extract Constant Nat.lor => "erlang:bor/2".
+Extract Constant Nat.land => "erlang:band/2".
+Extract Constant Nat.shiftl => "erlang:bsl/2".
+Extract Constant Nat.shiftr => "erlang:bs4/2".

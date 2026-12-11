@@ -1,14 +1,8 @@
 -module('Corelib.Init.Nat').
 -compile([no_auto_import, nowarn_unused_function]).
--export(['lxor'/2,
-         'ldiff'/2,
-         'lor'/2,
-         'land'/2,
+-export(['ldiff'/2,
          'bitwise'/4,
-         'shiftr'/2,
-         'shiftl'/2,
          'testbit'/2,
-         'div2'/1,
          'iter'/3,
          'log2'/1,
          'log2_iter'/4,
@@ -16,7 +10,6 @@
          'sqrt_iter'/4,
          'square'/1,
          'gcd'/2,
-         'modulo'/2,
          'divmod'/4,
          'to_num_int'/1,
          'to_hex_int'/1,
@@ -35,14 +28,10 @@
          'of_hex_uint_acc'/2,
          'of_uint'/1,
          'of_uint_acc'/2,
-         'tail_mul'/2,
          'tail_addmul'/3,
-         'tail_add'/2,
          'pow'/2,
          'odd'/1,
          'even'/1,
-         'min'/2,
-         'max'/2,
          'double'/1,
          'pred'/1,
          'succ'/1,
@@ -75,36 +64,6 @@
 'double'(_n@0) ->
   'erlang':'+'(_n@0, _n@0).
 
-'max'(_n@0, _m@1) ->
-  case _n@0 of
-    0 ->
-      _m@1;
-    _S@5 when erlang:is_integer(_S@5), _S@5 > 0 ->
-      _@2 = _S@5 - 1,
-      case _m@1 of
-        0 ->
-          _n@0;
-        _S@4 when erlang:is_integer(_S@4), _S@4 > 0 ->
-          _@3 = _S@4 - 1,
-          'erlang':'+'('max'(_@2, _@3), 1)
-      end
-  end.
-
-'min'(_n@0, _m@1) ->
-  case _n@0 of
-    0 ->
-      0;
-    _S@5 when erlang:is_integer(_S@5), _S@5 > 0 ->
-      _@2 = _S@5 - 1,
-      case _m@1 of
-        0 ->
-          0;
-        _S@4 when erlang:is_integer(_S@4), _S@4 > 0 ->
-          _@3 = _S@4 - 1,
-          'erlang':'+'('min'(_@2, _@3), 1)
-      end
-  end.
-
 'even'(_n@0) ->
   case _n@0 of
     0 ->
@@ -132,51 +91,39 @@
       'erlang':'*'(_n@0, 'pow'(_n@0, _m@2))
   end.
 
-'tail_add'(_n@0, _m@1) ->
-  case _n@0 of
-    0 ->
-      _m@1;
-    _S@3 when erlang:is_integer(_S@3), _S@3 > 0 ->
-      _n@2 = _S@3 - 1,
-      'tail_add'(_n@2, 'erlang':'+'(_m@1, 1))
-  end.
-
 'tail_addmul'(_r@0, _n@1, _m@2) ->
   case _n@1 of
     0 ->
       _r@0;
     _S@4 when erlang:is_integer(_S@4), _S@4 > 0 ->
       _n@3 = _S@4 - 1,
-      'tail_addmul'('tail_add'(_m@2, _r@0), _n@3, _m@2)
+      'tail_addmul'('erlang':'+'(_m@2, _r@0), _n@3, _m@2)
   end.
-
-'tail_mul'(_n@0, _m@1) ->
-  'tail_addmul'(0, _n@0, _m@1).
 
 'of_uint_acc'(_d@0, _acc@1) ->
   case _d@0 of
     'Nil' ->
       _acc@1;
     {'D0', _d@2} ->
-      'of_uint_acc'(_d@2, 'tail_mul'(10, _acc@1));
+      'of_uint_acc'(_d@2, 'erlang':'*'(10, _acc@1));
     {'D1', _d@3} ->
-      'of_uint_acc'(_d@3, 'erlang':'+'('tail_mul'(10, _acc@1), 1));
+      'of_uint_acc'(_d@3, 'erlang':'+'('erlang':'*'(10, _acc@1), 1));
     {'D2', _d@4} ->
-      'of_uint_acc'(_d@4, 'erlang':'+'('tail_mul'(10, _acc@1), 2));
+      'of_uint_acc'(_d@4, 'erlang':'+'('erlang':'*'(10, _acc@1), 2));
     {'D3', _d@5} ->
-      'of_uint_acc'(_d@5, 'erlang':'+'('tail_mul'(10, _acc@1), 3));
+      'of_uint_acc'(_d@5, 'erlang':'+'('erlang':'*'(10, _acc@1), 3));
     {'D4', _d@6} ->
-      'of_uint_acc'(_d@6, 'erlang':'+'('tail_mul'(10, _acc@1), 4));
+      'of_uint_acc'(_d@6, 'erlang':'+'('erlang':'*'(10, _acc@1), 4));
     {'D5', _d@7} ->
-      'of_uint_acc'(_d@7, 'erlang':'+'('tail_mul'(10, _acc@1), 5));
+      'of_uint_acc'(_d@7, 'erlang':'+'('erlang':'*'(10, _acc@1), 5));
     {'D6', _d@8} ->
-      'of_uint_acc'(_d@8, 'erlang':'+'('tail_mul'(10, _acc@1), 6));
+      'of_uint_acc'(_d@8, 'erlang':'+'('erlang':'*'(10, _acc@1), 6));
     {'D7', _d@9} ->
-      'of_uint_acc'(_d@9, 'erlang':'+'('tail_mul'(10, _acc@1), 7));
+      'of_uint_acc'(_d@9, 'erlang':'+'('erlang':'*'(10, _acc@1), 7));
     {'D8', _d@10} ->
-      'of_uint_acc'(_d@10, 'erlang':'+'('tail_mul'(10, _acc@1), 8));
+      'of_uint_acc'(_d@10, 'erlang':'+'('erlang':'*'(10, _acc@1), 8));
     {'D9', _d@11} ->
-      'of_uint_acc'(_d@11, 'erlang':'+'('tail_mul'(10, _acc@1), 9))
+      'of_uint_acc'(_d@11, 'erlang':'+'('erlang':'*'(10, _acc@1), 9))
   end.
 
 'of_uint'(_d@0) ->
@@ -187,37 +134,37 @@
     'Nil' ->
       _acc@1;
     {'D0', _d@2} ->
-      'of_hex_uint_acc'(_d@2, 'tail_mul'(16, _acc@1));
+      'of_hex_uint_acc'(_d@2, 'erlang':'*'(16, _acc@1));
     {'D1', _d@3} ->
-      'of_hex_uint_acc'(_d@3, 'erlang':'+'('tail_mul'(16, _acc@1), 1));
+      'of_hex_uint_acc'(_d@3, 'erlang':'+'('erlang':'*'(16, _acc@1), 1));
     {'D2', _d@4} ->
-      'of_hex_uint_acc'(_d@4, 'erlang':'+'('tail_mul'(16, _acc@1), 2));
+      'of_hex_uint_acc'(_d@4, 'erlang':'+'('erlang':'*'(16, _acc@1), 2));
     {'D3', _d@5} ->
-      'of_hex_uint_acc'(_d@5, 'erlang':'+'('tail_mul'(16, _acc@1), 3));
+      'of_hex_uint_acc'(_d@5, 'erlang':'+'('erlang':'*'(16, _acc@1), 3));
     {'D4', _d@6} ->
-      'of_hex_uint_acc'(_d@6, 'erlang':'+'('tail_mul'(16, _acc@1), 4));
+      'of_hex_uint_acc'(_d@6, 'erlang':'+'('erlang':'*'(16, _acc@1), 4));
     {'D5', _d@7} ->
-      'of_hex_uint_acc'(_d@7, 'erlang':'+'('tail_mul'(16, _acc@1), 5));
+      'of_hex_uint_acc'(_d@7, 'erlang':'+'('erlang':'*'(16, _acc@1), 5));
     {'D6', _d@8} ->
-      'of_hex_uint_acc'(_d@8, 'erlang':'+'('tail_mul'(16, _acc@1), 6));
+      'of_hex_uint_acc'(_d@8, 'erlang':'+'('erlang':'*'(16, _acc@1), 6));
     {'D7', _d@9} ->
-      'of_hex_uint_acc'(_d@9, 'erlang':'+'('tail_mul'(16, _acc@1), 7));
+      'of_hex_uint_acc'(_d@9, 'erlang':'+'('erlang':'*'(16, _acc@1), 7));
     {'D8', _d@10} ->
-      'of_hex_uint_acc'(_d@10, 'erlang':'+'('tail_mul'(16, _acc@1), 8));
+      'of_hex_uint_acc'(_d@10, 'erlang':'+'('erlang':'*'(16, _acc@1), 8));
     {'D9', _d@11} ->
-      'of_hex_uint_acc'(_d@11, 'erlang':'+'('tail_mul'(16, _acc@1), 9));
+      'of_hex_uint_acc'(_d@11, 'erlang':'+'('erlang':'*'(16, _acc@1), 9));
     {'Da', _d@12} ->
-      'of_hex_uint_acc'(_d@12, 'erlang':'+'('tail_mul'(16, _acc@1), 10));
+      'of_hex_uint_acc'(_d@12, 'erlang':'+'('erlang':'*'(16, _acc@1), 10));
     {'Db', _d@13} ->
-      'of_hex_uint_acc'(_d@13, 'erlang':'+'('tail_mul'(16, _acc@1), 11));
+      'of_hex_uint_acc'(_d@13, 'erlang':'+'('erlang':'*'(16, _acc@1), 11));
     {'Dc', _d@14} ->
-      'of_hex_uint_acc'(_d@14, 'erlang':'+'('tail_mul'(16, _acc@1), 12));
+      'of_hex_uint_acc'(_d@14, 'erlang':'+'('erlang':'*'(16, _acc@1), 12));
     {'Dd', _d@15} ->
-      'of_hex_uint_acc'(_d@15, 'erlang':'+'('tail_mul'(16, _acc@1), 13));
+      'of_hex_uint_acc'(_d@15, 'erlang':'+'('erlang':'*'(16, _acc@1), 13));
     {'De', _d@16} ->
-      'of_hex_uint_acc'(_d@16, 'erlang':'+'('tail_mul'(16, _acc@1), 14));
+      'of_hex_uint_acc'(_d@16, 'erlang':'+'('erlang':'*'(16, _acc@1), 14));
     {'Df', _d@17} ->
-      'of_hex_uint_acc'(_d@17, 'erlang':'+'('tail_mul'(16, _acc@1), 15))
+      'of_hex_uint_acc'(_d@17, 'erlang':'+'('erlang':'*'(16, _acc@1), 15))
   end.
 
 'of_hex_uint'(_d@0) ->
@@ -310,25 +257,13 @@
       end
   end.
 
-'modulo'(_x@0, _y@1) ->
-  case _y@1 of
-    0 ->
-      _x@0;
-    _S@3 when erlang:is_integer(_S@3), _S@3 > 0 ->
-      _@2 = _S@3 - 1,
-      'rocq_shim':'nat_sub'(_@2,
-                            'Corelib.Init.Datatypes':'snd'('divmod'(_x@0, 
-                                                                    _@2, 0,
-                                                                    _@2)))
-  end.
-
 'gcd'(_a@0, _b@1) ->
   case _a@0 of
     0 ->
       _b@1;
     _S@3 when erlang:is_integer(_S@3), _S@3 > 0 ->
       _@2 = _S@3 - 1,
-      'gcd'('modulo'(_b@1, 'erlang':'+'(_@2, 1)), 'erlang':'+'(_@2, 1))
+      'gcd'('erlang':'rem'(_b@1, 'erlang':'+'(_@2, 1)), 'erlang':'+'(_@2, 1))
   end.
 
 'square'(_n@0) ->
@@ -380,46 +315,13 @@
       _f@1('iter'(_n0@3, _f@1, _x@2))
   end.
 
-'div2'(_n@0) ->
-  case _n@0 of
-    0 ->
-      0;
-    _S@4 when erlang:is_integer(_S@4), _S@4 > 0 ->
-      _n0@1 = _S@4 - 1,
-      case _n0@1 of
-        0 ->
-          0;
-        _S@3 when erlang:is_integer(_S@3), _S@3 > 0 ->
-          _@2 = _S@3 - 1,
-          'erlang':'+'('div2'(_@2), 1)
-      end
-  end.
-
 'testbit'(_a@0, _n@1) ->
   case _n@1 of
     0 ->
       'odd'(_a@0);
     _S@3 when erlang:is_integer(_S@3), _S@3 > 0 ->
       _n@2 = _S@3 - 1,
-      'testbit'('div2'(_a@0), _n@2)
-  end.
-
-'shiftl'(_a@0, _n@1) ->
-  case _n@1 of
-    0 ->
-      _a@0;
-    _S@3 when erlang:is_integer(_S@3), _S@3 > 0 ->
-      _n0@2 = _S@3 - 1,
-      'double'('shiftl'(_a@0, _n0@2))
-  end.
-
-'shiftr'(_a@0, _n@1) ->
-  case _n@1 of
-    0 ->
-      _a@0;
-    _S@3 when erlang:is_integer(_S@3), _S@3 > 0 ->
-      _n0@2 = _S@3 - 1,
-      'div2'('shiftr'(_a@0, _n0@2))
+      'testbit'('rocq_shim':'nat_div2'(_a@0), _n@2)
   end.
 
 'bitwise'(_op@0, _n@1, _a@2, _b@3) ->
@@ -435,23 +337,13 @@
                        0
                    end,
                    'erlang':'*'(2,
-                                'bitwise'(_op@0, _@4, 'div2'(_a@2),
-                                          'div2'(_b@3))))
+                                'bitwise'(_op@0, _@4,
+                                          'rocq_shim':'nat_div2'(_a@2),
+                                          'rocq_shim':'nat_div2'(_b@3))))
   end.
-
-'land'(_a@0, _b@1) ->
-  'bitwise'(fun 'Corelib.Init.Datatypes':'andb'/2, _a@0, _a@0, _b@1).
-
-'lor'(_a@0, _b@1) ->
-  'bitwise'(fun 'Corelib.Init.Datatypes':'orb'/2, 'max'(_a@0, _b@1), 
-            _a@0, _b@1).
 
 'ldiff'(_a@0, _b@1) ->
   'bitwise'(fun(_b@2, _@3) ->
               (_b@2) andalso ('erlang':'not'(_@3))
             end, _a@0, _a@0, _b@1).
-
-'lxor'(_a@0, _b@1) ->
-  'bitwise'(fun 'Corelib.Init.Datatypes':'xorb'/2, 'max'(_a@0, _b@1), 
-            _a@0, _b@1).
 
