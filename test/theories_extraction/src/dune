@@ -1,14 +1,17 @@
+;; Unglue files and create dune.inc.gen
 (rule
- (alias runtest)
- (mode promote)
- (action (diff "my_awesome_lib.integers.erl" "../my_awesome_lib.integers.erl")))
+ (deps %{bin:unglue_erl}
+       (:inp ../integers.gluerl ../gen_server_test.gluerl ../Nat.gluerl))
+ (targets dune.inc.gen (dir gen))
+ (action
+  (with-stdout-to
+    dune.inc.gen
+    (run %{bin:unglue_erl} --dune --dune-aliases runtest -o gen %{inp}))))
 
-(rule
- (alias runtest)
- (mode promote)
- (action (diff "my_awesome_lib.gen_server_test.LIFO.erl" "../my_awesome_lib.gen_server_test.LIFO.erl")))
+(include dune.inc)
 
+;; Promote dune.inc.gen
 (rule
- (alias runtest)
  (mode promote)
- (action (diff "Corelib.Init.Nat.erl" "../Corelib.Init.Nat.erl")))
+ (alias runtest)
+ (action (diff dune.inc dune.inc.gen)))

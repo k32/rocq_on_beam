@@ -4,6 +4,8 @@ open Eio.Std
 module Write = Buf_write
 module SM = Map.Make (String)
 
+let extension : string ref = ref ".erl"
+
 let ( / ) = Eio.Path.( / )
 
 let extracted : (string SM.t) ref = ref SM.empty
@@ -27,7 +29,7 @@ let copy_line f l =
 let rec read_glued regexp outdir src i line fn =
   push_extracted fn src;
   let next = Path.with_open_out ~follow:true ~append:false ~create:(`Or_truncate 0o600)
-               (outdir / (fn ^ ".erl"))
+               (outdir / (fn ^ !extension))
                (fun o -> copy_line o line;
                          read_module regexp i o) in
   match next with
@@ -64,6 +66,8 @@ let outdir : string ref = ref "."
 
 let promdir : string ref = ref "."
 
+let aliases : string ref = ref ""
+
 let input_files : string list ref = ref []
 
 let add_inputs filename = input_files := filename :: !input_files
@@ -72,15 +76,17 @@ let is_dune = ref false
 
 let cli_spec = [ ("-o", Arg.Set_string outdir, "Set output directory");
                  ("--dune", Arg.Set is_dune, "Output dune stanzas for promoting generated files");
-                 ("-p", Arg.Set_string promdir, "Target directory for dune promote stanzas")
+                 ("-p", Arg.Set_string promdir, "Target directory for dune promote stanzas");
+                 ("-e", Arg.Set_string extension, "Set extension for generated files");
+                 ("--dune-aliases", Arg.Set_string aliases, "Set aliases for dune extraction")
                ]
 
 let print_extracted outdir promdir emod src =
   if !is_dune then
-    let emod = emod ^ ".erl" in
-    let prom = Path.native_exn (promdir / emod) in
-    let gen = Path.native_exn (outdir / emod) in
-    Format.printf "@[(rule @[<v>(mode promote)@ (deps %s)@ (alias all)@ (action (diff @[<hov>%s %s@]))@])@]@." src prom gen
+    let prom = Path.native_exn (promdir / (emod ^ ".erl")) in
+    let gen = Path.native_exn (outdir / (emod ^ !extension)) in
+    Format.printf "@[(rule @[<v>(mode promote)@ (aliases %s)@ (deps %s)@ (action (diff @[<hov>%s %s@]))@])@]@."
+      !aliases gen prom gen
   else
     Format.printf "%s@." emod
 
