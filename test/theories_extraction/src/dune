@@ -1,7 +1,17 @@
 ;; Unglue files and create dune.inc.gen
 (rule
  (deps %{bin:unglue_erl}
-       (:inp ../integers.gluerl ../gen_server_test.gluerl ../Nat.gluerl))
+       (:inp ../Logic.gluerl
+             ../Datatypes.gluerl
+             ../Specif.gluerl
+             ../Decimal.gluerl
+             ../Hexadecimal.gluerl
+             ../Number.gluerl
+             ../Nat.gluerl
+             ../BinNums.gluerl
+
+             ../integers.gluerl
+             ../gen_server_test.gluerl))
  (targets dune.inc.gen (dir gen))
  (action
   (with-stdout-to
