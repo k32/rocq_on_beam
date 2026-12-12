@@ -1,14 +1,27 @@
 -module('my_awesome_lib.integers').
 -compile([no_auto_import, nowarn_unused_function]).
--export(['islt1'/1, 'large'/0, 'thousand'/0, 'two'/0]).
+-export(['z_match'/1,
+         'z_large'/0,
+         'z_neg'/0,
+         'z_pos'/0,
+         'z0'/0,
+         'islt1'/1,
+         'n_large'/0,
+         'n1000'/0,
+         'n2'/0,
+         'n0'/0
+         ]).
 
-'two'() ->
+'n0'() ->
+  0.
+
+'n2'() ->
   2.
 
-'thousand'() ->
+'n1000'() ->
   1000.
 
-'large'() ->
+'n_large'() ->
   'Corelib.Init.Nat':'of_num_uint'({'UIntDecimal',
                                     {'D1',
                                      {'D8',
@@ -43,4 +56,26 @@
           'false'
       end
   end.
+
+'z0'() ->
+  0.
+
+'z_pos'() ->
+  [1 | [2 | [3 | [4 | [5 | [6 | [7 | [8 | [9 | [10 | []]]]]]]]]]].
+
+'z_neg'() ->
+  [-1 | [-2 | [-3 | [-4 | [-5 | [-6 | [-7 | [-8 | [-9 | [-10 | []]]]]]]]]]].
+
+'z_large'() ->
+  18446744073709551617.
+
+'z_match'(_n@0) ->
+  (rocq_shim:z_match)(fun() ->
+                        'undefined'
+                      end, fun(_n@1) ->
+                             {'value', _n@1}
+                           end,
+                      fun(_n@2) ->
+                        {'value', _n@2}
+                      end, _n@0).
 

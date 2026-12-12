@@ -1,7 +1,8 @@
 -module(rocq_shim).
 
 %% API:
--export([nat_match/3, nat_compare/2, nat_sub/2, nat_div/2, nat_div2/1]).
+-export([nat_compare/2, nat_sub/2, nat_div/2, nat_div2/1]).
+-export([z_match/4]).
 
 -export_type([unit/0, option/0, pair/0, result/0]).
 
@@ -21,13 +22,20 @@
 %% API functions
 %%================================================================================
 
--spec nat_match(fun(() -> A), fun((non_neg_integer()) -> A),  non_neg_integer()) -> A.
-nat_match(Z, NZ, N) ->
+-spec z_match(
+        fun(() -> A),
+        fun((pos_integer()) -> A),
+        fun((neg_integer()) -> A),
+        integer()) ->
+        A.
+z_match(Z, Pos, Neg, N) ->
   case N of
     0 ->
       Z();
     _ when is_integer(N), N > 0 ->
-      NZ(N - 1)
+      Pos(N);
+    _ when is_integer(N), N < 0 ->
+      Neg(-N)
   end.
 
 -spec nat_compare(non_neg_integer(), non_neg_integer()) -> 'Lt' | 'Eq' | 'Gt'.
