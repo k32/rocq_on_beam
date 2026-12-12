@@ -1,6 +1,6 @@
 #+TITLE: Rocq Extraction to Erlang
 
-* TODO Building
+* Building
 
 This project relies on features that will be available in Rocq 9.4,
 which at the moment is not yet released.
@@ -20,6 +20,15 @@ To resolve such calls,
 =rocq_on_beam= plugin provides =Erlang Export <qualid>.= command
 that exports =#[local]= definitions.
 
+* Caveats
+
+** 0-ary functions
+Rocq is a curried language,
+and it doesn't have the concept of 0-ary function.
+Hence the extracted code *never* contains =f()= calls and =f/0= function references.
+
+Pass a dummy argument of =unit= type when lazy evaluation is needed.
+
 * Not supported
 
 ** Mutually-recursive closures
@@ -36,4 +45,11 @@ Definition ... :=
 
 ...There's no efficient way to implement them in Erlang.
 Thankfully, this feature is seldom used.
-Regular =let fix='es and top-level mutually-recursive definitions are supported.
+Regular =fix='es with a single body and top-level mutually-recursive definitions are supported.
+
+** Pattern-matching on binary positive numbers
+
+Use standard functions.
+
+Matching on =ZArith.Z= /is/ supported,
+but it uses an inefficient custom match mechanism.
