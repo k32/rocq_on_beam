@@ -110,13 +110,15 @@ let pr_block preamble body =
   h (v 2 (preamble ++ cut () ++ body) ++
        fnl () ++ str "end" ++ cut ())
 
+let pr_begin_end = pr_block (str "begin")
+
 let rec pr_ast = function
   | ELit l -> pr_literal l
   | EVar v -> pr_var v
   | ECons (hd, tl) ->
      hv 1 (str "[" ++ pr_ast hd ++ pr_spcbar () ++ pr_ast tl ++ str "]")
   | ETuple l ->
-     hv 1 (str "{" ++ prlist_with_sep pr_comma pr_ast l ++ str "}")
+     hv 1 (str "{" ++ prlist_with_sep pr_comma pr_tuple_elem l ++ str "}")
   | EMap l ->
      let pr_assoc (k, v) = pr_ast k ++ str " => " ++ pr_ast v in
      hv 2 @@ str "#{" ++ prlist_with_sep pr_comma pr_assoc l ++ str "}"
@@ -142,6 +144,14 @@ let rec pr_ast = function
   | EFix (name, args, body) ->
      let preamble = str "fun " ++ pr_var name ++ surround (prlist_with_sep pr_comma pr_var args) ++ str " ->" in
      pr_block preamble (pr_ast body)
+
+and pr_tuple_elem = function
+  | ECase (_, [_]) as ast ->
+     pr_begin_end @@ pr_ast ast
+  | ELet (_, _, _) as ast ->
+     pr_begin_end @@ pr_ast ast
+  | e ->
+     pr_ast e
 
 and pr_branch = function
   | ERegBranch (pat, ast) ->

@@ -241,41 +241,51 @@ let is'0 gl = is_custom gl && find_custom gl = "'0"
 
 let is'1 gl = is_custom gl && find_custom gl = "'+1"
 
-(* Properly unfold integers *)
-let constr_type ctx ast =
-  (* TODO: this can be optimized by keeping a lookup set of KerNames
-     of arith constructors and avoiding a double-lookup per
-     iteration *)
-  let rec f tr n =
-    begin function
-      | MLcons (_, gl, []) when is'0 gl ->
-         true, n, None
-      | MLcons (_, gl, [a]) when is'1 gl ->
-         f true (Z.succ n) a
-      | ast ->
-         tr, n, Some ast
-    end in
-  match f false Z.zero ast with
-  | false, _, Some a ->
-     Areg
-  | true, n, None ->
+let is'pos gl = is_custom gl && find_custom gl = "'>0"
+
+let is'neg gl = is_custom gl && find_custom gl = "'<0"
+
+let is'xI gl = is_custom gl && find_custom gl = "'xI"
+let is'xO gl = is_custom gl && find_custom gl = "'xO"
+let is'xH gl = is_custom gl && find_custom gl = "'xH"
+
+let rec tr_nat_constr n = function
+  | MLcons (_, gl, []) when is'0 gl ->
      Alit n
-  | true, n, Some ast ->
-     Aplus (n, ast)
-  | _, _, _ ->
-     panic ctx @@ str "Bug in erlang.constr_type"
+  | MLcons (_, gl, [a]) when is'1 gl ->
+     tr_nat_constr (Z.succ n) a
+  | a ->
+     Aplus (n, a)
+
+let rec tr_pos_constr ctx = function
+  | MLcons (_, gl, []) when is'xH gl ->
+     Z.one
+  | MLcons (_, gl, [a]) when is'xO gl ->
+     Z.shift_left (tr_pos_constr ctx a) 1
+  | MLcons (_, gl, [a]) when is'xI gl ->
+     Z.succ @@ Z.shift_left (tr_pos_constr ctx a) 1
+  | _ ->
+     panic ctx (str "Only positive literals are supported")
+
+let constr_type ctx = function
+  | MLcons (_, gl, _) as ast when is'0 gl || is'1 gl ->
+     tr_nat_constr Z.zero ast
+  | MLcons (_, gl, _) as ast when is'xH gl || is'xO gl || is'xI gl ->
+     Alit (tr_pos_constr ctx ast)
+  | MLcons (_, gl, [ast]) when is'pos gl ->
+     Alit (tr_pos_constr ctx ast)
+  | MLcons (_, gl, [ast]) when is'neg gl ->
+     Alit (Z.neg @@ tr_pos_constr ctx ast)
+  | _ ->
+     Areg
 
 let branch_type ctx evars pat =
   match pat, evars with
+  (* nat *)
   | Pusual gl, []         when is'0 gl ->
      Alit Z.zero
-  | Pusual gl, _        when is'1 gl ->
+  | Pusual gl, _          when is'1 gl ->
      Aplus (Z.one, Prel 1)
-  (* These two branches are probably unused *)
-  | Pcons (gl, [a]),  _   when is'1 gl ->
-     Aplus (Z.one, a)
-  | Pcons (gl, []), _     when is'0 gl ->
-     Alit Z.zero
   | _, _ ->
      Areg
 

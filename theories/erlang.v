@@ -86,3 +86,13 @@ Extract Constant Nat.lor => "erlang:bor/2".
 Extract Constant Nat.land => "erlang:band/2".
 Extract Constant Nat.shiftl => "erlang:bsl/2".
 Extract Constant Nat.shiftr => "erlang:bs4/2".
+
+(** ** ZArith *)
+From Stdlib Require Import ZArith.
+Extract Inductive BinNums.N => "non_neg_integer()" ["'0" "'+1"].
+Extract Inductive BinNums.Z => "integer()" ["'0" "'>0" "'<0"] "rocq_shim:z_match".
+(* Hack: matching on positives translates to a local function that
+doesn't exist, resulting in a compile error. *)
+Extract Inductive BinNums.positive => "pos_integer()" ["'xI" "'xO" "'xH"] "match_on_positives_isnt_supported".
+Extract Constant BinNums.positive_rect => "match_on_positives_isnt_supported".
+Extract Constant BinNums.positive_rec => "match_on_positives_isnt_supported".

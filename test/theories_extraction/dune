@@ -2,7 +2,18 @@
  (prelude lib)
  (plugins rocq_on_beam)
  (theories Stdlib rocq_on_beam_theories my_awesome_lib)
- (extracted_files integers.gluerl gen_server_test.gluerl Nat.gluerl))
+ (extracted_files
+   Logic.gluerl
+   Datatypes.gluerl
+   Specif.gluerl
+   Decimal.gluerl
+   Hexadecimal.gluerl
+   Number.gluerl
+   Nat.gluerl
+   BinNums.gluerl
+   integers.gluerl
+   gen_server.gluerl
+   gen_server_test.gluerl))
 
 (rule
  (target "_rbuild")
