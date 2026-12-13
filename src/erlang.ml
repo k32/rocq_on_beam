@@ -109,11 +109,18 @@ let bif_plus = ECallG (Atom "erlang", Atom "+", 2)
 (* Iterate over nested lambdas, adding variables into the context.
    Return the updated context, list of variables in the Erlang AST format (outermost first)
    and the body of the innermost lambda *)
+let push_loc_arity var arity {local_arity = l} =
+  l := EVarMap.add var arity !l
+
 let push_lams ctx ast =
   let rec go ctx vars = function
     | MLlam (id, ast) ->
        let fresh = ctx_fresh_id ctx in
        let evar = Var (mlvar_to_name id, fresh) in
+       (* Any binder may be used as a function later: default to the
+          "assume properly curried" convention, like top-level args.
+          tr_lam / tr_fix overwrite with the exact arity when known. *)
+       push_loc_arity evar None ctx;
        let ctx = {ctx with scope = evar :: ctx.scope} in
        go ctx (evar :: vars) ast
     | ast ->
@@ -125,6 +132,8 @@ let push_lams ctx ast =
 let push_var id ctx =
   let fresh = ctx_fresh_id ctx in
   let evar = Var (mlvar_to_name id, fresh) in
+  (* See push_lams: any binder may be called as a function. *)
+  push_loc_arity evar None ctx;
   evar, {ctx with scope = evar :: ctx.scope}
 
 (* Make a temporary variable without adding it to the context -
@@ -209,9 +218,6 @@ let push_arity gl ast tp (gctx : gctx) =
   let arity = max (ml_arity ast) (type_arity 0 tp) in
   Arity.push (Table.repr_of_r gl) arity;
   gctx
-
-let push_loc_arity var arity {local_arity = l} =
-  l := EVarMap.add var arity !l
 
 let gl_arity ctx gl =
   match Arity.lookup (Table.repr_of_r gl) with
