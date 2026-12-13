@@ -459,6 +459,21 @@ and tr_global ctx gl =
   (* TODO: distinguish global / local fun references - this is
      semantically important in Erlang, as it affects hot code swap.
      Possibly introduce a pseudo-BIF? *)
+  if is_custom gl then begin
+    (* A custom constant in value position. Marker strings for the
+       boolean operators have a closure representation; everything
+       else must be an m:f/a reference. *)
+    match find_custom gl with
+    | "'andalso" | "'orelse" ->
+       let op = match find_custom gl with
+         | "'orelse" -> EOrElse
+         | _ -> EAndAlso in
+       let a = tmp_var "a" ctx and b = tmp_var "b" ctx in
+       EFun ([a; b], EApply (op, [EVar a; EVar b]))
+    | s ->
+       let m, f, a = parse_erl_mfa ctx s in
+       ELit (EFunRefG (Atom m, Atom f, a))
+  end else
   let f = global_name gl in
   let a = gl_arity ctx gl in
   match is_local ctx gl with
