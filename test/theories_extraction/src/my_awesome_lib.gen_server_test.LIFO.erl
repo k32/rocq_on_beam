@@ -9,8 +9,8 @@
          'handle_call'/3,
          'handle_cast'/2,
          'init'/1,
-         'Info_rec'/1,
-         'Info_rect'/1,
+         'Info_rec'/2,
+         'Info_rect'/2,
          'Cast_rec'/3,
          'Cast_rect'/3,
          'Call_rec'/4,
@@ -63,11 +63,11 @@
       _@1
   end.
 
-'Info_rect'(_flush@0) ->
-  _flush@0.
+'Info_rect'(_flush@0, _eta@1) ->
+  (_flush@0)(_eta@1).
 
-'Info_rec'(_flush@0) ->
-  _flush@0.
+'Info_rec'(_flush@0, _eta@1) ->
+  (_flush@0)(_eta@1).
 
 't'() ->
   'Build_GenServerT'.

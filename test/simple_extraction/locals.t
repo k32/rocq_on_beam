@@ -26,8 +26,8 @@ Extract:
     'foo'('foo'(_a@0)).
   
   
-  'refer_local'() ->
-    fun 'locals.m':'foo'/1.
+  'refer_local'(_eta@0) ->
+    (fun 'locals.m':'foo'/1)(_eta@0).
   'call_local'() ->
     'locals.m':'foo'({'S', 'O'}).
 

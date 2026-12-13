@@ -1,7 +1,7 @@
 -module('Corelib.Init.Datatypes').
 -compile([no_auto_import, nowarn_unused_function]).
 -export(['id'/1,
-         'CompSpec2Type'/2,
+         'CompSpec2Type'/3,
          'CompareSpec2Type'/1,
          'CompareSpecT_rec'/5,
          'CompareSpecT_rect'/5,
@@ -293,8 +293,8 @@
       'CompGtT'
   end.
 
-'CompSpec2Type'(_@0, _@1) ->
-  fun 'CompareSpec2Type'/1.
+'CompSpec2Type'(_@0, _@1, _eta@2) ->
+  (fun 'CompareSpec2Type'/1)(_eta@2).
 
 'id'(_x@0) ->
   _x@0.

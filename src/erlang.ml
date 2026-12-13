@@ -193,13 +193,20 @@ let check_exported gl =
     CErrors.user_err (str "Remote call to a non-exported function " ++ gl ++ fnl () ++
                         str "Fix using 'Erlang Export " ++ gl ++ str "'")
 
-let push_arity gl ast (gctx : gctx) =
-  let rec go acc = function
-    | MLlam (_, ast) ->
-       go (acc + 1) ast
-    | _ ->
-       acc in
-  let arity = go 0 ast in
+(* [type_arity] computes the arity of a definition from its ML type:
+   the number of leading [Tarr]s. This is reliable even when the body
+   has been eta-contracted by the simplifier (e.g. [fun x y -> add x y]
+   becomes [add]), or replaced by [MLexn "UNUSED"] for custom fixpoints. *)
+let rec type_arity acc = function
+  | Tarr (_, t) -> type_arity (acc + 1) t
+  | _ -> acc
+
+let ml_arity ast = let rec go acc = function
+    | MLlam (_, ast) -> go (acc + 1) ast
+    | _ -> acc in go 0 ast
+
+let push_arity gl ast tp (gctx : gctx) =
+  let arity = max (ml_arity ast) (type_arity 0 tp) in
   Arity.push (Table.repr_of_r gl) arity;
   gctx
 
@@ -575,10 +582,25 @@ let decl_to_erlang table gl ast tp =
             } in
   let ctx, vars, ast = push_lams ctx ast in
   List.iter (fun v -> push_loc_arity v None ctx) vars;
-  { name = Atom (Id.to_string name);
-    args = vars;
-    ast = ml_to_erlang ctx None ast
-  }
+  (* The simplifier eta-contracts bodies such as [fun x y -> add x y]
+     into [add]; and custom fixpoint groups arrive as [MLexn "UNUSED"].
+     The declared arity (from the ML type) is still 2, so we re-expand:
+     the definition becomes a proper arity-N function applying the
+     value to its arguments. *)
+  let delta = max 0 (type_arity 0 tp - List.length vars) in
+  if delta = 0 then
+    { name = Atom (Id.to_string name);
+      args = vars;
+      ast = ml_to_erlang ctx None ast }
+  else begin
+    let vars2, _ = push_n_vars "eta" delta ctx in
+    (* NB: body is translated in the original scope (without the eta
+       vars); the eta vars are bound by the Erlang function itself. *)
+    let body = ml_to_erlang ctx None ast in
+    { name = Atom (Id.to_string name);
+      args = vars @ vars2;
+      ast = EApply (ECallExpr body, List.map (fun v -> EVar v) vars2) }
+  end
 
 let tr_top_fun mod_path gl ast tp (gctx : gctx) =
   if is_custom gl
@@ -594,10 +616,10 @@ let tr_decl gctx mod_path = function
   | Dtype _ ->
      CErrors.user_err (str "Extraction of types is not supported")
   | Dterm (gl, ast, tp) ->
-     let gctx = push_arity gl ast gctx in
+     let gctx = push_arity gl ast tp gctx in
      tr_top_fun mod_path gl ast tp gctx
   | Dfix (gls, asts, tps) ->
-     let f i gl = push_arity gl asts.(i) in
+     let f i gl = push_arity gl asts.(i) tps.(i) in
      let gctx = fold_lefti f gctx gls in
      let f i gl = tr_top_fun mod_path gl asts.(i) tps.(i) in
      fold_lefti f gctx gls
