@@ -649,8 +649,11 @@ let pp_decl state mldecl =
   let gctx = new_gctx state in
   let mod_path = MPfile DirPath.empty in
   let gctx = tr_decl gctx mod_path mldecl in
-  match ModPath.Map.find mod_path gctx.modules with
-    {locals = fns} -> pr_toplevels fns
+  match ModPath.Map.find_opt mod_path gctx.modules with
+  | Some {locals = fns} -> pr_toplevels fns
+  | None ->
+     (* Nothing printable, e.g. the declaration is fully custom-extracted. *)
+     mt ()
 
 (** Extraction of modules *)
 
