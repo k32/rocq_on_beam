@@ -192,7 +192,13 @@ and pr_callee = function
   | ECallL (f, _) -> pr_atom f
   | ECallG (m, f, _) -> h (pr_atom m ++ str ":" ++ pr_atom f)
   | ECallV v -> pr_var v
-  | ECallExpr a -> surround (pr_ast a)
+  | ECallExpr a ->
+     (* A let-binding / single-branch match prints as a comma-separated
+        sequence, which cannot be parenthesized and applied directly;
+        wrap it in begin...end. *)
+     (match a with
+      | ELet _ | ECase _ -> surround (pr_begin_end @@ pr_ast a)
+      | _ -> surround (pr_ast a))
   | ECallRaw s -> surround (str s)
   | EOrElse | EAndAlso ->
      CErrors.user_err (str "Invalid invokation of orelse or andalso.")
