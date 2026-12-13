@@ -11,9 +11,13 @@
    Number.gluerl
    Nat.gluerl
    BinNums.gluerl
+   List.gluerl
+   ListDef.gluerl
+   PeanoNat.gluerl
    integers.gluerl
    gen_server.gluerl
-   gen_server_test.gluerl))
+   gen_server_test.gluerl
+   edge_cases.gluerl))
 
 (rule
  (target "_rbuild")

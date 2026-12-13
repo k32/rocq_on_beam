@@ -1,0 +1,893 @@
+-module('my_awesome_lib.edge_cases').
+-compile([no_auto_import, nowarn_unused_function]).
+-export(['tm_results'/0,
+         'mk_results'/0,
+         'ec_val_results'/0,
+         'ec_caller_results'/0,
+         'ec_add_results'/0,
+         'pat_opt_deep_results'/0,
+         'pat_deep_pair_results'/0,
+         'pat_cons_cons_results'/0,
+         'pat_deep_s_results'/0,
+         'mf_even_results'/0,
+         'h_match_call_results'/0,
+         'h_partial_call_results'/0,
+         'h_partial_in_body_results'/0,
+         'h_call2_results'/0,
+         'h_compose_results'/0,
+         'h_apply_twice_results'/0,
+         'z_pos_lit_results'/0,
+         'z_neg_lit_results'/0,
+         'z_class_results'/0,
+         'b_ops_results'/0,
+         'p_swap_results'/0,
+         'p_fst_results'/0,
+         'o_get_or_results'/0,
+         'o_find_results'/0,
+         'l_nth_results'/0,
+         'l_length_std_results'/0,
+         'l_map_std_results'/0,
+         'l_rev_via_fold_results'/0,
+         'l_append_results'/0,
+         'l_len_results'/0,
+         'l_map_dbl_results'/0,
+         'n_ack_results'/0,
+         'n_sum_upto_results'/0,
+         'n_compare_results'/0,
+         'n_ltb_results'/0,
+         'n_eqb_results'/0,
+         'n_min_results'/0,
+         'n_max_results'/0,
+         'n_mod_results'/0,
+         'n_div_results'/0,
+         'n_mul_results'/0,
+         'n_sub_results'/0,
+         'n_add_results'/0,
+         'h_add10'/2,
+         'h_gt10'/1,
+         'h_sqr'/1,
+         'h_dbl'/1,
+         'h_add1'/1,
+         'tm'/1,
+         'mk'/2,
+         'two_rec'/3,
+         'two_rect'/3,
+         'ec_val'/2,
+         'ec_caller'/1,
+         'ec_add'/2,
+         'pat_opt_deep'/1,
+         'pat_deep_pair'/1,
+         'pat_cons_cons'/1,
+         'pat_deep_s'/1,
+         'mf_odd'/1,
+         'mf_even'/1,
+         'h_match_call'/2,
+         'h_partial_call'/1,
+         'h_partial_in_body'/1,
+         'h_call2'/3,
+         'h_compose'/3,
+         'h_apply_twice'/2,
+         'z_pos_lit'/1,
+         'z_neg_lit'/1,
+         'z_class'/1,
+         'b_ops'/2,
+         'p_swap'/1,
+         'p_fst'/1,
+         'o_get_or'/2,
+         'o_find'/2,
+         'l_nth'/3,
+         'l_length_std'/1,
+         'l_map_std'/1,
+         'l_rev_via_fold'/1,
+         'l_append'/2,
+         'l_len'/1,
+         'l_map_dbl'/1,
+         'n_ack'/2,
+         'n_sum_upto'/1,
+         'n_compare'/2,
+         'n_ltb'/2,
+         'n_eqb'/2,
+         'n_min'/2,
+         'n_max'/2,
+         'n_mod'/2,
+         'n_div'/2,
+         'n_mul'/2,
+         'n_sub'/2,
+         'n_add'/2
+         ]).
+
+'n_add'(_eta@0, _eta@1) ->
+  (fun 'erlang':'+'/2)(_eta@0, _eta@1).
+
+'n_sub'(_eta@0, _eta@1) ->
+  (fun 'rocq_shim':'nat_sub'/2)(_eta@0, _eta@1).
+
+'n_mul'(_eta@0, _eta@1) ->
+  (fun 'erlang':'*'/2)(_eta@0, _eta@1).
+
+'n_div'(_eta@0, _eta@1) ->
+  (fun 'Stdlib.Arith.PeanoNat.Nat':'div'/2)(_eta@0, _eta@1).
+
+'n_mod'(_eta@0, _eta@1) ->
+  (fun 'Stdlib.Arith.PeanoNat.Nat':'modulo'/2)(_eta@0, _eta@1).
+
+'n_max'(_eta@0, _eta@1) ->
+  (fun 'Stdlib.Arith.PeanoNat.Nat':'max'/2)(_eta@0, _eta@1).
+
+'n_min'(_eta@0, _eta@1) ->
+  (fun 'Stdlib.Arith.PeanoNat.Nat':'min'/2)(_eta@0, _eta@1).
+
+'n_eqb'(_eta@0, _eta@1) ->
+  (fun 'Stdlib.Arith.PeanoNat.Nat':'eqb'/2)(_eta@0, _eta@1).
+
+'n_ltb'(_eta@0, _eta@1) ->
+  (fun 'Stdlib.Arith.PeanoNat.Nat':'ltb'/2)(_eta@0, _eta@1).
+
+'n_compare'(_eta@0, _eta@1) ->
+  (fun 'Stdlib.Arith.PeanoNat.Nat':'compare'/2)(_eta@0, _eta@1).
+
+'n_sum_upto'(_n@0) ->
+  case _n@0 of
+    0 ->
+      0;
+    _S@2 when erlang:is_integer(_S@2), _S@2 > 0 ->
+      _k@1 = _S@2 - 1,
+      'erlang':'+'('erlang':'+'(_k@1, 1), 'n_sum_upto'(_k@1))
+  end.
+
+'n_ack'(_m@0, _n@1) ->
+  case _m@0 of
+    0 ->
+      'erlang':'+'(_n@1, 1);
+    _S@7 when erlang:is_integer(_S@7), _S@7 > 0 ->
+      _@2 = _S@7 - 1,
+      (fun _fix@3(_k@4) ->
+         case _k@4 of
+           0 ->
+             'n_ack'(_@2, 1);
+           _S@6 when erlang:is_integer(_S@6), _S@6 > 0 ->
+             _@5 = _S@6 - 1,
+             'n_ack'(_@2, _fix@3(_@5))
+         end
+       end)(_n@1)
+  end.
+
+'l_map_dbl'(_l@0) ->
+  case _l@0 of
+    [] ->
+      [];
+    [_x@1 | _rest@2] ->
+      ['erlang':'+'(_x@1, _x@1) | 'l_map_dbl'(_rest@2)]
+  end.
+
+'l_len'(_l@0) ->
+  case _l@0 of
+    [] ->
+      0;
+    [_@1 | _rest@2] ->
+      'erlang':'+'('l_len'(_rest@2), 1)
+  end.
+
+'l_append'(_a@0, _b@1) ->
+  case _a@0 of
+    [] ->
+      _b@1;
+    [_x@2 | _rest@3] ->
+      [_x@2 | 'l_append'(_rest@3, _b@1)]
+  end.
+
+'l_rev_via_fold'(_l@0) ->
+  'Stdlib.Lists.List':'fold_left'(fun(_acc@1, _x@2) ->
+                                    [_x@2 | _acc@1]
+                                  end, [], _l@0).
+
+'l_map_std'(_l@0) ->
+  'Corelib.Lists.ListDef':'map'(fun(_x@1) ->
+                                  'erlang':'*'(_x@1, 2)
+                                end, _l@0).
+
+'l_length_std'(_eta@0) ->
+  (fun 'erlang':'length'/1)(_eta@0).
+
+'l_nth'(_default@0, _l@1, _n@2) ->
+  case _l@1 of
+    [] ->
+      _default@0;
+    [_x@3 | _rest@4] ->
+      case _n@2 of
+        0 ->
+          _x@3;
+        _S@6 when erlang:is_integer(_S@6), _S@6 > 0 ->
+          _k@5 = _S@6 - 1,
+          'l_nth'(_default@0, _rest@4, _k@5)
+      end
+  end.
+
+'o_find'(_pred@0, _l@1) ->
+  case _l@1 of
+    [] ->
+      'undefined';
+    [_x@2 | _rest@3] ->
+      case _pred@0(_x@2) of
+        'true' ->
+          {'value', _x@2};
+        'false' ->
+          'o_find'(_pred@0, _rest@3)
+      end
+  end.
+
+'o_get_or'(_d@0, _o@1) ->
+  case _o@1 of
+    {'value', _x@2} ->
+      _x@2;
+    'undefined' ->
+      _d@0
+  end.
+
+'p_fst'(_p@0) ->
+  {_a@1, _@2} = _p@0,
+  _a@1.
+
+'p_swap'(_p@0) ->
+  {_a@1, _b@2} = _p@0,
+  {_b@2, _a@1}.
+
+'b_ops'(_a@0, _b@1) ->
+  ('erlang':'not'(_a@0)) andalso ('erlang':'xor'(_a@0, (_b@1) orelse (_a@0))).
+
+'z_class'(_z@0) ->
+  (rocq_shim:z_match)(fun() ->
+                        0
+                      end, fun(_@1) ->
+                             1
+                           end, fun(_@2) ->
+                                  2
+                                end, _z@0).
+
+'z_neg_lit'(_@0) ->
+  -3.
+
+'z_pos_lit'(_@0) ->
+  18446744073709551617.
+
+'h_apply_twice'(_f@0, _x@1) ->
+  _f@0(_f@0(_x@1)).
+
+'h_compose'(_f@0, _g@1, _x@2) ->
+  _f@0(_g@1(_x@2)).
+
+'h_call2'(_f@0, _x@1, _y@2) ->
+  'erlang':'+'(_f@0(_x@1, _y@2), _f@0(_y@2, _x@1)).
+
+'h_partial_in_body'(_x@0) ->
+  _f@1 = fun(_y@2) ->
+           'erlang':'+'(_y@2, 3)
+         end,
+  'erlang':'+'(_f@1(_x@0), _f@1('erlang':'+'(_x@0, 1))).
+
+'h_partial_call'(_x@0) ->
+  _g@1 = fun(_eta@2) ->
+           'Stdlib.Arith.PeanoNat.Nat':'add'(3, _eta@2)
+         end,
+  'erlang':'+'(_g@1(_x@0), _g@1('erlang':'+'(_x@0, 1))).
+
+'h_match_call'(_o@0, _x@1) ->
+  case _o@0 of
+    {'value', _f@2} ->
+      _f@2(_x@1);
+    'undefined' ->
+      'erlang':'+'(_x@1, 1)
+  end.
+
+'mf_even'(_n@0) ->
+  case _n@0 of
+    0 ->
+      'true';
+    _S@2 when erlang:is_integer(_S@2), _S@2 > 0 ->
+      _k@1 = _S@2 - 1,
+      'mf_odd'(_k@1)
+  end.
+
+'mf_odd'(_n@0) ->
+  case _n@0 of
+    0 ->
+      'false';
+    _S@2 when erlang:is_integer(_S@2), _S@2 > 0 ->
+      _k@1 = _S@2 - 1,
+      'mf_even'(_k@1)
+  end.
+
+'pat_deep_s'(_n@0) ->
+  case _n@0 of
+    0 ->
+      0;
+    _S@4 when erlang:is_integer(_S@4), _S@4 > 0 ->
+      _n0@1 = _S@4 - 1,
+      case _n0@1 of
+        0 ->
+          0;
+        _S@3 when erlang:is_integer(_S@3), _S@3 > 0 ->
+          _k@2 = _S@3 - 1,
+          _k@2
+      end
+  end.
+
+'pat_cons_cons'(_l@0) ->
+  case _l@0 of
+    [] ->
+      0;
+    [_a@1 | _l0@2] ->
+      case _l0@2 of
+        [] ->
+          0;
+        [_b@3 | _@4] ->
+          'erlang':'+'(_a@1, _b@3)
+      end
+  end.
+
+'pat_deep_pair'(_p@0) ->
+  {_p0@1, _c@2} = _p@0,
+  {_a@3, _b@4} = _p0@1,
+  'erlang':'+'('erlang':'+'(_a@3, _b@4), _c@2).
+
+'pat_opt_deep'(_o@0) ->
+  case _o@0 of
+    {'value', _o0@1} ->
+      case _o0@1 of
+        {'value', _x@2} ->
+          _x@2;
+        'undefined' ->
+          1
+      end;
+    'undefined' ->
+      0
+  end.
+
+'ec_add'(_eta@0, _eta@1) ->
+  (fun 'erlang':'+'/2)(_eta@0, _eta@1).
+
+'ec_caller'(_x@0) ->
+  'ec_add'(_x@0, 1).
+
+'ec_val'(_eta@0, _eta@1) ->
+  (fun 'erlang':'+'/2)(_eta@0, _eta@1).
+
+'two_rect'(_mkTwo@0, _twoUnit@1, _t@2) ->
+  (edge_case_match:two_match)(fun(_a@3, _b@4) ->
+                                _mkTwo@0(_a@3, _b@4)
+                              end, fun() ->
+                                     _twoUnit@1
+                                   end,
+                              _t@2).
+
+'two_rec'(_mkTwo@0, _twoUnit@1, _t@2) ->
+  (edge_case_match:two_match)(fun(_a@3, _b@4) ->
+                                _mkTwo@0(_a@3, _b@4)
+                              end, fun() ->
+                                     _twoUnit@1
+                                   end,
+                              _t@2).
+
+'mk'(_a@0, _b@1) ->
+  {'mkTwo', _a@0, _b@1}.
+
+'tm'(_t@0) ->
+  (edge_case_match:two_match)(fun(_a@1, _b@2) ->
+                                'erlang':'+'('erlang':'*'(_a@1, 10), _b@2)
+                              end, fun() ->
+                                     0
+                                   end,
+                              _t@0).
+
+'h_add1'(_x@0) ->
+  'erlang':'+'(_x@0, 1).
+
+'h_dbl'(_x@0) ->
+  'erlang':'*'(_x@0, 2).
+
+'h_sqr'(_x@0) ->
+  'erlang':'*'(_x@0, _x@0).
+
+'h_gt10'(_x@0) ->
+  'Stdlib.Arith.PeanoNat.Nat':'ltb'(10, _x@0).
+
+'h_add10'(_a@0, _b@1) ->
+  'erlang':'+'('erlang':'*'(_a@0, 10), _b@1).
+
+'n_add_results'() ->
+  [{{1, 2}, 3} | [{{0, 5}, 5} | [{{7, 8}, 15} | []]]].
+
+'n_sub_results'() ->
+  [{{3, 1}, 2} | [{{1, 5}, 0} | [{{0, 0}, 0} | []]]].
+
+'n_mul_results'() ->
+  [{{3, 4}, 12} | [{{0, 9}, 0} | [{{7, 6}, 42} | []]]].
+
+'n_div_results'() ->
+  [{{7, 2}, 3} | [{{0, 3}, 0} | [{{9, 3}, 3} | []]]].
+
+'n_mod_results'() ->
+  [{{7, 2}, 1} | [{{9, 3}, 0} | [{{5, 4}, 1} | []]]].
+
+'n_max_results'() ->
+  [{{3, 9}, 9} | [{{9, 3}, 9} | [{{4, 4}, 4} | []]]].
+
+'n_min_results'() ->
+  [{{3, 9}, 3} | [{{9, 3}, 3} | [{{4, 4}, 4} | []]]].
+
+'n_eqb_results'() ->
+  [{{3, 3}, 'true'} | [{{3, 4}, 'false'} | [{{0, 0}, 'true'} | []]]].
+
+'n_ltb_results'() ->
+  [{{3, 4}, 'true'} | [{{4, 3}, 'false'} | [{{3, 3}, 'false'} | []]]].
+
+'n_compare_results'() ->
+  [{{3, 4}, 'Lt'} | [{{4, 3}, 'Gt'} | [{{5, 5}, 'Eq'} | []]]].
+
+'n_sum_upto_results'() ->
+  [{0, 0} | [{1, 1} | [{10, 55} | [{100, 5050} | []]]]].
+
+'n_ack_results'() ->
+  [{{1, 1}, 3} | [{{2, 2}, 7} | [{{3, 3}, 61} | []]]].
+
+'l_map_dbl_results'() ->
+  [{[], []} |
+   [{[1 | []], [2 | []]} |
+    [{[1 | [2 | [3 | []]]], [2 | [4 | [6 | []]]]} | []]]].
+
+'l_len_results'() ->
+  [{[], 0} | [{[4 | []], 1} | [{[1 | [2 | [3 | []]]], 3} | []]]].
+
+'l_append_results'() ->
+  [{{[], [9 | []]}, [9 | []]} |
+   [{{[1 | [2 | []]], [3 | [4 | []]]}, [1 | [2 | [3 | [4 | []]]]]} | []]].
+
+'l_rev_via_fold_results'() ->
+  [{[], []} | [{[1 | [2 | [3 | []]]], [1 | [2 | [3 | []]]]} | []]].
+
+'l_map_std_results'() ->
+  [{[], []} | [{[1 | [2 | [3 | []]]], [2 | [4 | [6 | []]]]} | []]].
+
+'l_length_std_results'() ->
+  [{[], 0} | [{[7 | [8 | []]], 2} | []]].
+
+'l_nth_results'() ->
+  [{{{99, []}, 0}, 99} |
+   [{{{99, [5 | [6 | [7 | []]]]}, 2}, 7} | [{{{99, [5 | []]}, 5}, 99} | []]]].
+
+'o_find_results'() ->
+  [{{fun(_x@46) ->
+       case _x@46 of
+         0 ->
+           'false';
+         _S@68 when erlang:is_integer(_S@68), _S@68 > 0 ->
+           _x@47 = _S@68 - 1,
+           case _x@47 of
+             0 ->
+               'false';
+             _S@67 when erlang:is_integer(_S@67), _S@67 > 0 ->
+               _x@48 = _S@67 - 1,
+               case _x@48 of
+                 0 ->
+                   'false';
+                 _S@66 when erlang:is_integer(_S@66), _S@66 > 0 ->
+                   _x@49 = _S@66 - 1,
+                   case _x@49 of
+                     0 ->
+                       'false';
+                     _S@65 when erlang:is_integer(_S@65), _S@65 > 0 ->
+                       _x@50 = _S@65 - 1,
+                       case _x@50 of
+                         0 ->
+                           'false';
+                         _S@64 when erlang:is_integer(_S@64), _S@64 > 0 ->
+                           _x@51 = _S@64 - 1,
+                           case _x@51 of
+                             0 ->
+                               'false';
+                             _S@63 when erlang:is_integer(_S@63), _S@63 > 0 ->
+                               _x@52 = _S@63 - 1,
+                               case _x@52 of
+                                 0 ->
+                                   'false';
+                                 _S@62 when erlang:is_integer(_S@62), _S@62 > 0 ->
+                                   _x@53 = _S@62 - 1,
+                                   case _x@53 of
+                                     0 ->
+                                       'false';
+                                     _S@61 when erlang:is_integer(_S@61), _S@61 > 0 ->
+                                       _x@54 = _S@61 - 1,
+                                       case _x@54 of
+                                         0 ->
+                                           'false';
+                                         _S@60 when erlang:is_integer(_S@60), _S@60 > 0 ->
+                                           _x@55 = _S@60 - 1,
+                                           case _x@55 of
+                                             0 ->
+                                               'false';
+                                             _S@59 when erlang:is_integer(_S@59), _S@59 > 0 ->
+                                               _x@56 = _S@59 - 1,
+                                               case _x@56 of
+                                                 0 ->
+                                                   'false';
+                                                 _S@58 when erlang:is_integer(_S@58), _S@58 > 0 ->
+                                                   'true'
+                                               end
+                                           end
+                                       end
+                                   end
+                               end
+                           end
+                       end
+                   end
+               end
+           end
+       end
+     end,
+     []},
+    'undefined'} |
+   [{{fun(_x@23) ->
+        case _x@23 of
+          0 ->
+            'false';
+          _S@45 when erlang:is_integer(_S@45), _S@45 > 0 ->
+            _x@24 = _S@45 - 1,
+            case _x@24 of
+              0 ->
+                'false';
+              _S@44 when erlang:is_integer(_S@44), _S@44 > 0 ->
+                _x@25 = _S@44 - 1,
+                case _x@25 of
+                  0 ->
+                    'false';
+                  _S@43 when erlang:is_integer(_S@43), _S@43 > 0 ->
+                    _x@26 = _S@43 - 1,
+                    case _x@26 of
+                      0 ->
+                        'false';
+                      _S@42 when erlang:is_integer(_S@42), _S@42 > 0 ->
+                        _x@27 = _S@42 - 1,
+                        case _x@27 of
+                          0 ->
+                            'false';
+                          _S@41 when erlang:is_integer(_S@41), _S@41 > 0 ->
+                            _x@28 = _S@41 - 1,
+                            case _x@28 of
+                              0 ->
+                                'false';
+                              _S@40 when erlang:is_integer(_S@40), _S@40 > 0 ->
+                                _x@29 = _S@40 - 1,
+                                case _x@29 of
+                                  0 ->
+                                    'false';
+                                  _S@39 when erlang:is_integer(_S@39), _S@39 > 0 ->
+                                    _x@30 = _S@39 - 1,
+                                    case _x@30 of
+                                      0 ->
+                                        'false';
+                                      _S@38 when erlang:is_integer(_S@38), _S@38 > 0 ->
+                                        _x@31 = _S@38 - 1,
+                                        case _x@31 of
+                                          0 ->
+                                            'false';
+                                          _S@37 when erlang:is_integer(_S@37), _S@37 > 0 ->
+                                            _x@32 = _S@37 - 1,
+                                            case _x@32 of
+                                              0 ->
+                                                'false';
+                                              _S@36 when erlang:is_integer(_S@36), _S@36 > 0 ->
+                                                _x@33 = _S@36 - 1,
+                                                case _x@33 of
+                                                  0 ->
+                                                    'false';
+                                                  _S@35 when erlang:is_integer(_S@35), _S@35 > 0 ->
+                                                    'true'
+                                                end
+                                            end
+                                        end
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+      end,
+      [3 | [11 | [12 | []]]]},
+     {'value', 11}} |
+    [{{fun(_x@0) ->
+         case _x@0 of
+           0 ->
+             'false';
+           _S@22 when erlang:is_integer(_S@22), _S@22 > 0 ->
+             _x@1 = _S@22 - 1,
+             case _x@1 of
+               0 ->
+                 'false';
+               _S@21 when erlang:is_integer(_S@21), _S@21 > 0 ->
+                 _x@2 = _S@21 - 1,
+                 case _x@2 of
+                   0 ->
+                     'false';
+                   _S@20 when erlang:is_integer(_S@20), _S@20 > 0 ->
+                     _x@3 = _S@20 - 1,
+                     case _x@3 of
+                       0 ->
+                         'false';
+                       _S@19 when erlang:is_integer(_S@19), _S@19 > 0 ->
+                         _x@4 = _S@19 - 1,
+                         case _x@4 of
+                           0 ->
+                             'false';
+                           _S@18 when erlang:is_integer(_S@18), _S@18 > 0 ->
+                             _x@5 = _S@18 - 1,
+                             case _x@5 of
+                               0 ->
+                                 'false';
+                               _S@17 when erlang:is_integer(_S@17), _S@17 > 0 ->
+                                 _x@6 = _S@17 - 1,
+                                 case _x@6 of
+                                   0 ->
+                                     'false';
+                                   _S@16 when erlang:is_integer(_S@16), _S@16 > 0 ->
+                                     _x@7 = _S@16 - 1,
+                                     case _x@7 of
+                                       0 ->
+                                         'false';
+                                       _S@15 when erlang:is_integer(_S@15), _S@15 > 0 ->
+                                         _x@8 = _S@15 - 1,
+                                         case _x@8 of
+                                           0 ->
+                                             'false';
+                                           _S@14 when erlang:is_integer(_S@14), _S@14 > 0 ->
+                                             _x@9 = _S@14 - 1,
+                                             case _x@9 of
+                                               0 ->
+                                                 'false';
+                                               _S@13 when erlang:is_integer(_S@13), _S@13 > 0 ->
+                                                 _x@10 = _S@13 - 1,
+                                                 case _x@10 of
+                                                   0 ->
+                                                     'false';
+                                                   _S@12 when erlang:is_integer(_S@12), _S@12 > 0 ->
+                                                     'true'
+                                                 end
+                                             end
+                                         end
+                                     end
+                                 end
+                             end
+                         end
+                     end
+                 end
+             end
+         end
+       end,
+       [3 | []]},
+      'undefined'} |
+     []]]].
+
+'o_get_or_results'() ->
+  [{{5, 'undefined'}, 5} | [{{5, {'value', 8}}, 8} | []]].
+
+'p_fst_results'() ->
+  [{{1, 2}, 1} | []].
+
+'p_swap_results'() ->
+  [{{1, 2}, {2, 1}} | []].
+
+'b_ops_results'() ->
+  [{{'true', 'true'}, 'false'} |
+   [{{'false', 'true'}, 'true'} |
+    [{{'true', 'false'}, 'false'} | [{{'false', 'false'}, 'false'} | []]]]].
+
+'z_class_results'() ->
+  [{0, 0} | [{5, 1} | [{-7, 2} | [{18446744073709551617, 1} | []]]]].
+
+'z_neg_lit_results'() ->
+  [{'ok', -3} | []].
+
+'z_pos_lit_results'() ->
+  [{'ok', 18446744073709551617} | []].
+
+'h_apply_twice_results'() ->
+  [{{fun(_x@6) ->
+       (fun _fix@7(_x@8, _x@9) ->
+          case _x@8 of
+            0 ->
+              0;
+            _S@16 when erlang:is_integer(_S@16), _S@16 > 0 ->
+              _x@10 = _S@16 - 1,
+              (fun _fix@11(_x@12, _x@13) ->
+                 case _x@12 of
+                   0 ->
+                     _x@13;
+                   _S@15 when erlang:is_integer(_S@15), _S@15 > 0 ->
+                     _x@14 = _S@15 - 1,
+                     'erlang':'+'(_fix@11(_x@14, _x@13), 1)
+                 end
+               end)(_x@9, _fix@7(_x@10, _x@9))
+          end
+        end)(_x@6, _x@6)
+     end,
+     3},
+    81} |
+   [{{fun(_x@0) ->
+        (fun _fix@1(_x@2, _x@3) ->
+           case _x@2 of
+             0 ->
+               _x@3;
+             _S@5 when erlang:is_integer(_S@5), _S@5 > 0 ->
+               _x@4 = _S@5 - 1,
+               'erlang':'+'(_fix@1(_x@4, _x@3), 1)
+           end
+         end)(_x@0, 1)
+      end,
+      2},
+     4} |
+    []]].
+
+'h_compose_results'() ->
+  [{{{fun(_x@17) ->
+        (fun _fix@18(_x@19, _x@20) ->
+           case _x@19 of
+             0 ->
+               _x@20;
+             _S@22 when erlang:is_integer(_S@22), _S@22 > 0 ->
+               _x@21 = _S@22 - 1,
+               'erlang':'+'(_fix@18(_x@21, _x@20), 1)
+           end
+         end)(_x@17, 1)
+      end,
+      fun(_x@23) ->
+        (fun _fix@24(_x@25, _x@26) ->
+           case _x@25 of
+             0 ->
+               0;
+             _S@33 when erlang:is_integer(_S@33), _S@33 > 0 ->
+               _x@27 = _S@33 - 1,
+               (fun _fix@28(_x@29, _x@30) ->
+                  case _x@29 of
+                    0 ->
+                      _x@30;
+                    _S@32 when erlang:is_integer(_S@32), _S@32 > 0 ->
+                      _x@31 = _S@32 - 1,
+                      'erlang':'+'(_fix@28(_x@31, _x@30), 1)
+                  end
+                end)(_x@26, _fix@24(_x@27, _x@26))
+           end
+         end)(_x@23, 2)
+      end},
+     3},
+    7} |
+   [{{{fun(_x@0) ->
+         (fun _fix@1(_x@2, _x@3) ->
+            case _x@2 of
+              0 ->
+                0;
+              _S@10 when erlang:is_integer(_S@10), _S@10 > 0 ->
+                _x@4 = _S@10 - 1,
+                (fun _fix@5(_x@6, _x@7) ->
+                   case _x@6 of
+                     0 ->
+                       _x@7;
+                     _S@9 when erlang:is_integer(_S@9), _S@9 > 0 ->
+                       _x@8 = _S@9 - 1,
+                       'erlang':'+'(_fix@5(_x@8, _x@7), 1)
+                   end
+                 end)(_x@3, _fix@1(_x@4, _x@3))
+            end
+          end)(_x@0, 2)
+       end,
+       fun(_x@11) ->
+         (fun _fix@12(_x@13, _x@14) ->
+            case _x@13 of
+              0 ->
+                _x@14;
+              _S@16 when erlang:is_integer(_S@16), _S@16 > 0 ->
+                _x@15 = _S@16 - 1,
+                'erlang':'+'(_fix@12(_x@15, _x@14), 1)
+            end
+          end)(_x@11, 1)
+       end},
+      5},
+     12} |
+    []]].
+
+'h_call2_results'() ->
+  [{{{fun(_a@0, _b@1) ->
+        (fun _fix@2(_x@3, _x@4) ->
+           case _x@3 of
+             0 ->
+               _x@4;
+             _S@6 when erlang:is_integer(_S@6), _S@6 > 0 ->
+               _x@5 = _S@6 - 1,
+               'erlang':'+'(_fix@2(_x@5, _x@4), 1)
+           end
+         end)((fun _fix@7(_x@8, _x@9) ->
+                 case _x@8 of
+                   0 ->
+                     0;
+                   _S@16 when erlang:is_integer(_S@16), _S@16 > 0 ->
+                     _x@10 = _S@16 - 1,
+                     (fun _fix@11(_x@12, _x@13) ->
+                        case _x@12 of
+                          0 ->
+                            _x@13;
+                          _S@15 when erlang:is_integer(_S@15), _S@15 > 0 ->
+                            _x@14 = _S@15 - 1,
+                            'erlang':'+'(_fix@11(_x@14, _x@13), 1)
+                        end
+                      end)(_x@9, _fix@7(_x@10, _x@9))
+                 end
+               end)(_a@0, 10),
+              _b@1)
+      end,
+      1},
+     2},
+    33} |
+   []].
+
+'h_partial_in_body_results'() ->
+  [{0, 7} | [{4, 15} | []]].
+
+'h_partial_call_results'() ->
+  [{0, 7} | [{4, 15} | []]].
+
+'h_match_call_results'() ->
+  [{{{'value',
+      fun(_x@0) ->
+        (fun _fix@1(_x@2, _x@3) ->
+           case _x@2 of
+             0 ->
+               0;
+             _S@10 when erlang:is_integer(_S@10), _S@10 > 0 ->
+               _x@4 = _S@10 - 1,
+               (fun _fix@5(_x@6, _x@7) ->
+                  case _x@6 of
+                    0 ->
+                      _x@7;
+                    _S@9 when erlang:is_integer(_S@9), _S@9 > 0 ->
+                      _x@8 = _S@9 - 1,
+                      'erlang':'+'(_fix@5(_x@8, _x@7), 1)
+                  end
+                end)(_x@3, _fix@1(_x@4, _x@3))
+           end
+         end)(_x@0, 2)
+      end},
+     3},
+    6} |
+   [{{'undefined', 3}, 4} | []]].
+
+'mf_even_results'() ->
+  [{0, 'true'} | [{1, 'false'} | [{2, 'true'} | [{7, 'false'} | []]]]].
+
+'pat_deep_s_results'() ->
+  [{0, 0} | [{1, 0} | [{2, 0} | [{5, 3} | []]]]].
+
+'pat_cons_cons_results'() ->
+  [{[], 0} | [{[1 | []], 0} | [{[1 | [2 | [3 | []]]], 3} | []]]].
+
+'pat_deep_pair_results'() ->
+  [{{{1, 2}, 3}, 6} | []].
+
+'pat_opt_deep_results'() ->
+  [{'undefined', 0} |
+   [{{'value', 'undefined'}, 1} | [{{'value', {'value', 42}}, 42} | []]]].
+
+'ec_add_results'() ->
+  [{{1, 2}, 3} | [{{0, 5}, 5} | []]].
+
+'ec_caller_results'() ->
+  [{0, 1} | [{4, 5} | []]].
+
+'ec_val_results'() ->
+  [{{1, 2}, 3} | [{{10, 20}, 30} | []]].
+
+'mk_results'() ->
+  [{{1, 2}, {'mkTwo', 1, 2}} | [{{7, 9}, {'mkTwo', 7, 9}} | []]].
+
+'tm_results'() ->
+  [{{'mkTwo', 1, 2}, 12} | [{{'mkTwo', 7, 9}, 79} | [{'twoUnit', 0} | []]]].
+
