@@ -35,7 +35,6 @@
          'measure_right_induction'/4,
          'ltb_spec0'/2,
          'leb_spec0'/2,
-         'eq_dec'/2,
          'Decidable_le_nat'/2,
          'Decidable_eq_nat'/2,
          'recursion'/3,
@@ -612,26 +611,6 @@
 
 'Decidable_le_nat'(_eta@0, _eta@1) ->
   'leb'(_eta@0, _eta@1).
-
-'eq_dec'(_n@0, _m@1) ->
-  case _n@0 of
-    0 ->
-      case _m@1 of
-        0 ->
-          'true';
-        _S@3 when erlang:is_integer(_S@3), _S@3 > 0 ->
-          'false'
-      end;
-    _S@7 when erlang:is_integer(_S@7), _S@7 > 0 ->
-      _n0@4 = _S@7 - 1,
-      case _m@1 of
-        0 ->
-          'false';
-        _S@6 when erlang:is_integer(_S@6), _S@6 > 0 ->
-          _n@5 = _S@6 - 1,
-          'eq_dec'(_n0@4, _n@5)
-      end
-  end.
 
 'leb_spec0'(_x@0, _y@1) ->
   'Stdlib.Bool.Bool':'iff_reflect'('leb'(_x@0, _y@1)).

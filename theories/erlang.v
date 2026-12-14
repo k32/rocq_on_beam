@@ -65,6 +65,10 @@ Extract Inductive Datatypes.nat => "non_neg_integer()" ["'0" "'+1"].
 
 Extract Constant Nat.compare => "rocq_shim:nat_compare/2".
 Extract Constant Nat.eqb => "erlang:=:=/2".
+(* [Nat.eq_dec] is defined in [PeanoNat]; required, not imported, so
+   as not to change the notations in scope. *)
+From Stdlib Require PeanoNat.
+Extract Constant PeanoNat.Nat.eq_dec => "erlang:=:=/2".
 
 Extract Constant Nat.leb => "erlang:=</2".
 Extract Constant Nat.ltb => "erlang:</2".
@@ -113,7 +117,9 @@ Extract Constant BinNums.positive_rec => "match_on_positives_isnt_supported/5".
     bitwise BIFs (Erlang integers are arbitrary-precision bignums, and
     both languages use the two's complement convention for the bitwise
     operations on negative numbers; a negative shift count shifts the
-    opposite way in both), the comparisons, and the divisions.
+    opposite way in both), the comparisons, the divisions, and the
+    decision of equality ([eq_dec], a [sumbool], is the [=:=] BIF;
+    the Rocq definitions recurse over [positive]).
 
     The divisions deserve attention: Rocq's [Z.div] / [Z.modulo] round
     toward minus infinity, while Erlang's [div] / [rem] truncate toward
@@ -141,6 +147,7 @@ Extract Constant Z.abs => "erlang:abs/1".
 Extract Constant Z.max => "erlang:max/2".
 Extract Constant Z.min => "erlang:min/2".
 Extract Constant Z.eqb => "erlang:=:=/2".
+Extract Constant Z.eq_dec => "erlang:=:=/2".
 Extract Constant Z.ltb => "erlang:</2".
 Extract Constant Z.leb => "erlang:=</2".
 Extract Constant Z.gtb => "erlang:>/2".
@@ -165,7 +172,8 @@ Extract Constant Z.to_pos => "rocq_shim:z_to_pos/1".
 (** ** Positive arithmetic
 
     [Pos.pred] and [Pos.sub] are clipped at 1, since there is no
-    positive zero; the shims encode this.
+    positive zero; the shims encode this.  [Pos.eq_dec] is the [=:=]
+    BIF, like [Nat.eq_dec] and [Z.eq_dec].
 
     [Pos.div], [Pos.land], [Pos.lxor], [Pos.shiftl] etc. are not
     covered: they live in the N module, which has no correct Erlang
@@ -181,6 +189,7 @@ Extract Constant Pos.min => "erlang:min/2".
 Extract Constant Pos.max => "erlang:max/2".
 Extract Constant Pos.compare => "rocq_shim:z_compare/2".
 Extract Constant Pos.eqb => "erlang:=:=/2".
+Extract Constant Pos.eq_dec => "erlang:=:=/2".
 Extract Constant Pos.ltb => "erlang:</2".
 Extract Constant Pos.leb => "erlang:=</2".
 Extract Constant Pos.to_nat => "rocq_shim:pos_to_nat/1".

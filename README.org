@@ -36,9 +36,9 @@ The following standard functions translate to BIFs.
 The bitwise operations on =Z= and the shifts follow the two's complement
 convention, as in Rocq, and a negative shift count shifts the other way.
 
-- =Nat=: =add= =sub= =mul= =div= =div2= =modulo= =max= =min= =compare= =eqb= =leb= =ltb= =lxor= =lor= =land= =shiftl= =shiftr=
-- =Z=: =add= =sub= =mul= =opp= =abs= =max= =min= =compare= =eqb= =leb= =ltb= =gtb= =geb= =div= =modulo= =quot= =rem= =land= =lor= =lxor= =lnot= =shiftl= =shiftr= =even= =odd= =of_nat= =to_nat= =to_pos=
-- =Pos=: =add= =sub= =succ= =pred= =mul= =min= =max= =compare= =eqb= =leb= =ltb= =to_nat= =of_succ_nat=
+- =Nat=: =add= =sub= =mul= =div= =div2= =modulo= =max= =min= =compare= =eqb= =eq_dec= =leb= =ltb= =lxor= =lor= =land= =shiftl= =shiftr=
+- =Z=: =add= =sub= =mul= =opp= =abs= =max= =min= =compare= =eqb= =eq_dec= =leb= =ltb= =gtb= =geb= =div= =modulo= =quot= =rem= =land= =lor= =lxor= =lnot= =shiftl= =shiftr= =even= =odd= =of_nat= =to_nat= =to_pos=
+- =Pos=: =add= =sub= =succ= =pred= =mul= =min= =max= =compare= =eqb= =eq_dec= =leb= =ltb= =to_nat= =of_succ_nat=
 - =List=: =length= =app= =rev= =rev'=
 
 Every other numeric function keeps its Rocq definition,

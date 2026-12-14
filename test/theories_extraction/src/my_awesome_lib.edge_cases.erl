@@ -12,8 +12,6 @@
          'quot_safe'/2,
          'nat_modulo_safe'/2,
          'nat_div_safe'/2,
-         'Z_nonzero'/1,
-         'nat_nonzero'/1,
          'res_pos_of_succ_nat'/0,
          'pos_of_succ_nat_cases'/0,
          'res_pos_to_nat'/0,
@@ -22,6 +20,8 @@
          'pos_leb_cases'/0,
          'res_pos_ltb'/0,
          'pos_ltb_cases'/0,
+         'res_pos_eq_dec'/0,
+         'pos_eq_dec_cases'/0,
          'res_pos_eqb'/0,
          'pos_eqb_cases'/0,
          'res_pos_compare'/0,
@@ -78,6 +78,8 @@
          'z_modulo_cases'/0,
          'res_z_div'/0,
          'z_div_cases'/0,
+         'res_z_eq_dec'/0,
+         'z_eq_dec_cases'/0,
          'res_z_compare'/0,
          'z_compare_cases'/0,
          'res_z_geb'/0,
@@ -180,6 +182,8 @@
          'n_shiftr_cases'/0,
          'res_n_shiftl'/0,
          'n_shiftl_cases'/0,
+         'res_n_eq_dec'/0,
+         'n_eq_dec_cases'/0,
          'res_n_compare'/0,
          'n_compare_cases'/0,
          'res_n_ltb'/0,
@@ -209,6 +213,7 @@
          'pos_to_nat'/1,
          'pos_leb'/2,
          'pos_ltb'/2,
+         'pos_eq_dec'/2,
          'pos_eqb'/2,
          'pos_compare'/2,
          'pos_max'/2,
@@ -237,6 +242,7 @@
          'z_quot'/2,
          'z_modulo'/2,
          'z_div'/2,
+         'z_eq_dec'/2,
          'z_compare'/2,
          'z_geb'/2,
          'z_gtb'/2,
@@ -290,6 +296,7 @@
          'n_sum_upto'/1,
          'n_modulo'/2,
          'n_shiftr'/2,
+         'n_eq_dec'/2,
          'n_shiftl'/2,
          'n_compare'/2,
          'n_ltb'/2,
@@ -341,6 +348,14 @@
 
 'n_shiftl'(_eta@0, _eta@1) ->
   'Stdlib.Arith.PeanoNat.Nat':'shiftl'(_eta@0, _eta@1).
+
+'n_eq_dec'(_a@0, _b@1) ->
+  case 'erlang':'=:='(_a@0, _b@1) of
+    'true' ->
+      'true';
+    'false' ->
+      'false'
+  end.
 
 'n_shiftr'(_eta@0, _eta@1) ->
   'Stdlib.Arith.PeanoNat.Nat':'shiftr'(_eta@0, _eta@1).
@@ -646,6 +661,14 @@
 'z_compare'(_eta@0, _eta@1) ->
   'rocq_shim':'z_compare'(_eta@0, _eta@1).
 
+'z_eq_dec'(_a@0, _b@1) ->
+  case 'erlang':'=:='(_a@0, _b@1) of
+    'true' ->
+      'true';
+    'false' ->
+      'false'
+  end.
+
 'z_div'(_eta@0, _eta@1) ->
   'rocq_shim':'z_div'(_eta@0, _eta@1).
 
@@ -729,6 +752,14 @@
 
 'pos_eqb'(_eta@0, _eta@1) ->
   'erlang':'=:='(_eta@0, _eta@1).
+
+'pos_eq_dec'(_a@0, _b@1) ->
+  case 'erlang':'=:='(_a@0, _b@1) of
+    'true' ->
+      'true';
+    'false' ->
+      'false'
+  end.
 
 'pos_ltb'(_eta@0, _eta@1) ->
   'erlang':'<'(_eta@0, _eta@1).
@@ -816,6 +847,15 @@
 
 'res_n_compare'() ->
   {fun 'n_compare'/2, fun 'n_compare_cases'/0}.
+
+'n_eq_dec_cases'() ->
+  [{{0, 0}, 'true'} |
+   [{{7, 7}, 'true'} |
+    [{{3, 4}, 'false'} |
+     [{{1234, 4321}, 'false'} | [{{100000, 100000}, 'true'} | []]]]]].
+
+'res_n_eq_dec'() ->
+  {fun 'n_eq_dec'/2, fun 'n_eq_dec_cases'/0}.
 
 'n_shiftl_cases'() ->
   [{{3, 2}, 12} | [{{0, 5}, 0} | [{{5, 0}, 5} | [{{1, 10}, 1024} | []]]]].
@@ -1516,6 +1556,17 @@
 'res_z_compare'() ->
   {fun 'z_compare'/2, fun 'z_compare_cases'/0}.
 
+'z_eq_dec_cases'() ->
+  [{{0, 0}, 'true'} |
+   [{{-1, -1}, 'true'} |
+    [{{1, -1}, 'false'} |
+     [{{-7, 7}, 'false'} |
+      [{{18446744073709551617, 18446744073709551617}, 'true'} |
+       [{{18446744073709551617, 18446744073709551616}, 'false'} | []]]]]]].
+
+'res_z_eq_dec'() ->
+  {fun 'z_eq_dec'/2, fun 'z_eq_dec_cases'/0}.
+
 'z_div_cases'() ->
   [{{7, 2}, 3} |
    [{{-7, 2}, -4} |
@@ -1722,6 +1773,12 @@
 'res_pos_eqb'() ->
   {fun 'pos_eqb'/2, fun 'pos_eqb_cases'/0}.
 
+'pos_eq_dec_cases'() ->
+  [{{1, 1}, 'true'} | [{{3, 3}, 'true'} | [{{3, 5}, 'false'} | []]]].
+
+'res_pos_eq_dec'() ->
+  {fun 'pos_eq_dec'/2, fun 'pos_eq_dec_cases'/0}.
+
 'pos_ltb_cases'() ->
   [{{3, 4}, 'true'} | [{{4, 3}, 'false'} | [{{3, 3}, 'false'} | []]]].
 
@@ -1746,52 +1803,36 @@
 'res_pos_of_succ_nat'() ->
   {fun 'pos_of_succ_nat'/1, fun 'pos_of_succ_nat_cases'/0}.
 
-'nat_nonzero'(_b@0) ->
-  case 'Stdlib.Arith.PeanoNat.Nat':'eqb'(_b@0, 0) of
-    'true' ->
-      'undefined';
-    'false' ->
-      {'value', '~ROCQ_PROP'}
-  end.
-
-'Z_nonzero'(_b@0) ->
-  case 'erlang':'=:='(_b@0, 0) of
-    'true' ->
-      'undefined';
-    'false' ->
-      {'value', '~ROCQ_PROP'}
-  end.
-
 'nat_div_safe'(_a@0, _b@1) ->
-  case 'nat_nonzero'(_b@1) of
-    {'value', _@2} ->
-      'erlang':'div'(_a@0, _b@1);
-    'undefined' ->
-      0
+  case 'erlang':'=:='(_b@1, 0) of
+    'true' ->
+      0;
+    'false' ->
+      'erlang':'div'(_a@0, _b@1)
   end.
 
 'nat_modulo_safe'(_a@0, _b@1) ->
-  case 'nat_nonzero'(_b@1) of
-    {'value', _@2} ->
-      'erlang':'rem'(_a@0, _b@1);
-    'undefined' ->
-      0
+  case 'erlang':'=:='(_b@1, 0) of
+    'true' ->
+      0;
+    'false' ->
+      'erlang':'rem'(_a@0, _b@1)
   end.
 
 'quot_safe'(_a@0, _b@1) ->
-  case 'Z_nonzero'(_b@1) of
-    {'value', _@2} ->
-      'erlang':'div'(_a@0, _b@1);
-    'undefined' ->
-      0
+  case 'erlang':'=:='(_b@1, 0) of
+    'true' ->
+      0;
+    'false' ->
+      'erlang':'div'(_a@0, _b@1)
   end.
 
 'rem_safe'(_a@0, _b@1) ->
-  case 'Z_nonzero'(_b@1) of
-    {'value', _@2} ->
-      'erlang':'rem'(_a@0, _b@1);
-    'undefined' ->
-      0
+  case 'erlang':'=:='(_b@1, 0) of
+    'true' ->
+      0;
+    'false' ->
+      'erlang':'rem'(_a@0, _b@1)
   end.
 
 'nat_div_safe_cases'() ->

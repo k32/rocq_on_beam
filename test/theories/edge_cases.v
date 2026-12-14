@@ -41,6 +41,10 @@ Definition n_eqb (a b : nat) := Nat.eqb a b.
 Definition n_ltb (a b : nat) := a <? b.
 Definition n_compare (a b : nat) := Nat.compare a b.
 Definition n_shiftl (a b : nat) := Nat.shiftl a b.
+(* The result of [eq_dec] depends on its arguments, so the oracle
+   goes through a boolean. *)
+Definition n_eq_dec (a b : nat) : bool :=
+  if Nat.eq_dec a b then true else false.
 Definition n_shiftr (a b : nat) := Nat.shiftr a b.
 Definition n_modulo (a b : nat) := a mod b.
 
@@ -261,6 +265,8 @@ Definition z_leb (a b : Z) := Z.leb a b.
 Definition z_gtb (a b : Z) := Z.gtb a b.
 Definition z_geb (a b : Z) := Z.geb a b.
 Definition z_compare (a b : Z) := Z.compare a b.
+Definition z_eq_dec (a b : Z) : bool :=
+  if Z.eq_dec a b then true else false.
 Definition z_div (a b : Z) := Z.div a b.
 Definition z_modulo (a b : Z) := Z.modulo a b.
 Definition z_quot (a b : Z) := Z.quot a b.
@@ -290,6 +296,8 @@ Definition pos_min (a b : positive) := Pos.min a b.
 Definition pos_max (a b : positive) := Pos.max a b.
 Definition pos_compare (a b : positive) := Pos.compare a b.
 Definition pos_eqb (a b : positive) := Pos.eqb a b.
+Definition pos_eq_dec (a b : positive) : bool :=
+  if Pos.eq_dec a b then true else false.
 Definition pos_ltb (a b : positive) := Pos.ltb a b.
 Definition pos_leb (a b : positive) := Pos.leb a b.
 Definition pos_to_nat (p : positive) := Pos.to_nat p.
@@ -337,6 +345,11 @@ Definition n_compare_cases :=
     oracle (uncurry n_compare)
       [(3, 4); (4, 3); (5, 5)].
 Definition res_n_compare := (n_compare, n_compare_cases).
+
+Definition n_eq_dec_cases :=
+  Eval vm_compute in
+    oracle (uncurry n_eq_dec) [(0, 0); (7, 7); (3, 4); (1234, 4321); (100000, 100000)].
+Definition res_n_eq_dec := (n_eq_dec, n_eq_dec_cases).
 
 Definition n_shiftl_cases :=
   Eval vm_compute in
@@ -568,6 +581,13 @@ Definition z_compare_cases :=
       [(3, 4); (4, 3); (5, 5); (-3, 3); (-3, -4)].
 Definition res_z_compare := (z_compare, z_compare_cases).
 
+Definition z_eq_dec_cases :=
+  Eval vm_compute in
+    oracle (uncurry z_eq_dec)
+      [(0, 0); (-1, -1); (1, -1); (-7, 7); (18446744073709551617, 18446744073709551617);
+       (18446744073709551617, 18446744073709551616)].
+Definition res_z_eq_dec := (z_eq_dec, z_eq_dec_cases).
+
 (* Floor division, including the division-by-zero convention. *)
 Definition z_div_cases :=
   Eval vm_compute in
@@ -711,6 +731,11 @@ Definition pos_eqb_cases :=
       [(3%positive, 3%positive); (3%positive, 4%positive); (1%positive, 1%positive)].
 Definition res_pos_eqb := (pos_eqb, pos_eqb_cases).
 
+Definition pos_eq_dec_cases :=
+  Eval vm_compute in
+    oracle (uncurry pos_eq_dec) [(1%positive, 1%positive); (3%positive, 3%positive); (3%positive, 5%positive)].
+Definition res_pos_eq_dec := (pos_eq_dec, pos_eq_dec_cases).
+
 Definition pos_ltb_cases :=
   Eval vm_compute in
     oracle (uncurry pos_ltb)
@@ -736,47 +761,34 @@ Definition res_pos_of_succ_nat := (pos_of_succ_nat, pos_of_succ_nat_cases).
 
     The safe variants take a proof that the divisor is nonzero; the
     proof is erased, so the extracted call is the plain BIF.  To fit
-    the [oracle] pattern, the wrappers below produce the witness by
-    computation ([Nat_nonzero], [Z_nonzero]) and return [0] for a zero
-    divisor (no case uses one).  [Z.eq_dec] can't be used for this: it
-    recurses on [positive], which can't be extracted. *)
-
-Definition nat_nonzero (b : nat) : option ((b <> 0)%nat) :=
-  match Nat.eqb b 0 as e return (Nat.eqb b 0 = e -> option ((b <> 0)%nat)) with
-  | true => fun _ => None
-  | false => fun H => Some (proj1 (Nat.eqb_neq b 0) H)
-  end eq_refl.
-
-Definition Z_nonzero (b : Z) : option ((b <> 0)%Z) :=
-  match Z.eqb b 0 as e return (Z.eqb b 0 = e -> option ((b <> 0)%Z)) with
-  | true => fun _ => None
-  | false => fun H => Some (proj1 (Z.eqb_neq b 0) H)
-  end eq_refl.
+    the [oracle] pattern, the wrappers below decide the proof with
+    [Nat.eq_dec] / [Z.eq_dec] and return [0] for a zero divisor (no
+    case uses one). *)
 
 (* Wrappers for the theory-level safe divisions (they are custom
    constants, so only their call sites materialize). *)
 Definition nat_div_safe (a b : nat) : nat :=
-  match nat_nonzero b with
-  | Some H => erlang.nat_div_safe a b H
-  | None => 0
+  match Nat.eq_dec b 0 with
+  | left _ => 0
+  | right H => erlang.nat_div_safe a b H
   end.
 
 Definition nat_modulo_safe (a b : nat) : nat :=
-  match nat_nonzero b with
-  | Some H => erlang.nat_modulo_safe a b H
-  | None => 0
+  match Nat.eq_dec b 0 with
+  | left _ => 0
+  | right H => erlang.nat_modulo_safe a b H
   end.
 
 Definition quot_safe (a b : Z) : Z :=
-  match Z_nonzero b with
-  | Some H => erlang.quot_safe a b H
-  | None => 0
+  match Z.eq_dec b 0 with
+  | left _ => 0
+  | right H => erlang.quot_safe a b H
   end.
 
 Definition rem_safe (a b : Z) : Z :=
-  match Z_nonzero b with
-  | Some H => erlang.rem_safe a b H
-  | None => 0
+  match Z.eq_dec b 0 with
+  | left _ => 0
+  | right H => erlang.rem_safe a b H
   end.
 
 Definition nat_div_safe_cases :=
