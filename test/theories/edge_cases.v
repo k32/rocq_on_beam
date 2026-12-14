@@ -3,23 +3,30 @@
     Every function [f] below comes with an oracle [res_f], pairing the
     function under test with a table of entries:
 
-    Definition res_f :=
-      (f, ltac2:(refine (eval_vm None constr:([(a1, ..., aN, f a1 ... aN); ...])))).
+    Definition f_cases := Eval vm_compute in oracle (uncurry f) [(a1, b1); ...].
+    Definition res_f := (f, f_cases).
 
-    [eval_vm] normalizes the entries as [Eval vm_compute] would, so the
-    ground truth is computed by Rocq itself, while the function under
-    test stays out of the reduction (vm_compute would otherwise unfold
-    it into its body).  The Erlang side of the test-suite (see
+    [oracle] pairs every tuple of arguments with the result of the
+    function on it, and [vm_compute] bakes the ground truth, computed
+    by Rocq itself, into the table.  The function under test stays out
+    of the [Eval], which would otherwise unfold it into its body.  The
+    Erlang side of the test-suite (see
     [test/theories_extraction/test/edge_cases_tests.erl]) runs every
     [res_] function of the extracted module, applies the function under
     test to the extracted arguments and compares the outcome with the
     table, catching translation bugs differentially.  The arity of the
     function under test tells where the arguments end in an entry. *)
 
-From Ltac2 Require Import Ltac2 Std.
 From rocq_on_beam_theories Require Import erlang.
 From Stdlib Require Import List ZArith.
 Import ListNotations.
+
+(** [oracle f args] pairs every element of [args] with the result of
+    [f] on it; [uncurry] lets a function of several arguments be
+    applied to a tuple of arguments. *)
+
+Definition oracle {A B : Type} (f : A -> B) (args : list A) : list (A * B) :=
+  map (fun a => (a, f a)) args.
 
 (** ** Nat arithmetic (lowered to BIFs) *)
 
@@ -298,289 +305,188 @@ Definition h_add10 (a b : nat) := a * 10 + b.
 
 (** ** Oracle tables *)
 
-Definition res_n_add :=
-  (n_add,
-   ltac2:(refine (eval_vm None
-                    constr:([(1, 2, n_add 1 2); (0, 5, n_add 0 5); (7, 8, n_add 7 8)])))).
+Definition n_add_cases := Eval vm_compute in oracle (uncurry n_add) [(1, 2); (0, 5); (7, 8)].
+Definition res_n_add := (n_add, n_add_cases).
 
-Definition res_n_sub :=
-  (n_sub,
-   ltac2:(refine (eval_vm None
-                    constr:([(3, 1, n_sub 3 1); (1, 5, n_sub 1 5); (0, 0, n_sub 0 0)])))).
+Definition n_sub_cases := Eval vm_compute in oracle (uncurry n_sub) [(3, 1); (1, 5); (0, 0)].
+Definition res_n_sub := (n_sub, n_sub_cases).
 
-Definition res_n_mul :=
-  (n_mul,
-   ltac2:(refine (eval_vm None
-                    constr:([(3, 4, n_mul 3 4); (0, 9, n_mul 0 9); (7, 6, n_mul 7 6)])))).
+Definition n_mul_cases := Eval vm_compute in oracle (uncurry n_mul) [(3, 4); (0, 9); (7, 6)].
+Definition res_n_mul := (n_mul, n_mul_cases).
 
-Definition res_n_div :=
-  (n_div,
-   ltac2:(refine (eval_vm None
-                    constr:([(7, 2, n_div 7 2); (0, 3, n_div 0 3); (9, 3, n_div 9 3)])))).
+Definition n_div_cases := Eval vm_compute in oracle (uncurry n_div) [(7, 2); (0, 3); (9, 3)].
+Definition res_n_div := (n_div, n_div_cases).
 
-Definition res_n_mod :=
-  (n_mod,
-   ltac2:(refine (eval_vm None
-                    constr:([(7, 2, n_mod 7 2); (9, 3, n_mod 9 3); (5, 4, n_mod 5 4)])))).
+Definition n_mod_cases := Eval vm_compute in oracle (uncurry n_mod) [(7, 2); (9, 3); (5, 4)].
+Definition res_n_mod := (n_mod, n_mod_cases).
 
-Definition res_n_max :=
-  (n_max,
-   ltac2:(refine (eval_vm None
-                    constr:([(3, 9, n_max 3 9); (9, 3, n_max 9 3); (4, 4, n_max 4 4)])))).
+Definition n_max_cases := Eval vm_compute in oracle (uncurry n_max) [(3, 9); (9, 3); (4, 4)].
+Definition res_n_max := (n_max, n_max_cases).
 
-Definition res_n_min :=
-  (n_min,
-   ltac2:(refine (eval_vm None
-                    constr:([(3, 9, n_min 3 9); (9, 3, n_min 9 3); (4, 4, n_min 4 4)])))).
+Definition n_min_cases := Eval vm_compute in oracle (uncurry n_min) [(3, 9); (9, 3); (4, 4)].
+Definition res_n_min := (n_min, n_min_cases).
 
-Definition res_n_eqb :=
-  (n_eqb,
-   ltac2:(refine (eval_vm None
-                    constr:([(3, 3, n_eqb 3 3); (3, 4, n_eqb 3 4); (0, 0, n_eqb 0 0)])))).
+Definition n_eqb_cases := Eval vm_compute in oracle (uncurry n_eqb) [(3, 3); (3, 4); (0, 0)].
+Definition res_n_eqb := (n_eqb, n_eqb_cases).
 
-Definition res_n_ltb :=
-  (n_ltb,
-   ltac2:(refine (eval_vm None
-                    constr:([(3, 4, n_ltb 3 4); (4, 3, n_ltb 4 3); (3, 3, n_ltb 3 3)])))).
+Definition n_ltb_cases := Eval vm_compute in oracle (uncurry n_ltb) [(3, 4); (4, 3); (3, 3)].
+Definition res_n_ltb := (n_ltb, n_ltb_cases).
 
-Definition res_n_compare :=
-  (n_compare,
-   ltac2:(refine (eval_vm None
-                    constr:([(3, 4, n_compare 3 4);
-                             (4, 3, n_compare 4 3);
-                             (5, 5, n_compare 5 5)])))).
+Definition n_compare_cases :=
+  Eval vm_compute in
+    oracle (uncurry n_compare)
+      [(3, 4); (4, 3); (5, 5)].
+Definition res_n_compare := (n_compare, n_compare_cases).
 
-Definition res_n_shiftl :=
-  (n_shiftl,
-   ltac2:(refine (eval_vm None
-                    constr:([(3, 2, n_shiftl 3 2);
-                             (0, 5, n_shiftl 0 5);
-                             (5, 0, n_shiftl 5 0);
-                             (1, 10, n_shiftl 1 10)])))).
+Definition n_shiftl_cases :=
+  Eval vm_compute in
+    oracle (uncurry n_shiftl)
+      [(3, 2); (0, 5); (5, 0); (1, 10)].
+Definition res_n_shiftl := (n_shiftl, n_shiftl_cases).
 
-Definition res_n_shiftr :=
-  (n_shiftr,
-   ltac2:(refine (eval_vm None
-                    constr:([(5, 1, n_shiftr 5 1);
-                             (5, 10, n_shiftr 5 10);
-                             (0, 3, n_shiftr 0 3);
-                             (1024, 3, n_shiftr 1024 3)])))).
+Definition n_shiftr_cases :=
+  Eval vm_compute in
+    oracle (uncurry n_shiftr)
+      [(5, 1); (5, 10); (0, 3); (1024, 3)].
+Definition res_n_shiftr := (n_shiftr, n_shiftr_cases).
 
-Definition res_n_modulo :=
-  (n_modulo,
-   ltac2:(refine (eval_vm None
-                    constr:([(7, 2, n_modulo 7 2);
-                             (9, 3, n_modulo 9 3);
-                             (5, 4, n_modulo 5 4);
-                             (5, 0, n_modulo 5 0);
-                             (0, 3, n_modulo 0 3)])))).
+Definition n_modulo_cases :=
+  Eval vm_compute in
+    oracle (uncurry n_modulo)
+      [(7, 2); (9, 3); (5, 4); (5, 0); (0, 3)].
+Definition res_n_modulo := (n_modulo, n_modulo_cases).
 
-Definition res_n_sum_upto :=
-  (n_sum_upto,
-   ltac2:(refine (eval_vm None
-                    constr:([(0, n_sum_upto 0);
-                             (1, n_sum_upto 1);
-                             (10, n_sum_upto 10);
-                             (100, n_sum_upto 100)])))).
+Definition n_sum_upto_cases := Eval vm_compute in oracle n_sum_upto [0; 1; 10; 100].
+Definition res_n_sum_upto := (n_sum_upto, n_sum_upto_cases).
 
-Definition res_n_ack :=
-  (n_ack,
-   ltac2:(refine (eval_vm None
-                    constr:([(1, 1, n_ack 1 1); (2, 2, n_ack 2 2); (3, 3, n_ack 3 3)])))).
+Definition n_ack_cases := Eval vm_compute in oracle (uncurry n_ack) [(1, 1); (2, 2); (3, 3)].
+Definition res_n_ack := (n_ack, n_ack_cases).
 
-Definition res_l_map_dbl :=
-  (l_map_dbl,
-   ltac2:(refine (eval_vm None
-                    constr:([([], l_map_dbl []);
-                             ([1], l_map_dbl [1]);
-                             ([1; 2; 3], l_map_dbl [1; 2; 3])])))).
+Definition l_map_dbl_cases := Eval vm_compute in oracle l_map_dbl [[]; [1]; [1; 2; 3]].
+Definition res_l_map_dbl := (l_map_dbl, l_map_dbl_cases).
 
-Definition res_l_len :=
-  (l_len,
-   ltac2:(refine (eval_vm None
-                    constr:([([], l_len []); ([4], l_len [4]); ([1; 2; 3], l_len [1; 2; 3])])))).
+Definition l_len_cases := Eval vm_compute in oracle l_len [[]; [4]; [1; 2; 3]].
+Definition res_l_len := (l_len, l_len_cases).
 
-Definition res_l_append :=
-  (l_append,
-   ltac2:(refine (eval_vm None
-                    constr:([([], [9], l_append [] [9]);
-                             ([1; 2], [3; 4], l_append [1; 2] [3; 4])])))).
+Definition l_append_cases :=
+  Eval vm_compute in
+    oracle (uncurry l_append)
+      [([], [9]); ([1; 2], [3; 4])].
+Definition res_l_append := (l_append, l_append_cases).
 
-Definition res_l_rev_via_fold :=
-  (l_rev_via_fold,
-   ltac2:(refine (eval_vm None
-                    constr:([([], l_rev_via_fold []); ([1; 2; 3], l_rev_via_fold [1; 2; 3])])))).
+Definition l_rev_via_fold_cases := Eval vm_compute in oracle l_rev_via_fold [[]; [1; 2; 3]].
+Definition res_l_rev_via_fold := (l_rev_via_fold, l_rev_via_fold_cases).
 
-Definition res_l_map_std :=
-  (l_map_std,
-   ltac2:(refine (eval_vm None
-                    constr:([([], l_map_std []); ([1; 2; 3], l_map_std [1; 2; 3])])))).
+Definition l_map_std_cases := Eval vm_compute in oracle l_map_std [[]; [1; 2; 3]].
+Definition res_l_map_std := (l_map_std, l_map_std_cases).
 
-Definition res_l_rev :=
-  (l_rev,
-   ltac2:(refine (eval_vm None
-                    constr:([([], l_rev []);
-                             ([1], l_rev [1]);
-                             ([1; 2; 3; 4; 5], l_rev [1; 2; 3; 4; 5])])))).
+Definition l_rev_cases := Eval vm_compute in oracle l_rev [[]; [1]; [1; 2; 3; 4; 5]].
+Definition res_l_rev := (l_rev, l_rev_cases).
 
-Definition res_l_rev' :=
-  (l_rev',
-   ltac2:(refine (eval_vm None
-                    constr:([([], l_rev' []);
-                             ([1], l_rev' [1]);
-                             ([1; 2; 3; 4; 5], l_rev' [1; 2; 3; 4; 5])])))).
+Definition l_rev'_cases := Eval vm_compute in oracle l_rev' [[]; [1]; [1; 2; 3; 4; 5]].
+Definition res_l_rev' := (l_rev', l_rev'_cases).
 
-Definition res_l_length_std :=
-  (l_length_std,
-   ltac2:(refine (eval_vm None
-                    constr:([([], l_length_std []); ([7; 8], l_length_std [7; 8])])))).
+Definition l_length_std_cases := Eval vm_compute in oracle l_length_std [[]; [7; 8]].
+Definition res_l_length_std := (l_length_std, l_length_std_cases).
 
-Definition res_l_nth :=
-  (l_nth,
-   ltac2:(refine (eval_vm None
-                    constr:([(99, [], 0, l_nth 99 [] 0);
-                             (99, [5; 6; 7], 2, l_nth 99 [5; 6; 7] 2);
-                             (99, [5], 5, l_nth 99 [5] 5)])))).
+Definition l_nth_cases :=
+  Eval vm_compute in
+    oracle (uncurry (uncurry l_nth))
+      [(99, [], 0); (99, [5; 6; 7], 2); (99, [5], 5)].
+Definition res_l_nth := (l_nth, l_nth_cases).
 
-Definition res_o_find :=
-  (o_find,
-   ltac2:(refine (eval_vm None
-                    constr:([(h_gt10, [], o_find h_gt10 []);
-                             (h_gt10, [3; 11; 12], o_find h_gt10 [3; 11; 12]);
-                             (h_gt10, [3], o_find h_gt10 [3])])))).
+Definition o_find_cases :=
+  Eval vm_compute in
+    oracle (uncurry o_find)
+      [(h_gt10, []); (h_gt10, [3; 11; 12]); (h_gt10, [3])].
+Definition res_o_find := (o_find, o_find_cases).
 
-Definition res_o_get_or :=
-  (o_get_or,
-   ltac2:(refine (eval_vm None
-                    constr:([(5, None, o_get_or 5 None); (5, Some 8, o_get_or 5 (Some 8))])))).
+Definition o_get_or_cases := Eval vm_compute in oracle (uncurry o_get_or) [(5, None); (5, Some 8)].
+Definition res_o_get_or := (o_get_or, o_get_or_cases).
 
-Definition res_p_fst :=
-  (@p_fst nat nat,
-   ltac2:(refine (eval_vm None
-                    constr:([((1, 2), p_fst (1, 2))])))).
+Definition p_fst_cases := Eval vm_compute in oracle (@p_fst nat nat) [(1, 2)].
+Definition res_p_fst := (@p_fst nat nat, p_fst_cases).
 
-Definition res_p_swap :=
-  (@p_swap nat nat,
-   ltac2:(refine (eval_vm None
-                    constr:([((1, 2), p_swap (1, 2))])))).
+Definition p_swap_cases := Eval vm_compute in oracle (@p_swap nat nat) [(1, 2)].
+Definition res_p_swap := (@p_swap nat nat, p_swap_cases).
 
-Definition res_b_ops :=
-  (b_ops,
-   ltac2:(refine (eval_vm None
-                    constr:([(true, true, b_ops true true);
-                             (false, true, b_ops false true);
-                             (true, false, b_ops true false);
-                             (false, false, b_ops false false)])))).
+Definition b_ops_cases :=
+  Eval vm_compute in
+    oracle (uncurry b_ops)
+      [(true, true); (false, true); (true, false); (false, false)].
+Definition res_b_ops := (b_ops, b_ops_cases).
 
-Definition res_z_class :=
-  (z_class,
-   ltac2:(refine (eval_vm None
-                    constr:([(0%Z, z_class 0%Z);
-                             (5%Z, z_class 5%Z);
-                             ((-7)%Z, z_class (-7)%Z);
-                             (18446744073709551617%Z, z_class 18446744073709551617%Z)])))).
+Definition z_class_cases :=
+  Eval vm_compute in
+    oracle z_class
+      [0%Z; 5%Z; (-7)%Z; 18446744073709551617%Z].
+Definition res_z_class := (z_class, z_class_cases).
 
-Definition res_z_neg_lit :=
-  (z_neg_lit,
-   ltac2:(refine (eval_vm None
-                    constr:([(tt, z_neg_lit tt)])))).
+Definition z_neg_lit_cases := Eval vm_compute in oracle z_neg_lit [tt].
+Definition res_z_neg_lit := (z_neg_lit, z_neg_lit_cases).
 
-Definition res_z_pos_lit :=
-  (z_pos_lit,
-   ltac2:(refine (eval_vm None
-                    constr:([(tt, z_pos_lit tt)])))).
+Definition z_pos_lit_cases := Eval vm_compute in oracle z_pos_lit [tt].
+Definition res_z_pos_lit := (z_pos_lit, z_pos_lit_cases).
 
-Definition res_h_apply_twice :=
-  (h_apply_twice,
-   ltac2:(refine (eval_vm None
-                    constr:([(h_sqr, 3, h_apply_twice h_sqr 3);
-                             (h_add1, 2, h_apply_twice h_add1 2)])))).
+Definition h_apply_twice_cases :=
+  Eval vm_compute in
+    oracle (uncurry h_apply_twice)
+      [(h_sqr, 3); (h_add1, 2)].
+Definition res_h_apply_twice := (h_apply_twice, h_apply_twice_cases).
 
-Definition res_h_compose :=
-  (h_compose,
-   ltac2:(refine (eval_vm None
-                    constr:([(h_add1, h_dbl, 3, h_compose h_add1 h_dbl 3);
-                             (h_dbl, h_add1, 5, h_compose h_dbl h_add1 5)])))).
+Definition h_compose_cases :=
+  Eval vm_compute in
+    oracle (uncurry (uncurry h_compose))
+      [(h_add1, h_dbl, 3); (h_dbl, h_add1, 5)].
+Definition res_h_compose := (h_compose, h_compose_cases).
 
-Definition res_h_call2 :=
-  (h_call2,
-   ltac2:(refine (eval_vm None
-                    constr:([(h_add10, 1, 2, h_call2 h_add10 1 2)])))).
+Definition h_call2_cases := Eval vm_compute in oracle (uncurry (uncurry h_call2)) [(h_add10, 1, 2)].
+Definition res_h_call2 := (h_call2, h_call2_cases).
 
-Definition res_h_partial_in_body :=
-  (h_partial_in_body,
-   ltac2:(refine (eval_vm None
-                    constr:([(0, h_partial_in_body 0); (4, h_partial_in_body 4)])))).
+Definition h_partial_in_body_cases := Eval vm_compute in oracle h_partial_in_body [0; 4].
+Definition res_h_partial_in_body := (h_partial_in_body, h_partial_in_body_cases).
 
-Definition res_h_partial_call :=
-  (h_partial_call,
-   ltac2:(refine (eval_vm None
-                    constr:([(0, h_partial_call 0); (4, h_partial_call 4)])))).
+Definition h_partial_call_cases := Eval vm_compute in oracle h_partial_call [0; 4].
+Definition res_h_partial_call := (h_partial_call, h_partial_call_cases).
 
-Definition res_h_match_call :=
-  (h_match_call,
-   ltac2:(refine (eval_vm None
-                    constr:([(Some h_dbl, 3, h_match_call (Some h_dbl) 3);
-                             (None, 3, h_match_call None 3)])))).
+Definition h_match_call_cases :=
+  Eval vm_compute in
+    oracle (uncurry h_match_call)
+      [(Some h_dbl, 3); (None, 3)].
+Definition res_h_match_call := (h_match_call, h_match_call_cases).
 
-Definition res_mf_even :=
-  (mf_even,
-   ltac2:(refine (eval_vm None
-                    constr:([(0, mf_even 0); (1, mf_even 1); (2, mf_even 2); (7, mf_even 7)])))).
+Definition mf_even_cases := Eval vm_compute in oracle mf_even [0; 1; 2; 7].
+Definition res_mf_even := (mf_even, mf_even_cases).
 
-Definition res_pat_deep_s :=
-  (pat_deep_s,
-   ltac2:(refine (eval_vm None
-                    constr:([(0, pat_deep_s 0);
-                             (1, pat_deep_s 1);
-                             (2, pat_deep_s 2);
-                             (5, pat_deep_s 5)])))).
+Definition pat_deep_s_cases := Eval vm_compute in oracle pat_deep_s [0; 1; 2; 5].
+Definition res_pat_deep_s := (pat_deep_s, pat_deep_s_cases).
 
-Definition res_pat_cons_cons :=
-  (pat_cons_cons,
-   ltac2:(refine (eval_vm None
-                    constr:([([], pat_cons_cons []);
-                             ([1], pat_cons_cons [1]);
-                             ([1; 2; 3], pat_cons_cons [1; 2; 3])])))).
+Definition pat_cons_cons_cases := Eval vm_compute in oracle pat_cons_cons [[]; [1]; [1; 2; 3]].
+Definition res_pat_cons_cons := (pat_cons_cons, pat_cons_cons_cases).
 
-Definition res_pat_deep_pair :=
-  (pat_deep_pair,
-   ltac2:(refine (eval_vm None
-                    constr:([(((1, 2), 3), pat_deep_pair ((1, 2), 3))])))).
+Definition pat_deep_pair_cases := Eval vm_compute in oracle pat_deep_pair [((1, 2), 3)].
+Definition res_pat_deep_pair := (pat_deep_pair, pat_deep_pair_cases).
 
-Definition res_pat_opt_deep :=
-  (pat_opt_deep,
-   ltac2:(refine (eval_vm None
-                    constr:([(None, pat_opt_deep None);
-                             (Some None, pat_opt_deep (Some None));
-                             (Some (Some 42), pat_opt_deep (Some (Some 42)))])))).
+Definition pat_opt_deep_cases :=
+  Eval vm_compute in
+    oracle pat_opt_deep
+      [None; Some None; Some (Some 42)].
+Definition res_pat_opt_deep := (pat_opt_deep, pat_opt_deep_cases).
 
-Definition res_ec_add :=
-  (ec_add,
-   ltac2:(refine (eval_vm None
-                    constr:([(1, 2, ec_add 1 2); (0, 5, ec_add 0 5)])))).
+Definition ec_add_cases := Eval vm_compute in oracle (uncurry ec_add) [(1, 2); (0, 5)].
+Definition res_ec_add := (ec_add, ec_add_cases).
 
-Definition res_ec_caller :=
-  (ec_caller,
-   ltac2:(refine (eval_vm None
-                    constr:([(0, ec_caller 0); (4, ec_caller 4)])))).
+Definition ec_caller_cases := Eval vm_compute in oracle ec_caller [0; 4].
+Definition res_ec_caller := (ec_caller, ec_caller_cases).
 
-Definition res_ec_val :=
-  (ec_val,
-   ltac2:(refine (eval_vm None
-                    constr:([(1, 2, ec_val 1 2); (10, 20, ec_val 10 20)])))).
+Definition ec_val_cases := Eval vm_compute in oracle (uncurry ec_val) [(1, 2); (10, 20)].
+Definition res_ec_val := (ec_val, ec_val_cases).
 
-Definition res_mk :=
-  (mk,
-   ltac2:(refine (eval_vm None
-                    constr:([(1, 2, mk 1 2); (7, 9, mk 7 9)])))).
+Definition mk_cases := Eval vm_compute in oracle (uncurry mk) [(1, 2); (7, 9)].
+Definition res_mk := (mk, mk_cases).
 
-Definition res_tm :=
-  (tm,
-   ltac2:(refine (eval_vm None
-                    constr:([(mk 1 2, tm (mk 1 2));
-                             (mk 7 9, tm (mk 7 9));
-                             (twoUnit, tm twoUnit)])))).
+Definition tm_cases := Eval vm_compute in oracle tm [mk 1 2; mk 7 9; twoUnit].
+Definition res_tm := (tm, tm_cases).
 
 (** ** Z and positive oracle tables
 
@@ -590,428 +496,309 @@ Definition res_tm :=
 
 Open Scope Z_scope.
 
-Definition res_z_add :=
-  (z_add,
-   ltac2:(refine (eval_vm None
-                    constr:([(5, 3, z_add 5 3);
-                             (-5, 3, z_add (-5) 3);
-                             (-5, -3, z_add (-5) (-3));
-                             (0, 0, z_add 0 0);
-                             (18446744073709551617, -1, z_add 18446744073709551617 (-1))])))).
+Definition z_add_cases :=
+  Eval vm_compute in
+    oracle (uncurry z_add)
+      [(5, 3); (-5, 3); (-5, -3); (0, 0); (18446744073709551617, -1)].
+Definition res_z_add := (z_add, z_add_cases).
 
-Definition res_z_sub :=
-  (z_sub,
-   ltac2:(refine (eval_vm None
-                    constr:([(5, 3, z_sub 5 3);
-                             (3, 5, z_sub 3 5);
-                             (-3, -5, z_sub (-3) (-5));
-                             (0, 0, z_sub 0 0)])))).
+Definition z_sub_cases :=
+  Eval vm_compute in
+    oracle (uncurry z_sub)
+      [(5, 3); (3, 5); (-3, -5); (0, 0)].
+Definition res_z_sub := (z_sub, z_sub_cases).
 
-Definition res_z_mul :=
-  (z_mul,
-   ltac2:(refine (eval_vm None
-                    constr:([(5, 3, z_mul 5 3);
-                             (-5, 3, z_mul (-5) 3);
-                             (-5, -3, z_mul (-5) (-3));
-                             (0, 7, z_mul 0 7);
-                             (4294967296, 4294967296, z_mul 4294967296 4294967296)])))).
+Definition z_mul_cases :=
+  Eval vm_compute in
+    oracle (uncurry z_mul)
+      [(5, 3); (-5, 3); (-5, -3); (0, 7); (4294967296, 4294967296)].
+Definition res_z_mul := (z_mul, z_mul_cases).
 
-Definition res_z_opp :=
-  (z_opp,
-   ltac2:(refine (eval_vm None
-                    constr:([(0, z_opp 0);
-                             (7, z_opp 7);
-                             (-7, z_opp (-7));
-                             (18446744073709551617, z_opp 18446744073709551617)])))).
+Definition z_opp_cases := Eval vm_compute in oracle z_opp [0; 7; -7; 18446744073709551617].
+Definition res_z_opp := (z_opp, z_opp_cases).
 
-Definition res_z_abs :=
-  (z_abs,
-   ltac2:(refine (eval_vm None
-                    constr:([(0, z_abs 0);
-                             (7, z_abs 7);
-                             (-7, z_abs (-7));
-                             (-18446744073709551617, z_abs (-18446744073709551617))])))).
+Definition z_abs_cases := Eval vm_compute in oracle z_abs [0; 7; -7; -18446744073709551617].
+Definition res_z_abs := (z_abs, z_abs_cases).
 
-Definition res_z_max :=
-  (z_max,
-   ltac2:(refine (eval_vm None
-                    constr:([(3, 9, z_max 3 9);
-                             (-9, 3, z_max (-9) 3);
-                             (-3, -9, z_max (-3) (-9));
-                             (4, 4, z_max 4 4)])))).
+Definition z_max_cases :=
+  Eval vm_compute in
+    oracle (uncurry z_max)
+      [(3, 9); (-9, 3); (-3, -9); (4, 4)].
+Definition res_z_max := (z_max, z_max_cases).
 
-Definition res_z_min :=
-  (z_min,
-   ltac2:(refine (eval_vm None
-                    constr:([(3, 9, z_min 3 9);
-                             (-9, 3, z_min (-9) 3);
-                             (-3, -9, z_min (-3) (-9));
-                             (4, 4, z_min 4 4)])))).
+Definition z_min_cases :=
+  Eval vm_compute in
+    oracle (uncurry z_min)
+      [(3, 9); (-9, 3); (-3, -9); (4, 4)].
+Definition res_z_min := (z_min, z_min_cases).
 
-Definition res_z_eqb :=
-  (z_eqb,
-   ltac2:(refine (eval_vm None
-                    constr:([(3, 3, z_eqb 3 3);
-                             (3, -3, z_eqb 3 (-3));
-                             (0, 0, z_eqb 0 0);
-                             (18446744073709551617, 18446744073709551617, z_eqb 18446744073709551617 18446744073709551617)])))).
+Definition z_eqb_cases :=
+  Eval vm_compute in
+    oracle (uncurry z_eqb)
+      [(3, 3); (3, -3); (0, 0); (18446744073709551617, 18446744073709551617)].
+Definition res_z_eqb := (z_eqb, z_eqb_cases).
 
-Definition res_z_ltb :=
-  (z_ltb,
-   ltac2:(refine (eval_vm None
-                    constr:([(3, 4, z_ltb 3 4);
-                             (-4, -3, z_ltb (-4) (-3));
-                             (-3, 3, z_ltb (-3) 3);
-                             (3, 3, z_ltb 3 3)])))).
+Definition z_ltb_cases :=
+  Eval vm_compute in
+    oracle (uncurry z_ltb)
+      [(3, 4); (-4, -3); (-3, 3); (3, 3)].
+Definition res_z_ltb := (z_ltb, z_ltb_cases).
 
-Definition res_z_leb :=
-  (z_leb,
-   ltac2:(refine (eval_vm None
-                    constr:([(3, 3, z_leb 3 3);
-                             (4, 3, z_leb 4 3);
-                             (-3, -3, z_leb (-3) (-3));
-                             (-3, -4, z_leb (-3) (-4))])))).
+Definition z_leb_cases :=
+  Eval vm_compute in
+    oracle (uncurry z_leb)
+      [(3, 3); (4, 3); (-3, -3); (-3, -4)].
+Definition res_z_leb := (z_leb, z_leb_cases).
 
-Definition res_z_gtb :=
-  (z_gtb,
-   ltac2:(refine (eval_vm None
-                    constr:([(4, 3, z_gtb 4 3);
-                             (-3, -4, z_gtb (-3) (-4));
-                             (3, 3, z_gtb 3 3);
-                             (-1, 1, z_gtb (-1) 1)])))).
+Definition z_gtb_cases :=
+  Eval vm_compute in
+    oracle (uncurry z_gtb)
+      [(4, 3); (-3, -4); (3, 3); (-1, 1)].
+Definition res_z_gtb := (z_gtb, z_gtb_cases).
 
-Definition res_z_geb :=
-  (z_geb,
-   ltac2:(refine (eval_vm None
-                    constr:([(3, 3, z_geb 3 3);
-                             (3, 4, z_geb 3 4);
-                             (-4, -4, z_geb (-4) (-4));
-                             (1, -1, z_geb 1 (-1))])))).
+Definition z_geb_cases :=
+  Eval vm_compute in
+    oracle (uncurry z_geb)
+      [(3, 3); (3, 4); (-4, -4); (1, -1)].
+Definition res_z_geb := (z_geb, z_geb_cases).
 
-Definition res_z_compare :=
-  (z_compare,
-   ltac2:(refine (eval_vm None
-                    constr:([(3, 4, z_compare 3 4);
-                             (4, 3, z_compare 4 3);
-                             (5, 5, z_compare 5 5);
-                             (-3, 3, z_compare (-3) 3);
-                             (-3, -4, z_compare (-3) (-4))])))).
+Definition z_compare_cases :=
+  Eval vm_compute in
+    oracle (uncurry z_compare)
+      [(3, 4); (4, 3); (5, 5); (-3, 3); (-3, -4)].
+Definition res_z_compare := (z_compare, z_compare_cases).
 
 (* Floor division, including the division-by-zero convention. *)
-Definition res_z_div :=
-  (z_div,
-   ltac2:(refine (eval_vm None
-                    constr:([(7, 2, z_div 7 2);
-                             (-7, 2, z_div (-7) 2);
-                             (7, (-2), z_div 7 (-2));
-                             (-7, (-2), z_div (-7) (-2));
-                             (-1, 4, z_div (-1) 4);
-                             (0, 5, z_div 0 5);
-                             (5, 0, z_div 5 0);
-                             (0, 0, z_div 0 0);
-                             (18446744073709551617, 2, z_div 18446744073709551617 2)])))).
+Definition z_div_cases :=
+  Eval vm_compute in
+    oracle (uncurry z_div)
+      [(7, 2); (-7, 2); (7, (-2)); (-7, (-2)); (-1, 4); (0, 5); (5, 0); (0, 0);
+       (18446744073709551617, 2)].
+Definition res_z_div := (z_div, z_div_cases).
 
-Definition res_z_modulo :=
-  (z_modulo,
-   ltac2:(refine (eval_vm None
-                    constr:([(7, 2, z_modulo 7 2);
-                             (-7, 2, z_modulo (-7) 2);
-                             (7, (-2), z_modulo 7 (-2));
-                             (-7, (-2), z_modulo (-7) (-2));
-                             (-1, 4, z_modulo (-1) 4);
-                             (0, 5, z_modulo 0 5);
-                             (5, 0, z_modulo 5 0);
-                             (0, 0, z_modulo 0 0)])))).
+Definition z_modulo_cases :=
+  Eval vm_compute in
+    oracle (uncurry z_modulo)
+      [(7, 2); (-7, 2); (7, (-2)); (-7, (-2)); (-1, 4); (0, 5); (5, 0); (0, 0)].
+Definition res_z_modulo := (z_modulo, z_modulo_cases).
 
 (* Truncated division. *)
-Definition res_z_quot :=
-  (z_quot,
-   ltac2:(refine (eval_vm None
-                    constr:([(7, 2, z_quot 7 2);
-                             (-7, 2, z_quot (-7) 2);
-                             (7, (-2), z_quot 7 (-2));
-                             (-7, (-2), z_quot (-7) (-2));
-                             (0, 5, z_quot 0 5);
-                             (5, 0, z_quot 5 0);
-                             (0, 0, z_quot 0 0)])))).
+Definition z_quot_cases :=
+  Eval vm_compute in
+    oracle (uncurry z_quot)
+      [(7, 2); (-7, 2); (7, (-2)); (-7, (-2)); (0, 5); (5, 0); (0, 0)].
+Definition res_z_quot := (z_quot, z_quot_cases).
 
-Definition res_z_rem :=
-  (z_rem,
-   ltac2:(refine (eval_vm None
-                    constr:([(7, 2, z_rem 7 2);
-                             (-7, 2, z_rem (-7) 2);
-                             (7, (-2), z_rem 7 (-2));
-                             (-7, (-2), z_rem (-7) (-2));
-                             (0, 5, z_rem 0 5);
-                             (5, 0, z_rem 5 0);
-                             (0, 0, z_rem 0 0)])))).
+Definition z_rem_cases :=
+  Eval vm_compute in
+    oracle (uncurry z_rem)
+      [(7, 2); (-7, 2); (7, (-2)); (-7, (-2)); (0, 5); (5, 0); (0, 0)].
+Definition res_z_rem := (z_rem, z_rem_cases).
 
 (* Two's complement bitwise operations, with negative operands. *)
-Definition res_z_land :=
-  (z_land,
-   ltac2:(refine (eval_vm None
-                    constr:([(12, 10, z_land 12 10);
-                             (-6, 3, z_land (-6) 3);
-                             (-6, (-10), z_land (-6) (-10));
-                             (0, -5, z_land 0 (-5));
-                             (18446744073709551617, 255, z_land 18446744073709551617 255)])))).
+Definition z_land_cases :=
+  Eval vm_compute in
+    oracle (uncurry z_land)
+      [(12, 10); (-6, 3); (-6, (-10)); (0, -5); (18446744073709551617, 255)].
+Definition res_z_land := (z_land, z_land_cases).
 
-Definition res_z_lor :=
-  (z_lor,
-   ltac2:(refine (eval_vm None
-                    constr:([(12, 10, z_lor 12 10);
-                             (-6, 3, z_lor (-6) 3);
-                             (-6, (-10), z_lor (-6) (-10));
-                             (0, -5, z_lor 0 (-5))])))).
+Definition z_lor_cases :=
+  Eval vm_compute in
+    oracle (uncurry z_lor)
+      [(12, 10); (-6, 3); (-6, (-10)); (0, -5)].
+Definition res_z_lor := (z_lor, z_lor_cases).
 
-Definition res_z_lxor :=
-  (z_lxor,
-   ltac2:(refine (eval_vm None
-                    constr:([(12, 10, z_lxor 12 10);
-                             (-6, 3, z_lxor (-6) 3);
-                             (-6, (-10), z_lxor (-6) (-10));
-                             (0, -5, z_lxor 0 (-5))])))).
+Definition z_lxor_cases :=
+  Eval vm_compute in
+    oracle (uncurry z_lxor)
+      [(12, 10); (-6, 3); (-6, (-10)); (0, -5)].
+Definition res_z_lxor := (z_lxor, z_lxor_cases).
 
-Definition res_z_lnot :=
-  (z_lnot,
-   ltac2:(refine (eval_vm None
-                    constr:([(0, z_lnot 0);
-                             (5, z_lnot 5);
-                             (-1, z_lnot (-1));
-                             (-6, z_lnot (-6))])))).
+Definition z_lnot_cases := Eval vm_compute in oracle z_lnot [0; 5; -1; -6].
+Definition res_z_lnot := (z_lnot, z_lnot_cases).
 
 (* Shifts: negative shift counts shift the opposite way, shifting a
    negative number right rounds toward minus infinity. *)
-Definition res_z_shiftl :=
-  (z_shiftl,
-   ltac2:(refine (eval_vm None
-                    constr:([(3, 2, z_shiftl 3 2);
-                             (-5, 2, z_shiftl (-5) 2);
-                             (3, (-2), z_shiftl 3 (-2));
-                             (5, (-1), z_shiftl 5 (-1));
-                             (0, 7, z_shiftl 0 7);
-                             (1, 64, z_shiftl 1 64);
-                             (18446744073709551617, 1, z_shiftl 18446744073709551617 1)])))).
+Definition z_shiftl_cases :=
+  Eval vm_compute in
+    oracle (uncurry z_shiftl)
+      [(3, 2); (-5, 2); (3, (-2)); (5, (-1)); (0, 7); (1, 64); (18446744073709551617, 1)].
+Definition res_z_shiftl := (z_shiftl, z_shiftl_cases).
 
-Definition res_z_shiftr :=
-  (z_shiftr,
-   ltac2:(refine (eval_vm None
-                    constr:([(5, 1, z_shiftr 5 1);
-                             (-5, 1, z_shiftr (-5) 1);
-                             (-5, 2, z_shiftr (-5) 2);
-                             (5, 10, z_shiftr 5 10);
-                             (3, (-1), z_shiftr 3 (-1));
-                             (-3, (-1), z_shiftr (-3) (-1));
-                             (0, 5, z_shiftr 0 5);
-                             (18446744073709551617, 64, z_shiftr 18446744073709551617 64)])))).
+Definition z_shiftr_cases :=
+  Eval vm_compute in
+    oracle (uncurry z_shiftr)
+      [(5, 1); (-5, 1); (-5, 2); (5, 10); (3, (-1)); (-3, (-1)); (0, 5);
+       (18446744073709551617, 64)].
+Definition res_z_shiftr := (z_shiftr, z_shiftr_cases).
 
-Definition res_z_even :=
-  (z_even,
-   ltac2:(refine (eval_vm None
-                    constr:([(0, z_even 0);
-                             (1, z_even 1);
-                             (-1, z_even (-1));
-                             (-2, z_even (-2));
-                             (18446744073709551616, z_even 18446744073709551616)])))).
+Definition z_even_cases := Eval vm_compute in oracle z_even [0; 1; -1; -2; 18446744073709551616].
+Definition res_z_even := (z_even, z_even_cases).
 
-Definition res_z_odd :=
-  (z_odd,
-   ltac2:(refine (eval_vm None
-                    constr:([(0, z_odd 0);
-                             (1, z_odd 1);
-                             (-1, z_odd (-1));
-                             (-2, z_odd (-2));
-                             (18446744073709551617, z_odd 18446744073709551617)])))).
+Definition z_odd_cases := Eval vm_compute in oracle z_odd [0; 1; -1; -2; 18446744073709551617].
+Definition res_z_odd := (z_odd, z_odd_cases).
 
-Definition res_z_pos :=
-  (z_pos,
-   ltac2:(refine (eval_vm None
-                    constr:([(1%positive, z_pos 1%positive);
-                             (3%positive, z_pos 3%positive);
-                             (9%positive, z_pos 9%positive)])))).
+Definition z_pos_cases := Eval vm_compute in oracle z_pos [1%positive; 3%positive; 9%positive].
+Definition res_z_pos := (z_pos, z_pos_cases).
 
-Definition res_z_neg :=
-  (z_neg,
-   ltac2:(refine (eval_vm None
-                    constr:([(1%positive, z_neg 1%positive);
-                             (3%positive, z_neg 3%positive);
-                             (9%positive, z_neg 9%positive)])))).
+Definition z_neg_cases := Eval vm_compute in oracle z_neg [1%positive; 3%positive; 9%positive].
+Definition res_z_neg := (z_neg, z_neg_cases).
 
-Definition res_z_of_nat :=
-  (z_of_nat,
-   ltac2:(refine (eval_vm None
-                    constr:([(0%nat, z_of_nat 0%nat);
-                             (5%nat, z_of_nat 5%nat);
-                             (1000%nat, z_of_nat 1000%nat)])))).
+Definition z_of_nat_cases := Eval vm_compute in oracle z_of_nat [0%nat; 5%nat; 1000%nat].
+Definition res_z_of_nat := (z_of_nat, z_of_nat_cases).
 
-Definition res_z_to_nat :=
-  (z_to_nat,
-   ltac2:(refine (eval_vm None
-                    constr:([(0, z_to_nat 0);
-                             (7, z_to_nat 7);
-                             (-7, z_to_nat (-7));
-                             (1000, z_to_nat 1000)])))).
+Definition z_to_nat_cases := Eval vm_compute in oracle z_to_nat [0; 7; -7; 1000].
+Definition res_z_to_nat := (z_to_nat, z_to_nat_cases).
 
-Definition res_z_to_pos :=
-  (z_to_pos,
-   ltac2:(refine (eval_vm None
-                    constr:([(1, z_to_pos 1);
-                             (3, z_to_pos 3);
-                             (0, z_to_pos 0);
-                             (-5, z_to_pos (-5))])))).
+Definition z_to_pos_cases := Eval vm_compute in oracle z_to_pos [1; 3; 0; -5].
+Definition res_z_to_pos := (z_to_pos, z_to_pos_cases).
 
-Definition res_pos_add :=
-  (pos_add,
-   ltac2:(refine (eval_vm None
-                    constr:([(1%positive, 2%positive, pos_add 1%positive 2%positive);
-                             (3%positive, 5%positive, pos_add 3%positive 5%positive)])))).
+Definition pos_add_cases :=
+  Eval vm_compute in
+    oracle (uncurry pos_add)
+      [(1%positive, 2%positive); (3%positive, 5%positive)].
+Definition res_pos_add := (pos_add, pos_add_cases).
 
-Definition res_pos_xO :=
-  (pos_xO,
-   ltac2:(refine (eval_vm None
-                    constr:([(1%positive, pos_xO 1%positive); (3%positive, pos_xO 3%positive)])))).
+Definition pos_xO_cases := Eval vm_compute in oracle pos_xO [1%positive; 3%positive].
+Definition res_pos_xO := (pos_xO, pos_xO_cases).
 
-Definition res_pos_xI :=
-  (pos_xI,
-   ltac2:(refine (eval_vm None
-                    constr:([(1%positive, pos_xI 1%positive); (3%positive, pos_xI 3%positive)])))).
+Definition pos_xI_cases := Eval vm_compute in oracle pos_xI [1%positive; 3%positive].
+Definition res_pos_xI := (pos_xI, pos_xI_cases).
 
-Definition res_pos_sub :=
-  (pos_sub,
-   ltac2:(refine (eval_vm None
-                    constr:([(5%positive, 3%positive, pos_sub 5%positive 3%positive);
-                             (3%positive, 5%positive, pos_sub 3%positive 5%positive);
-                             (3%positive, 3%positive, pos_sub 3%positive 3%positive);
-                             (1%positive, 1%positive, pos_sub 1%positive 1%positive)])))).
+Definition pos_sub_cases :=
+  Eval vm_compute in
+    oracle (uncurry pos_sub)
+      [(5%positive, 3%positive); (3%positive, 5%positive); (3%positive, 3%positive);
+       (1%positive, 1%positive)].
+Definition res_pos_sub := (pos_sub, pos_sub_cases).
 
-Definition res_pos_succ :=
-  (pos_succ,
-   ltac2:(refine (eval_vm None
-                    constr:([(1%positive, pos_succ 1%positive);
-                             (3%positive, pos_succ 3%positive)])))).
+Definition pos_succ_cases := Eval vm_compute in oracle pos_succ [1%positive; 3%positive].
+Definition res_pos_succ := (pos_succ, pos_succ_cases).
 
-Definition res_pos_pred :=
-  (pos_pred,
-   ltac2:(refine (eval_vm None
-                    constr:([(1%positive, pos_pred 1%positive);
-                             (2%positive, pos_pred 2%positive);
-                             (3%positive, pos_pred 3%positive);
-                             (9%positive, pos_pred 9%positive)])))).
+Definition pos_pred_cases :=
+  Eval vm_compute in
+    oracle pos_pred
+      [1%positive; 2%positive; 3%positive; 9%positive].
+Definition res_pos_pred := (pos_pred, pos_pred_cases).
 
-Definition res_pos_mul :=
-  (pos_mul,
-   ltac2:(refine (eval_vm None
-                    constr:([(1%positive, 3%positive, pos_mul 1%positive 3%positive);
-                             (3%positive, 5%positive, pos_mul 3%positive 5%positive)])))).
+Definition pos_mul_cases :=
+  Eval vm_compute in
+    oracle (uncurry pos_mul)
+      [(1%positive, 3%positive); (3%positive, 5%positive)].
+Definition res_pos_mul := (pos_mul, pos_mul_cases).
 
-Definition res_pos_min :=
-  (pos_min,
-   ltac2:(refine (eval_vm None
-                    constr:([(3%positive, 9%positive, pos_min 3%positive 9%positive);
-                             (9%positive, 3%positive, pos_min 9%positive 3%positive)])))).
+Definition pos_min_cases :=
+  Eval vm_compute in
+    oracle (uncurry pos_min)
+      [(3%positive, 9%positive); (9%positive, 3%positive)].
+Definition res_pos_min := (pos_min, pos_min_cases).
 
-Definition res_pos_max :=
-  (pos_max,
-   ltac2:(refine (eval_vm None
-                    constr:([(3%positive, 9%positive, pos_max 3%positive 9%positive);
-                             (9%positive, 3%positive, pos_max 9%positive 3%positive)])))).
+Definition pos_max_cases :=
+  Eval vm_compute in
+    oracle (uncurry pos_max)
+      [(3%positive, 9%positive); (9%positive, 3%positive)].
+Definition res_pos_max := (pos_max, pos_max_cases).
 
-Definition res_pos_compare :=
-  (pos_compare,
-   ltac2:(refine (eval_vm None
-                    constr:([(3%positive, 4%positive, pos_compare 3%positive 4%positive);
-                             (4%positive, 3%positive, pos_compare 4%positive 3%positive);
-                             (5%positive, 5%positive, pos_compare 5%positive 5%positive)])))).
+Definition pos_compare_cases :=
+  Eval vm_compute in
+    oracle (uncurry pos_compare)
+      [(3%positive, 4%positive); (4%positive, 3%positive); (5%positive, 5%positive)].
+Definition res_pos_compare := (pos_compare, pos_compare_cases).
 
-Definition res_pos_eqb :=
-  (pos_eqb,
-   ltac2:(refine (eval_vm None
-                    constr:([(3%positive, 3%positive, pos_eqb 3%positive 3%positive);
-                             (3%positive, 4%positive, pos_eqb 3%positive 4%positive);
-                             (1%positive, 1%positive, pos_eqb 1%positive 1%positive)])))).
+Definition pos_eqb_cases :=
+  Eval vm_compute in
+    oracle (uncurry pos_eqb)
+      [(3%positive, 3%positive); (3%positive, 4%positive); (1%positive, 1%positive)].
+Definition res_pos_eqb := (pos_eqb, pos_eqb_cases).
 
-Definition res_pos_ltb :=
-  (pos_ltb,
-   ltac2:(refine (eval_vm None
-                    constr:([(3%positive, 4%positive, pos_ltb 3%positive 4%positive);
-                             (4%positive, 3%positive, pos_ltb 4%positive 3%positive);
-                             (3%positive, 3%positive, pos_ltb 3%positive 3%positive)])))).
+Definition pos_ltb_cases :=
+  Eval vm_compute in
+    oracle (uncurry pos_ltb)
+      [(3%positive, 4%positive); (4%positive, 3%positive); (3%positive, 3%positive)].
+Definition res_pos_ltb := (pos_ltb, pos_ltb_cases).
 
-Definition res_pos_leb :=
-  (pos_leb,
-   ltac2:(refine (eval_vm None
-                    constr:([(3%positive, 3%positive, pos_leb 3%positive 3%positive);
-                             (4%positive, 3%positive, pos_leb 4%positive 3%positive);
-                             (3%positive, 4%positive, pos_leb 3%positive 4%positive)])))).
+Definition pos_leb_cases :=
+  Eval vm_compute in
+    oracle (uncurry pos_leb)
+      [(3%positive, 3%positive); (4%positive, 3%positive); (3%positive, 4%positive)].
+Definition res_pos_leb := (pos_leb, pos_leb_cases).
 
-Definition res_pos_to_nat :=
-  (pos_to_nat,
-   ltac2:(refine (eval_vm None
-                    constr:([(1%positive, pos_to_nat 1%positive);
-                             (3%positive, pos_to_nat 3%positive);
-                             (9%positive, pos_to_nat 9%positive)])))).
+Definition pos_to_nat_cases :=
+  Eval vm_compute in
+    oracle pos_to_nat
+      [1%positive; 3%positive; 9%positive].
+Definition res_pos_to_nat := (pos_to_nat, pos_to_nat_cases).
 
-Definition res_pos_of_succ_nat :=
-  (pos_of_succ_nat,
-   ltac2:(refine (eval_vm None
-                    constr:([(0%nat, pos_of_succ_nat 0%nat);
-                             (1%nat, pos_of_succ_nat 1%nat);
-                             (5%nat, pos_of_succ_nat 5%nat)])))).
+Definition pos_of_succ_nat_cases := Eval vm_compute in oracle pos_of_succ_nat [0%nat; 1%nat; 5%nat].
+Definition res_pos_of_succ_nat := (pos_of_succ_nat, pos_of_succ_nat_cases).
 
 (** ** Safe divisions
 
     The safe variants take a proof that the divisor is nonzero; the
-    proof is erased, so the extracted call is the plain BIF.  [zneq0]
-    builds the witness from the decidable equality by computation. *)
+    proof is erased, so the extracted call is the plain BIF.  To fit
+    the [oracle] pattern, the wrappers below produce the witness by
+    computation ([Nat_nonzero], [Z_nonzero]) and return [0] for a zero
+    divisor (no case uses one).  [Z.eq_dec] can't be used for this: it
+    recurses on [positive], which can't be extracted. *)
 
-Definition zneq0 (b : Z) (H : (b =? 0)%Z = false) : (b <> 0)%Z :=
-  proj1 (Z.eqb_neq b 0%Z) H.
+Definition nat_nonzero (b : nat) : option ((b <> 0)%nat) :=
+  match Nat.eqb b 0 as e return (Nat.eqb b 0 = e -> option ((b <> 0)%nat)) with
+  | true => fun _ => None
+  | false => fun H => Some (proj1 (Nat.eqb_neq b 0) H)
+  end eq_refl.
+
+Definition Z_nonzero (b : Z) : option ((b <> 0)%Z) :=
+  match Z.eqb b 0 as e return (Z.eqb b 0 = e -> option ((b <> 0)%Z)) with
+  | true => fun _ => None
+  | false => fun H => Some (proj1 (Z.eqb_neq b 0) H)
+  end eq_refl.
 
 (* Wrappers for the theory-level safe divisions (they are custom
    constants, so only their call sites materialize). *)
-Definition nat_div_safe (a b : nat) (H : (b <> 0)%nat) : nat :=
-  erlang.nat_div_safe a b H.
+Definition nat_div_safe (a b : nat) : nat :=
+  match nat_nonzero b with
+  | Some H => erlang.nat_div_safe a b H
+  | None => 0
+  end.
 
-Definition nat_modulo_safe (a b : nat) (H : (b <> 0)%nat) : nat :=
-  erlang.nat_modulo_safe a b H.
+Definition nat_modulo_safe (a b : nat) : nat :=
+  match nat_nonzero b with
+  | Some H => erlang.nat_modulo_safe a b H
+  | None => 0
+  end.
 
-Definition quot_safe (a b : Z) (H : (b <> 0)%Z) : Z :=
-  erlang.quot_safe a b H.
+Definition quot_safe (a b : Z) : Z :=
+  match Z_nonzero b with
+  | Some H => erlang.quot_safe a b H
+  | None => 0
+  end.
 
-Definition rem_safe (a b : Z) (H : (b <> 0)%Z) : Z :=
-  erlang.rem_safe a b H.
+Definition rem_safe (a b : Z) : Z :=
+  match Z_nonzero b with
+  | Some H => erlang.rem_safe a b H
+  | None => 0
+  end.
 
-Definition res_nat_div_safe :=
-  (nat_div_safe,
-   ltac2:(refine (eval_vm None
-                    constr:([(7%nat, 2%nat, nat_div_safe 7%nat 2%nat (Nat.neq_succ_0 1));
-                             (0%nat, 5%nat, nat_div_safe 0%nat 5%nat (Nat.neq_succ_0 4));
-                             (10%nat, 3%nat, nat_div_safe 10%nat 3%nat (Nat.neq_succ_0 2))])))).
+Definition nat_div_safe_cases :=
+  Eval vm_compute in
+    oracle (uncurry nat_div_safe) [(7%nat, 2%nat); (0%nat, 5%nat); (10%nat, 3%nat)].
+Definition res_nat_div_safe := (nat_div_safe, nat_div_safe_cases).
 
-Definition res_nat_modulo_safe :=
-  (nat_modulo_safe,
-   ltac2:(refine (eval_vm None
-                    constr:([(7%nat, 2%nat, nat_modulo_safe 7%nat 2%nat (Nat.neq_succ_0 1));
-                             (10%nat, 3%nat, nat_modulo_safe 10%nat 3%nat (Nat.neq_succ_0 2));
-                             (5%nat, 4%nat, nat_modulo_safe 5%nat 4%nat (Nat.neq_succ_0 3))])))).
+Definition nat_modulo_safe_cases :=
+  Eval vm_compute in
+    oracle (uncurry nat_modulo_safe) [(7%nat, 2%nat); (10%nat, 3%nat); (5%nat, 4%nat)].
+Definition res_nat_modulo_safe := (nat_modulo_safe, nat_modulo_safe_cases).
 
-Definition res_quot_safe :=
-  (quot_safe,
-   ltac2:(refine (eval_vm None
-                    constr:([(7, 2, quot_safe 7 2 (zneq0 2 eq_refl));
-                             (-7, 2, quot_safe (-7) 2 (zneq0 2 eq_refl));
-                             (7, (-2), quot_safe 7 (-2) (zneq0 (-2) eq_refl));
-                             (-7, (-2), quot_safe (-7) (-2) (zneq0 (-2) eq_refl));
-                             (0, 5, quot_safe 0 5 (zneq0 5 eq_refl));
-                             (18446744073709551617, 1000, quot_safe 18446744073709551617 1000 (zneq0 1000 eq_refl))])))).
+Definition quot_safe_cases :=
+  Eval vm_compute in
+    oracle (uncurry quot_safe)
+      [(7, 2); (-7, 2); (7, (-2)); (-7, (-2)); (0, 5); (18446744073709551617, 1000)].
+Definition res_quot_safe := (quot_safe, quot_safe_cases).
 
-Definition res_rem_safe :=
-  (rem_safe,
-   ltac2:(refine (eval_vm None
-                    constr:([(7, 2, rem_safe 7 2 (zneq0 2 eq_refl));
-                             (-7, 2, rem_safe (-7) 2 (zneq0 2 eq_refl));
-                             (7, (-2), rem_safe 7 (-2) (zneq0 (-2) eq_refl));
-                             (-7, (-2), rem_safe (-7) (-2) (zneq0 (-2) eq_refl));
-                             (18446744073709551617, 1000, rem_safe 18446744073709551617 1000 (zneq0 1000 eq_refl))])))).
+Definition rem_safe_cases :=
+  Eval vm_compute in
+    oracle (uncurry rem_safe)
+      [(7, 2); (-7, 2); (7, (-2)); (-7, (-2)); (18446744073709551617, 1000)].
+Definition res_rem_safe := (rem_safe, rem_safe_cases).
 
 Close Scope Z_scope.

@@ -2,17 +2,15 @@
 %%
 %% Every function F under test in the Rocq module
 %% my_awesome_lib.edge_cases comes with an oracle res_F/0 returning
-%% {F, Entries}.  The entries were computed by Rocq itself (the ground
-%% truth); each one is the Rocq tuple (Arg1, ..., ArgN, Expected) of a
-%% call to F.  Here F is applied to the arguments and the outcome is
-%% compared with Expected: any mismatch is a translation bug.
+%% {F, Cases}, where Cases/0 is the table of entries, computed by Rocq
+%% itself (the ground truth).  Each entry is the Rocq tuple
+%% (Arg1, ..., ArgN, Expected) of a call to F.  Here F is applied to
+%% the arguments and the outcome is compared with Expected: any
+%% mismatch is a translation bug.
 %%
 %% Rocq tuples are left-nested pairs ((a1, a2), a3) and extract to
 %% nested Erlang pairs, so the arity of F tells where the arguments end
-%% in an entry (see entry/2).  Logical arguments of F, such as the
-%% witness of the safe divisions, are erased from its definition but
-%% remain as unused trailing parameters of the function value; they
-%% are not part of the entries and get padded with a dummy.
+%% in an entry (see entry/2).
 -module(edge_cases_tests).
 -include_lib("eunit/include/eunit.hrl").
 
@@ -33,18 +31,17 @@ is_res(Res) ->
     end.
 
 oracle(Res) ->
-    {F, Entries} = ?m:Res(),
+    {F, Cases} = ?m:Res(),
     {arity, N} = erlang:fun_info(F, arity),
-    [check(Res, F, N, E) || E <- Entries].
+    [check(Res, F, N, E) || E <- Cases()].
 
 check(Res, F, N, E) ->
     {Args, Expected} = entry(N, E),
-    Dummies = lists:duplicate(N - length(Args), '~ROCQ_PROP'),
     Name = lists:flatten(io_lib:format("~s(~s)",
                                        [Res,
                                         string:join([io_lib:format("~p", [A]) || A <- Args],
                                                     ", ")])),
-    {Name, fun() -> ?assertEqual(Expected, apply(F, Args ++ Dummies)) end}.
+    {Name, fun() -> ?assertEqual(Expected, apply(F, Args)) end}.
 
 
 %% A Rocq tuple (a1, ..., aN, expected) is left-nested
@@ -57,9 +54,5 @@ entry(N, E) ->
 
 args(1, T) ->
     [T];
-args(N, T) when is_tuple(T), tuple_size(T) =:= 2 ->
-    args(N - 1, element(1, T)) ++ [element(2, T)];
-args(_, T) ->
-    %% Fewer arguments than the arity of F: the remaining parameters
-    %% are erased logical arguments.
-    [T].
+args(N, T) ->
+    args(N - 1, element(1, T)) ++ [element(2, T)].
