@@ -294,7 +294,7 @@
   end.
 
 'CompSpec2Type'(_@0, _@1, _eta@2) ->
-  (fun 'CompareSpec2Type'/1)(_eta@2).
+  'CompareSpec2Type'(_eta@2).
 
 'id'(_x@0) ->
   _x@0.

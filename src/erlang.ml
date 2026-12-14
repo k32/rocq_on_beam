@@ -591,12 +591,28 @@ and tr_callee ctx args = function
   | MLfix (i, ids, defs) ->
      let fix, arity = tr_fix ctx None i ids defs in
      ECallExpr fix, arity
-  | MLmagic ast ->
-     tr_callee ctx args ast
   | what ->
      panic ctx (str "Unsupported type of callee " ++ str (mlconstr_name what))
 
 and tr_app ctx callee args =
+  match callee with
+  | MLmagic ast ->
+     (* Type coercion, e.g. [Object.magic] in OCaml. This is NOP in Erlang *)
+     tr_app ctx ast args
+  | MLapp (callee, args') ->
+     tr_app ctx callee (List.append args' args)
+  | MLletin (id, e1, e2) ->
+     (* Push the arguments under the let, so that the callee of the
+        application stays a direct call (cf. [simpl_app] in mlutil). *)
+     ml_to_erlang ctx None
+       (MLletin (id, e1, MLapp (e2, List.map (ast_lift 1) args)))
+  | MLcase (typ, e, br) ->
+     ml_to_erlang ctx None
+       (MLcase (typ, e,
+                Array.map (fun (l, p, t) ->
+                     (l, p, MLapp (t, List.map (ast_lift (List.length l)) args)))
+                  br))
+  | _ ->
   let callee, arity = tr_callee ctx args callee in
   let delta = arity - List.length args in
   let eargs = List.map (ml_to_erlang ctx None) args in
@@ -660,22 +676,22 @@ let decl_to_erlang table gl ast tp =
   (* The simplifier eta-contracts bodies such as [fun x y -> add x y]
      into [add]; and custom fixpoint groups arrive as [MLexn "UNUSED"].
      The declared arity (from the ML type) is still 2, so we re-expand:
-     the definition becomes a proper arity-N function applying the
-     value to its arguments. *)
+     the definition becomes an arity-N function applying the body to
+     its arguments.  The application is built at the MiniML level, so
+     that the callee of the body is translated as a direct call rather
+     than a function value applied on the spot. *)
   let delta = max 0 (type_arity 0 tp - List.length vars) in
-  if delta = 0 then
-    { name = Atom (Id.to_string name);
-      args = vars;
-      ast = ml_to_erlang ctx None ast }
-  else begin
-    let vars2, _ = push_n_vars "eta" delta ctx in
-    (* NB: body is translated in the original scope (without the eta
-       vars); the eta vars are bound by the Erlang function itself. *)
-    let body = ml_to_erlang ctx None ast in
-    { name = Atom (Id.to_string name);
-      args = vars @ vars2;
-      ast = EApply (ECallExpr body, List.map (fun v -> EVar v) vars2) }
-  end
+  let ctx, vars2, ast =
+    if delta = 0 then ctx, [], ast
+    else
+      let vars2, ctx = push_n_vars "eta" delta ctx in
+      (* [vars2] is outermost first, i.e. [MLrel delta] ... [MLrel 1]. *)
+      let args = List.init delta (fun i -> MLrel (delta - i)) in
+      ctx, vars2, MLapp (ast_lift delta ast, args)
+  in
+  { name = Atom (Id.to_string name);
+    args = vars @ vars2;
+    ast = ml_to_erlang ctx None ast }
 
 let tr_top_fun mod_path gl ast tp (gctx : gctx) =
   if is_custom gl

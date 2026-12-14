@@ -36,25 +36,19 @@ Extract:
     _f@0(_f@0(_x@1, _y@2), _x@1).
   
   't_plus2'(_eta@0, _eta@1) ->
-    (fun 'Corelib.Init.Nat':'add'/2)(_eta@0, _eta@1).
+    'Corelib.Init.Nat':'add'(_eta@0, _eta@1).
   
   't_plus1'(_a@0, _eta@1) ->
-    (fun(_eta@2) ->
-       'Corelib.Init.Nat':'add'({'S', _a@0}, _eta@2)
-     end)(_eta@1).
+    'Corelib.Init.Nat':'add'({'S', _a@0}, _eta@1).
   
   't_plus0'(_eta@0, _eta@1) ->
-    (fun 'Corelib.Init.Nat':'add'/2)(_eta@0, _eta@1).
+    'Corelib.Init.Nat':'add'(_eta@0, _eta@1).
   
   't_local_eta'(_a@0, _eta@1) ->
-    (begin
-       _fn@2 = fun(_x@3, _y@4) ->
-                 {'pair', _x@3, _y@4}
-               end,
-       fun(_eta@5) ->
-         _fn@2(_fn@2(_a@0, _a@0), _eta@5)
-       end
-     end)(_eta@1).
+    _fn@2 = fun(_x@3, _y@4) ->
+              {'pair', _x@3, _y@4}
+            end,
+    _fn@2(_fn@2(_a@0, _a@0), _eta@1).
   
 
 

@@ -346,16 +346,14 @@
   end.
 
 'remove\''(_@0, _x@1, _eta@2) ->
-  (fun(_eta@4) ->
-     'filter'(fun(_y@3) ->
-                case _@0(_x@1, _y@3) of
-                  'true' ->
-                    'false';
-                  'false' ->
-                    'true'
-                end
-              end, _eta@4)
-   end)(_eta@2).
+  'filter'(fun(_y@3) ->
+             case _@0(_x@1, _y@3) of
+               'true' ->
+                 'false';
+               'false' ->
+                 'true'
+             end
+           end, _eta@2).
 
 'count_occ\''(_@0, _l@1, _x@2) ->
   'erlang':'length'('filter'(fun(_y@3) ->
@@ -449,7 +447,7 @@
   end.
 
 'Forall_Exists_dec'(_eta@0, _eta@1) ->
-  (fun 'Forall_dec'/2)(_eta@0, _eta@1).
+  'Forall_dec'(_eta@0, _eta@1).
 
 'list_sum'(_l@0) ->
   'fold_right'(fun 'erlang':'+'/2, 0, _l@0).

@@ -24,9 +24,7 @@ Extract:
     'erlang':'+'(_a@0, _a@0).
   
   't_call_custom_eta'(_a@0, _eta@1) ->
-    (fun(_eta@2) ->
-       'erlang':'+'('erlang':'+'(_a@0, {'S', 'O'}), _eta@2)
-     end)(_eta@1).
+    'erlang':'+'('erlang':'+'(_a@0, {'S', 'O'}), _eta@1).
   
   'constr_pair'(_a@0) ->
     {_a@0, _a@0}.

@@ -205,43 +205,43 @@
          ]).
 
 'n_add'(_eta@0, _eta@1) ->
-  (fun 'erlang':'+'/2)(_eta@0, _eta@1).
+  'erlang':'+'(_eta@0, _eta@1).
 
 'n_sub'(_eta@0, _eta@1) ->
-  (fun 'rocq_shim':'nat_sub'/2)(_eta@0, _eta@1).
+  'rocq_shim':'nat_sub'(_eta@0, _eta@1).
 
 'n_mul'(_eta@0, _eta@1) ->
-  (fun 'erlang':'*'/2)(_eta@0, _eta@1).
+  'erlang':'*'(_eta@0, _eta@1).
 
 'n_div'(_eta@0, _eta@1) ->
-  (fun 'Stdlib.Arith.PeanoNat.Nat':'div'/2)(_eta@0, _eta@1).
+  'Stdlib.Arith.PeanoNat.Nat':'div'(_eta@0, _eta@1).
 
 'n_mod'(_eta@0, _eta@1) ->
-  (fun 'Stdlib.Arith.PeanoNat.Nat':'modulo'/2)(_eta@0, _eta@1).
+  'Stdlib.Arith.PeanoNat.Nat':'modulo'(_eta@0, _eta@1).
 
 'n_max'(_eta@0, _eta@1) ->
-  (fun 'Stdlib.Arith.PeanoNat.Nat':'max'/2)(_eta@0, _eta@1).
+  'Stdlib.Arith.PeanoNat.Nat':'max'(_eta@0, _eta@1).
 
 'n_min'(_eta@0, _eta@1) ->
-  (fun 'Stdlib.Arith.PeanoNat.Nat':'min'/2)(_eta@0, _eta@1).
+  'Stdlib.Arith.PeanoNat.Nat':'min'(_eta@0, _eta@1).
 
 'n_eqb'(_eta@0, _eta@1) ->
-  (fun 'Stdlib.Arith.PeanoNat.Nat':'eqb'/2)(_eta@0, _eta@1).
+  'Stdlib.Arith.PeanoNat.Nat':'eqb'(_eta@0, _eta@1).
 
 'n_ltb'(_eta@0, _eta@1) ->
-  (fun 'Stdlib.Arith.PeanoNat.Nat':'ltb'/2)(_eta@0, _eta@1).
+  'Stdlib.Arith.PeanoNat.Nat':'ltb'(_eta@0, _eta@1).
 
 'n_compare'(_eta@0, _eta@1) ->
-  (fun 'Stdlib.Arith.PeanoNat.Nat':'compare'/2)(_eta@0, _eta@1).
+  'Stdlib.Arith.PeanoNat.Nat':'compare'(_eta@0, _eta@1).
 
 'n_shiftl'(_eta@0, _eta@1) ->
-  (fun 'Stdlib.Arith.PeanoNat.Nat':'shiftl'/2)(_eta@0, _eta@1).
+  'Stdlib.Arith.PeanoNat.Nat':'shiftl'(_eta@0, _eta@1).
 
 'n_shiftr'(_eta@0, _eta@1) ->
-  (fun 'Stdlib.Arith.PeanoNat.Nat':'shiftr'/2)(_eta@0, _eta@1).
+  'Stdlib.Arith.PeanoNat.Nat':'shiftr'(_eta@0, _eta@1).
 
 'n_modulo'(_eta@0, _eta@1) ->
-  (fun 'Stdlib.Arith.PeanoNat.Nat':'modulo'/2)(_eta@0, _eta@1).
+  'Stdlib.Arith.PeanoNat.Nat':'modulo'(_eta@0, _eta@1).
 
 'n_sum_upto'(_n@0) ->
   case _n@0 of
@@ -304,13 +304,13 @@
                                 end, _l@0).
 
 'l_rev'(_eta@0) ->
-  (fun 'lists':'reverse'/1)(_eta@0).
+  'lists':'reverse'(_eta@0).
 
 'l_rev\''(_eta@0) ->
-  (fun 'lists':'reverse'/1)(_eta@0).
+  'lists':'reverse'(_eta@0).
 
 'l_length_std'(_eta@0) ->
-  (fun 'erlang':'length'/1)(_eta@0).
+  'erlang':'length'(_eta@0).
 
 'l_nth'(_default@0, _l@1, _n@2) ->
   case _l@1 of
@@ -467,13 +467,13 @@
   end.
 
 'ec_add'(_eta@0, _eta@1) ->
-  (fun 'erlang':'+'/2)(_eta@0, _eta@1).
+  'erlang':'+'(_eta@0, _eta@1).
 
 'ec_caller'(_x@0) ->
   'ec_add'(_x@0, 1).
 
 'ec_val'(_eta@0, _eta@1) ->
-  (fun 'erlang':'+'/2)(_eta@0, _eta@1).
+  'erlang':'+'(_eta@0, _eta@1).
 
 'two_rect'(_mkTwo@0, _twoUnit@1, _t@2) ->
   (edge_case_match:two_match)(fun(_a@3, _b@4) ->
@@ -503,79 +503,79 @@
                               _t@0).
 
 'z_add'(_eta@0, _eta@1) ->
-  (fun 'erlang':'+'/2)(_eta@0, _eta@1).
+  'erlang':'+'(_eta@0, _eta@1).
 
 'z_sub'(_eta@0, _eta@1) ->
-  (fun 'erlang':'-'/2)(_eta@0, _eta@1).
+  'erlang':'-'(_eta@0, _eta@1).
 
 'z_mul'(_eta@0, _eta@1) ->
-  (fun 'erlang':'*'/2)(_eta@0, _eta@1).
+  'erlang':'*'(_eta@0, _eta@1).
 
 'z_opp'(_eta@0) ->
-  (fun 'erlang':'-'/1)(_eta@0).
+  'erlang':'-'(_eta@0).
 
 'z_abs'(_eta@0) ->
-  (fun 'erlang':'abs'/1)(_eta@0).
+  'erlang':'abs'(_eta@0).
 
 'z_max'(_eta@0, _eta@1) ->
-  (fun 'erlang':'max'/2)(_eta@0, _eta@1).
+  'erlang':'max'(_eta@0, _eta@1).
 
 'z_min'(_eta@0, _eta@1) ->
-  (fun 'erlang':'min'/2)(_eta@0, _eta@1).
+  'erlang':'min'(_eta@0, _eta@1).
 
 'z_eqb'(_eta@0, _eta@1) ->
-  (fun 'erlang':'=:='/2)(_eta@0, _eta@1).
+  'erlang':'=:='(_eta@0, _eta@1).
 
 'z_ltb'(_eta@0, _eta@1) ->
-  (fun 'erlang':'<'/2)(_eta@0, _eta@1).
+  'erlang':'<'(_eta@0, _eta@1).
 
 'z_leb'(_eta@0, _eta@1) ->
-  (fun 'erlang':'=<'/2)(_eta@0, _eta@1).
+  'erlang':'=<'(_eta@0, _eta@1).
 
 'z_gtb'(_eta@0, _eta@1) ->
-  (fun 'erlang':'>'/2)(_eta@0, _eta@1).
+  'erlang':'>'(_eta@0, _eta@1).
 
 'z_geb'(_eta@0, _eta@1) ->
-  (fun 'erlang':'>='/2)(_eta@0, _eta@1).
+  'erlang':'>='(_eta@0, _eta@1).
 
 'z_compare'(_eta@0, _eta@1) ->
-  (fun 'rocq_shim':'z_compare'/2)(_eta@0, _eta@1).
+  'rocq_shim':'z_compare'(_eta@0, _eta@1).
 
 'z_div'(_eta@0, _eta@1) ->
-  (fun 'rocq_shim':'z_div'/2)(_eta@0, _eta@1).
+  'rocq_shim':'z_div'(_eta@0, _eta@1).
 
 'z_modulo'(_eta@0, _eta@1) ->
-  (fun 'rocq_shim':'z_mod'/2)(_eta@0, _eta@1).
+  'rocq_shim':'z_mod'(_eta@0, _eta@1).
 
 'z_quot'(_eta@0, _eta@1) ->
-  (fun 'rocq_shim':'z_quot'/2)(_eta@0, _eta@1).
+  'rocq_shim':'z_quot'(_eta@0, _eta@1).
 
 'z_rem'(_eta@0, _eta@1) ->
-  (fun 'rocq_shim':'z_rem'/2)(_eta@0, _eta@1).
+  'rocq_shim':'z_rem'(_eta@0, _eta@1).
 
 'z_land'(_eta@0, _eta@1) ->
-  (fun 'erlang':'band'/2)(_eta@0, _eta@1).
+  'erlang':'band'(_eta@0, _eta@1).
 
 'z_lor'(_eta@0, _eta@1) ->
-  (fun 'erlang':'bor'/2)(_eta@0, _eta@1).
+  'erlang':'bor'(_eta@0, _eta@1).
 
 'z_lxor'(_eta@0, _eta@1) ->
-  (fun 'erlang':'bxor'/2)(_eta@0, _eta@1).
+  'erlang':'bxor'(_eta@0, _eta@1).
 
 'z_lnot'(_eta@0) ->
-  (fun 'erlang':'bnot'/1)(_eta@0).
+  'erlang':'bnot'(_eta@0).
 
 'z_shiftl'(_eta@0, _eta@1) ->
-  (fun 'erlang':'bsl'/2)(_eta@0, _eta@1).
+  'erlang':'bsl'(_eta@0, _eta@1).
 
 'z_shiftr'(_eta@0, _eta@1) ->
-  (fun 'erlang':'bsr'/2)(_eta@0, _eta@1).
+  'erlang':'bsr'(_eta@0, _eta@1).
 
 'z_even'(_eta@0) ->
-  (fun 'rocq_shim':'z_even'/1)(_eta@0).
+  'rocq_shim':'z_even'(_eta@0).
 
 'z_odd'(_eta@0) ->
-  (fun 'rocq_shim':'z_odd'/1)(_eta@0).
+  'rocq_shim':'z_odd'(_eta@0).
 
 'z_pos'(_p@0) ->
   _p@0.
@@ -584,19 +584,19 @@
   'erlang':'-'(_p@0).
 
 'z_of_nat'(_eta@0) ->
-  (fun 'rocq_shim':'nat_to_z'/1)(_eta@0).
+  'rocq_shim':'nat_to_z'(_eta@0).
 
 'z_to_nat'(_eta@0) ->
-  (fun 'rocq_shim':'z_to_nat'/1)(_eta@0).
+  'rocq_shim':'z_to_nat'(_eta@0).
 
 'z_to_pos'(_eta@0) ->
-  (fun 'rocq_shim':'z_to_pos'/1)(_eta@0).
+  'rocq_shim':'z_to_pos'(_eta@0).
 
 'pos_add'(_eta@0, _eta@1) ->
-  (fun 'erlang':'+'/2)(_eta@0, _eta@1).
+  'erlang':'+'(_eta@0, _eta@1).
 
 'pos_sub'(_eta@0, _eta@1) ->
-  (fun 'rocq_shim':'pos_sub'/2)(_eta@0, _eta@1).
+  'rocq_shim':'pos_sub'(_eta@0, _eta@1).
 
 'pos_xO'(_p@0) ->
   'erlang':'*'(_p@0, 2).
@@ -605,37 +605,37 @@
   'erlang':'+'('erlang':'*'(_p@0, 2), 1).
 
 'pos_succ'(_eta@0) ->
-  (fun 'rocq_shim':'pos_succ'/1)(_eta@0).
+  'rocq_shim':'pos_succ'(_eta@0).
 
 'pos_pred'(_eta@0) ->
-  (fun 'rocq_shim':'pos_pred'/1)(_eta@0).
+  'rocq_shim':'pos_pred'(_eta@0).
 
 'pos_mul'(_eta@0, _eta@1) ->
-  (fun 'erlang':'*'/2)(_eta@0, _eta@1).
+  'erlang':'*'(_eta@0, _eta@1).
 
 'pos_min'(_eta@0, _eta@1) ->
-  (fun 'erlang':'min'/2)(_eta@0, _eta@1).
+  'erlang':'min'(_eta@0, _eta@1).
 
 'pos_max'(_eta@0, _eta@1) ->
-  (fun 'erlang':'max'/2)(_eta@0, _eta@1).
+  'erlang':'max'(_eta@0, _eta@1).
 
 'pos_compare'(_eta@0, _eta@1) ->
-  (fun 'rocq_shim':'z_compare'/2)(_eta@0, _eta@1).
+  'rocq_shim':'z_compare'(_eta@0, _eta@1).
 
 'pos_eqb'(_eta@0, _eta@1) ->
-  (fun 'erlang':'=:='/2)(_eta@0, _eta@1).
+  'erlang':'=:='(_eta@0, _eta@1).
 
 'pos_ltb'(_eta@0, _eta@1) ->
-  (fun 'erlang':'<'/2)(_eta@0, _eta@1).
+  'erlang':'<'(_eta@0, _eta@1).
 
 'pos_leb'(_eta@0, _eta@1) ->
-  (fun 'erlang':'=<'/2)(_eta@0, _eta@1).
+  'erlang':'=<'(_eta@0, _eta@1).
 
 'pos_to_nat'(_eta@0) ->
-  (fun 'rocq_shim':'pos_to_nat'/1)(_eta@0).
+  'rocq_shim':'pos_to_nat'(_eta@0).
 
 'pos_of_succ_nat'(_eta@0) ->
-  (fun 'rocq_shim':'pos_of_succ_nat'/1)(_eta@0).
+  'rocq_shim':'pos_of_succ_nat'(_eta@0).
 
 'h_add1'(_x@0) ->
   'erlang':'+'(_x@0, 1).
@@ -1363,16 +1363,16 @@
   [{0, 1} | [{1, 2} | [{5, 6} | []]]].
 
 'nat_div_safe'(_eta@0, _eta@1) ->
-  (fun 'erlang':'div'/2)(_eta@0, _eta@1).
+  'erlang':'div'(_eta@0, _eta@1).
 
 'nat_modulo_safe'(_eta@0, _eta@1) ->
-  (fun 'erlang':'rem'/2)(_eta@0, _eta@1).
+  'erlang':'rem'(_eta@0, _eta@1).
 
 'quot_safe'(_eta@0, _eta@1) ->
-  (fun 'erlang':'div'/2)(_eta@0, _eta@1).
+  'erlang':'div'(_eta@0, _eta@1).
 
 'rem_safe'(_eta@0, _eta@1) ->
-  (fun 'erlang':'rem'/2)(_eta@0, _eta@1).
+  'erlang':'rem'(_eta@0, _eta@1).
 
 'nat_div_safe_results'() ->
   [{{7, 2}, 3} | [{{0, 5}, 0} | [{{10, 3}, 3} | []]]].

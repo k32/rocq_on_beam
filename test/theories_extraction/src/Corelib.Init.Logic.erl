@@ -94,16 +94,16 @@
   _f@0('~ROCQ_PROP', '~ROCQ_PROP').
 
 'eq_ex_rec'(_eta@0) ->
-  (fun 'eq_ex_rect'/1)(_eta@0).
+  'eq_ex_rect'(_eta@0).
 
 'eq_ex_rect_ex_intro_l'(_eta@0) ->
-  (fun 'eq_ex_rect'/1)(_eta@0).
+  'eq_ex_rect'(_eta@0).
 
 'eq_ex_rect_ex_intro_r'(_eta@0) ->
-  (fun 'eq_ex_rect'/1)(_eta@0).
+  'eq_ex_rect'(_eta@0).
 
 'eq_ex_rect_ex_intro'(_eta@0) ->
-  (fun 'eq_ex_rect'/1)(_eta@0).
+  'eq_ex_rect'(_eta@0).
 
 'eq_ex_rect_uncurried'(_f@0) ->
   'eq_ex_rect'(fun(_@1, _@2) ->
@@ -111,7 +111,7 @@
                end).
 
 'eq_ex_rec_uncurried'(_eta@0) ->
-  (fun 'eq_ex_rect_uncurried'/1)(_eta@0).
+  'eq_ex_rect_uncurried'(_eta@0).
 
 'ex2_rect'(_f@0) ->
   _f@0('~ROCQ_PROP', '~ROCQ_PROP', '~ROCQ_PROP').
@@ -123,16 +123,16 @@
   _f@0('~ROCQ_PROP', '~ROCQ_PROP', '~ROCQ_PROP').
 
 'eq_ex2_rec'(_eta@0) ->
-  (fun 'eq_ex2_rect'/1)(_eta@0).
+  'eq_ex2_rect'(_eta@0).
 
 'eq_ex2_rect_ex_intro2_l'(_eta@0) ->
-  (fun 'eq_ex2_rect'/1)(_eta@0).
+  'eq_ex2_rect'(_eta@0).
 
 'eq_ex2_rect_ex_intro2_r'(_eta@0) ->
-  (fun 'eq_ex2_rect'/1)(_eta@0).
+  'eq_ex2_rect'(_eta@0).
 
 'eq_ex2_rect_ex_intro2'(_eta@0) ->
-  (fun 'eq_ex2_rect'/1)(_eta@0).
+  'eq_ex2_rect'(_eta@0).
 
 'eq_ex2_rect_uncurried'(_f@0) ->
   'eq_ex2_rect'(fun(_@1, _@2, _@3) ->
@@ -140,5 +140,5 @@
                 end).
 
 'eq_ex2_rec_uncurried'(_eta@0) ->
-  (fun 'eq_ex2_rect_uncurried'/1)(_eta@0).
+  'eq_ex2_rect_uncurried'(_eta@0).
 

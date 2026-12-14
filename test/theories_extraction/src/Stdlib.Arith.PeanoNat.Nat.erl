@@ -608,10 +608,10 @@
   end.
 
 'Decidable_eq_nat'(_eta@0, _eta@1) ->
-  (fun 'eqb'/2)(_eta@0, _eta@1).
+  'eqb'(_eta@0, _eta@1).
 
 'Decidable_le_nat'(_eta@0, _eta@1) ->
-  (fun 'leb'/2)(_eta@0, _eta@1).
+  'leb'(_eta@0, _eta@1).
 
 'eq_dec'(_n@0, _m@1) ->
   case _n@0 of
@@ -686,7 +686,7 @@
                                      end).
 
 'max_dec'(_eta@0, _eta@1) ->
-  (fun 'Stdlib.Arith.PeanoNat.Nat.Private_Dec':'max_dec'/2)(_eta@0, _eta@1).
+  'Stdlib.Arith.PeanoNat.Nat.Private_Dec':'max_dec'(_eta@0, _eta@1).
 
 'min_case_strong'(_n@0, _m@1, _x@2, _x@3) ->
   'Stdlib.Arith.PeanoNat.Nat.Private_Dec':'min_case_strong'(_n@0, _m@1,
@@ -706,7 +706,7 @@
                                      end).
 
 'min_dec'(_eta@0, _eta@1) ->
-  (fun 'Stdlib.Arith.PeanoNat.Nat.Private_Dec':'min_dec'/2)(_eta@0, _eta@1).
+  'Stdlib.Arith.PeanoNat.Nat.Private_Dec':'min_dec'(_eta@0, _eta@1).
 
 'iter_rect'(_f@0, _a@1, _H0@2, _HS@3, _n@4) ->
   case _n@4 of
@@ -840,10 +840,10 @@
   end.
 
 'Even_EvenT'(_eta@0) ->
-  (fun 'even_EvenT'/1)(_eta@0).
+  'even_EvenT'(_eta@0).
 
 'Odd_OddT'(_eta@0) ->
-  (fun 'odd_OddT'/1)(_eta@0).
+  'odd_OddT'(_eta@0).
 
 'EvenT_OddT_dec'(_n@0) ->
   case 'even'(_n@0) of

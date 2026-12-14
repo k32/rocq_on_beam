@@ -64,10 +64,10 @@
   end.
 
 'Info_rect'(_flush@0, _eta@1) ->
-  (_flush@0)(_eta@1).
+  _flush@0(_eta@1).
 
 'Info_rec'(_flush@0, _eta@1) ->
-  (_flush@0)(_eta@1).
+  _flush@0(_eta@1).
 
 't'() ->
   'Build_GenServerT'.
