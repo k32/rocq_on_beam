@@ -71,6 +71,8 @@
          'o_find_results'/0,
          'l_nth_results'/0,
          'l_length_std_results'/0,
+         'l_rev\'_results'/0,
+         'l_rev_results'/0,
          'l_map_std_results'/0,
          'l_rev_via_fold_results'/0,
          'l_append_results'/0,
@@ -170,6 +172,8 @@
          'o_find'/2,
          'l_nth'/3,
          'l_length_std'/1,
+         'l_rev\''/1,
+         'l_rev'/1,
          'l_map_std'/1,
          'l_rev_via_fold'/1,
          'l_append'/2,
@@ -290,6 +294,12 @@
   'Corelib.Lists.ListDef':'map'(fun(_x@1) ->
                                   'erlang':'*'(_x@1, 2)
                                 end, _l@0).
+
+'l_rev'(_eta@0) ->
+  (fun 'lists':'reverse'/1)(_eta@0).
+
+'l_rev\''(_eta@0) ->
+  (fun 'lists':'reverse'/1)(_eta@0).
 
 'l_length_std'(_eta@0) ->
   (fun 'erlang':'length'/1)(_eta@0).
@@ -697,6 +707,18 @@
 
 'l_map_std_results'() ->
   [{[], []} | [{[1 | [2 | [3 | []]]], [2 | [4 | [6 | []]]]} | []]].
+
+'l_rev_results'() ->
+  [{[], []} |
+   [{[1 | []], [1 | []]} |
+    [{[1 | [2 | [3 | [4 | [5 | []]]]]], [5 | [4 | [3 | [2 | [1 | []]]]]]} |
+     []]]].
+
+'l_rev\'_results'() ->
+  [{[], []} |
+   [{[1 | []], [1 | []]} |
+    [{[1 | [2 | [3 | [4 | [5 | []]]]]], [5 | [4 | [3 | [2 | [1 | []]]]]]} |
+     []]]].
 
 'l_length_std_results'() ->
   [{[], 0} | [{[7 | [8 | []]], 2} | []]].

@@ -45,9 +45,12 @@ Extract Inductive prod => "rocq_shim:pair()" [ "'erase" ].
 Extract Inductive result => "rocq_shim:result()" ["ok" "error"].
 
 (** ** Lists *)
+From Stdlib Require Import List.
 Extract Inductive list => "list()" [ "'nil" "'cons" ].
 Extract Constant length => "erlang:length/1".
 Extract Constant app => "erlang:++/2".
+Extract Constant List.rev => "lists:reverse/1".
+Extract Constant List.rev' => "lists:reverse/1".
 
 (** ** Booleans *)
 Extract Inductive sumbool => "boolean()" [ "true" "false" ].

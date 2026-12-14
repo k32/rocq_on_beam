@@ -23,9 +23,7 @@
          'flat_map'/2,
          'list_eq_dec'/3,
          'concat'/1,
-         'rev\''/1,
          'rev_append'/2,
-         'rev'/1,
          'count_occ'/3,
          'remove'/3,
          'exists_last'/1,
@@ -216,14 +214,6 @@
       end
   end.
 
-'rev'(_l@0) ->
-  case _l@0 of
-    [] ->
-      [];
-    [_x@1 | _@2] ->
-      'erlang':'++'('rev'(_@2), [_x@1 | []])
-  end.
-
 'rev_append'(_l@0, _@1) ->
   case _l@0 of
     [] ->
@@ -231,9 +221,6 @@
     [_a@2 | _l@3] ->
       'rev_append'(_l@3, [_a@2 | _@1])
   end.
-
-'rev\''(_l@0) ->
-  'rev_append'(_l@0, []).
 
 'concat'(_l@0) ->
   case _l@0 of

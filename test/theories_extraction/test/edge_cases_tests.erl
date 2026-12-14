@@ -35,6 +35,8 @@
         , {l_append, 2}
         , {l_rev_via_fold, 1}
         , {l_map_std, 1}
+        , {l_rev, 1}
+        , {'l_rev\'', 1}
         , {l_length_std, 1}
         , {l_nth, 3}
         , {o_find, 2}

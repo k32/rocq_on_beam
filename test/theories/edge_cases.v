@@ -80,6 +80,9 @@ Definition l_rev_via_fold (l : list nat) : list nat :=
 Definition l_map_std (l : list nat) : list nat :=
   List.map (fun x => x * 2) l.
 
+Definition l_rev (l : list nat) := List.rev l.
+Definition l_rev' (l : list nat) := List.rev' l.
+
 Definition l_length_std (l : list nat) : nat :=
   List.length l.
 
@@ -351,6 +354,12 @@ Definition l_rev_via_fold_results : list (list nat * list nat) :=
 
 Definition l_map_std_results : list (list nat * list nat) :=
   Eval vm_compute in [([], l_map_std []); ([1; 2; 3], l_map_std [1; 2; 3])].
+
+Definition l_rev_results : list (list nat * list nat) :=
+  Eval vm_compute in [([], l_rev []); ([1], l_rev [1]); ([1; 2; 3; 4; 5], l_rev [1; 2; 3; 4; 5])].
+
+Definition l_rev'_results : list (list nat * list nat) :=
+  Eval vm_compute in [([], l_rev' []); ([1], l_rev' [1]); ([1; 2; 3; 4; 5], l_rev' [1; 2; 3; 4; 5])].
 
 Definition l_length_std_results : list (list nat * nat) :=
   Eval vm_compute in [([], l_length_std []); ([7; 8], l_length_std [7; 8])].
