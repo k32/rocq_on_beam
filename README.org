@@ -20,6 +20,102 @@ To resolve such calls,
 =rocq_on_beam= plugin provides =Erlang Export <qualid>.= command
 that exports =#[local]= definitions.
 
+* Integer semantics
+** Representation
+
+| Rocq       | Erlang              |                                              |
+|------------+---------------------+----------------------------------------------|
+| =nat=      | =non_neg_integer()= | unary in Rocq, see the [[Efficiency guide]]  |
+| =Z=        | =integer()=         | arbitrary precision, as in Rocq              |
+| =positive= | =pos_integer()=     |                                              |
+| =N=        |                     | not supported yet (no correct representation) |
+
+** Lowered operations
+
+The following standard functions translate to BIFs.
+The bitwise operations on =Z= and the shifts follow the two's complement
+convention, as in Rocq, and a negative shift count shifts the other way.
+
+- =Nat=: =add= =sub= =mul= =div= =div2= =modulo= =max= =min= =compare= =eqb= =leb= =ltb= =lxor= =lor= =land= =shiftl= =shiftr=
+- =Z=: =add= =sub= =mul= =opp= =abs= =max= =min= =compare= =eqb= =leb= =ltb= =gtb= =geb= =div= =modulo= =quot= =rem= =land= =lor= =lxor= =lnot= =shiftl= =shiftr= =even= =odd= =of_nat= =to_nat= =to_pos=
+- =Pos=: =add= =sub= =succ= =pred= =mul= =min= =max= =compare= =eqb= =leb= =ltb= =to_nat= =of_succ_nat=
+- =List=: =length= =app= =rev= =rev'=
+
+Every other numeric function keeps its Rocq definition,
+with the consequences described in the [[Efficiency guide]].
+
+** Division by zero
+
+Rocq's divisions are total and have a convention for a zero divisor,
+while Erlang's =div= and =rem= raise =badarith=.
+The extracted divisions therefore go through =rocq_shim=,
+which implements the conventions:
+
+| Rocq                    | =x op 0=   | Rounding                       |
+|-------------------------+------------+--------------------------------|
+| =Nat.div=, =Nat.modulo= | =0=, =x=   | n/a (nonnegative arguments)    |
+| =Z.div=, =Z.modulo=     | =0=, =x=   | toward minus infinity          |
+| =Z.quot=, =Z.rem=       | =0=, =x=   | toward zero, as =div= and =rem= |
+
+** Safe divisions
+
+When the divisor is known to be nonzero,
+use the safe versions from =rocq_on_beam_theories.erlang=.
+They take a proof of =b <> 0= as a witness.
+Witnesses are propositions, so they are erased,
+and the calls translate to the plain =erlang:div/2= and =erlang:rem/2=
+without the =rocq_shim= indirection:
+
+#+begin_src Rocq
+nat_div_safe     : nat -> forall b, b <> 0 -> nat
+nat_modulo_safe  : nat -> forall b, b <> 0 -> nat
+quot_safe        : Z -> forall b, b <> 0 -> Z
+rem_safe         : Z -> forall b, b <> 0 -> Z
+#+end_src
+
+=Z.div= and =Z.modulo= have no safe versions:
+they round toward minus infinity, which no BIF provides,
+so they keep going through =rocq_shim= even for a nonzero divisor.
+
+* Efficiency guide
+** Prefer =Z= over =nat=
+
+=nat= is unary.
+A =nat= function that isn't lowered runs in time proportional to its argument:
+=Nat.even=, =Nat.log2=, =Nat.to_uint= and =Nat.iter= take =n= recursive steps on =n=,
+and =Nat.pow= performs as many multiplications as its exponent.
+They compile, but hang on arguments in the range of machine integers.
+The lowered =Z= operations take constant or logarithmic time instead.
+
+** Don't use functions that recurse over positive
+
+=Z.pow=, =Z.log2=, =Z.sqrt=, =Z.gcd= and all =N= functions recurse over a =positive= or an =N=.
+They extract to calls to =match_on_positives_isnt_supported=,
+and the modules fail to compile with
+=function match_on_positives_isnt_supported/5 undefined=.
+Define such functions from the lowered operations instead:
+
+#+begin_src Rocq
+Fixpoint zpow (a : Z) (n : nat) : Z :=
+  match n with
+  | O => 1
+  | S n' => a * zpow a n'
+  end.
+#+end_src
+
+** Use safe divisions
+
+Besides documenting the precondition,
+a safe division is a plain BIF call,
+while a regular one adds a =rocq_shim= call with a zero test
+(and, for =Z.div= and =Z.modulo=, extra arithmetic to round toward minus infinity).
+
+** Use lowered list functions
+
+The Rocq definition of =rev= is quadratic;
+the extracted =rev= and =rev'= are =lists:reverse=,
+=app= is =erlang:++= and =length= is =erlang:length=.
+
 * Caveats
 
 ** 0-ary functions
@@ -53,3 +149,6 @@ Use standard functions.
 
 Matching on =ZArith.Z= /is/ supported,
 but it uses an inefficient custom match mechanism.
+
+This also applies to the standard functions that recurse over =positive=
+(see [[Don't use functions that recurse over positive]]).
