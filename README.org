@@ -23,11 +23,11 @@ that exports =#[local]= definitions.
 * Integer semantics
 ** Representation
 
-| Rocq       | Erlang              |                                              |
-|------------+---------------------+----------------------------------------------|
-| =nat=      | =non_neg_integer()= | unary in Rocq, see the [[Efficiency guide]]  |
-| =Z=        | =integer()=         | arbitrary precision, as in Rocq              |
-| =positive= | =pos_integer()=     |                                              |
+| Rocq       | Erlang              |                                               |
+|------------+---------------------+-----------------------------------------------|
+| =nat=      | =non_neg_integer()= | unary in Rocq, see the [[Efficiency guide]]       |
+| =Z=        | =integer()=         | arbitrary precision, as in Rocq               |
+| =positive= | =pos_integer()=     |                                               |
 | =N=        |                     | not supported yet (no correct representation) |
 
 ** Lowered operations
@@ -51,11 +51,11 @@ while Erlang's =div= and =rem= raise =badarith=.
 The extracted divisions therefore go through =rocq_shim=,
 which implements the conventions:
 
-| Rocq                    | =x op 0=   | Rounding                       |
-|-------------------------+------------+--------------------------------|
-| =Nat.div=, =Nat.modulo= | =0=, =x=   | n/a (nonnegative arguments)    |
-| =Z.div=, =Z.modulo=     | =0=, =x=   | toward minus infinity          |
-| =Z.quot=, =Z.rem=       | =0=, =x=   | toward zero, as =div= and =rem= |
+| Rocq                    | =x op 0= | Rounding                        |
+|-------------------------+----------+---------------------------------|
+| =Nat.div=, =Nat.modulo= | =0=, =x= | n/a (nonnegative arguments)     |
+| =Z.div=, =Z.modulo=     | =0=, =x= | toward minus infinity           |
+| =Z.quot=, =Z.rem=       | =0=, =x= | toward zero, as =div= and =rem= |
 
 ** Safe divisions
 
