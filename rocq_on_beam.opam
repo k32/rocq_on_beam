@@ -9,7 +9,7 @@ bug-reports: "https://github.com/k32/rocq_on_beam/issues"
 depends: [
   "dune" {>= "3.23"}
   "ocaml"
-  "coq-libtx-storage"
+  "coq-libtx-storage" {>= "0.2.3"}
   "rocq-prover" {>= "9.4" | = "dev"}
   "eio" {>= "1.5"}
   "eio_main" {>= "1.5"}
