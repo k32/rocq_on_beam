@@ -92,8 +92,14 @@ Extract Constant Nat.shiftr => "erlang:bsr/2".
 From Stdlib Require Import ZArith.
 Extract Inductive BinNums.N => "non_neg_integer()" ["'0" "'+1"].
 Extract Inductive BinNums.Z => "integer()" ["'0" "'>0" "'<0"] "rocq_shim:z_match".
-(* Hack: matching on positives translates to a local function that
-doesn't exist, resulting in a compile error. *)
+(* Matching on positives is not supported.  Both the custom match and
+   the eliminators translate to calls to a local pseudo-function that
+   doesn't exist; erlc then reports it as undefined.
+
+   The pseudo-function's arity is the full uncurried arity of the
+   eliminators (motive + 3 branches + scrutinee): call sites where the
+   extraction pruned the motive get eta-expanded, which is harmless
+   since the function is never defined. *)
 Extract Inductive BinNums.positive => "pos_integer()" ["'xI" "'xO" "'xH"] "match_on_positives_isnt_supported".
-Extract Constant BinNums.positive_rect => "match_on_positives_isnt_supported".
-Extract Constant BinNums.positive_rec => "match_on_positives_isnt_supported".
+Extract Constant BinNums.positive_rect => "match_on_positives_isnt_supported/5".
+Extract Constant BinNums.positive_rec => "match_on_positives_isnt_supported/5".

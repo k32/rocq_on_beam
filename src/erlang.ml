@@ -82,16 +82,23 @@ let mlvar_to_name = function
      else
        ""
 
+(* A reference to an Erlang function from a custom extraction string:
+   [m:f/a] for a remote function, [f/a] for a local one (resolved in
+   the generated module). *)
+type erl_fun_ref =
+  | ErlGlobal of string * string * int
+  | ErlLocal of string * int
+
 let parse_erl_mfa ctx s =
   (* FIXME: handle atom escaping when splitting by : *)
-  let panic () = panic ctx (str s ++ str " is not a valid Erlang m:f/a") in
+  let panic () = panic ctx (str s ++ str " is not a valid Erlang f/a or m:f/a") in
   match String.split_last ~sep:"/" s with
   | Some (mf, a) ->
      begin match int_of_string_opt a with
      | Some a ->
         begin match String.split_first ~sep:":" mf with
-        | Some (m, f) -> (m, f, a)
-        | None -> panic ()
+        | Some (m, f) -> ErlGlobal (m, f, a)
+        | None -> ErlLocal (mf, a)
         end
      | None ->
         panic ()
@@ -516,8 +523,9 @@ and tr_global ctx gl =
        let a = tmp_var "a" ctx and b = tmp_var "b" ctx in
        EFun ([a; b], EApply (op, [EVar a; EVar b]))
     | s ->
-       let m, f, a = parse_erl_mfa ctx s in
-       ELit (EFunRefG (Atom m, Atom f, a))
+       (match parse_erl_mfa ctx s with
+        | ErlGlobal (m, f, a) -> ELit (EFunRefG (Atom m, Atom f, a))
+        | ErlLocal (f, a) -> ELit (EFunRefL (Atom f, a)))
   end else
   let f = global_name gl in
   let a = gl_arity ctx gl in
@@ -550,8 +558,9 @@ and tr_callee ctx args = function
      else if str = "'andalso" then
        EAndAlso, 2
      else
-       let m, f, arity = parse_erl_mfa ctx str in
-       ECallG (Atom m, Atom f, arity), arity
+       (match parse_erl_mfa ctx str with
+        | ErlGlobal (m, f, arity) -> ECallG (Atom m, Atom f, arity), arity
+        | ErlLocal (f, arity) -> ECallL (Atom f, arity), arity)
   | MLglob gl ->
      let arity = gl_arity ctx gl in
      begin match is_local ctx gl with
