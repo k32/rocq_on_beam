@@ -76,7 +76,7 @@ Extract Constant Nat.tail_mul => "erlang:*/2".
 
 Extract Constant Nat.div => "rocq_shim:nat_div/2".
 Extract Constant Nat.div2 => "rocq_shim:nat_div2/1".
-(* Coq's n mod 0 = n, while erlang:rem/2 raises on division by zero. *)
+(* Rocq's n mod 0 = n, while erlang:rem/2 raises on division by zero. *)
 Extract Constant Nat.modulo => "rocq_shim:nat_mod/2".
 
 Extract Constant Nat.max => "erlang:max/2".
@@ -112,14 +112,14 @@ Extract Constant BinNums.positive_rec => "match_on_positives_isnt_supported/5".
     operations on negative numbers; a negative shift count shifts the
     opposite way in both), the comparisons, and the divisions.
 
-    The divisions deserve attention: Coq's [Z.div] / [Z.modulo] round
+    The divisions deserve attention: Rocq's [Z.div] / [Z.modulo] round
     toward minus infinity, while Erlang's [div] / [rem] truncate toward
     zero, so they go through the shim; [Z.quot] / [Z.rem] truncate as
-    Erlang does, but Coq takes [quot x 0 = 0] and [rem x 0 = x], while
+    Erlang does, but Rocq takes [quot x 0 = 0] and [rem x 0 = x], while
     Erlang raises.
 
     Conversions between [Z] and [nat] are representation identities
-    (modulo Coq's rounding of [to_nat] / [to_pos]).  [Z.pos] / [Z.neg]
+    (modulo Rocq's rounding of [to_nat] / [to_pos]).  [Z.pos] / [Z.neg]
     are notations for the [Zpos] / [Zneg] constructors rather than
     constants, so there is nothing to lower; the constructors
     themselves translate to the identity / negation of a computed
