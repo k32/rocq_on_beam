@@ -60,18 +60,18 @@ Module LIFO <: gen_server.
   Definition handle_call `{FromT} (call : @call_t t) (_ : from_t) (s : @state_t t) : @call_res t call :=
     let (d, l) := s in
     match call with
-    | c_push n =>
+    | c_push n as C =>
         let s' := {| data := n :: d; len := l + 1 |} in
-        @c_reply t (c_push n) tt s'
-    | c_get_len =>
-        @c_reply t c_get_len l s
-    | c_pop =>
+        @c_reply t C tt s'
+    | c_get_len as C =>
+        @c_reply t C l s
+    | c_pop as C =>
         match d with
         | [] =>
-            @c_reply t c_pop None s
+            @c_reply t C None s
         | n :: d =>
             let s' := {| data := d; len := l - 1 |} in
-            @c_reply t c_pop (Some n) s'
+            @c_reply t C (Some n) s'
         end
     end.
 
