@@ -668,4 +668,56 @@ Definition pos_to_nat_results : list (positive * nat) :=
 Definition pos_of_succ_nat_results : list (nat * positive) :=
   Eval vm_compute in [(0%nat, pos_of_succ_nat 0%nat); (1%nat, pos_of_succ_nat 1%nat); (5%nat, pos_of_succ_nat 5%nat)].
 
+(** ** Safe divisions
+
+    The safe variants take a proof that the divisor is nonzero; the
+    proof is erased, so the extracted call is the plain BIF.  [zneq0]
+    builds the witness from the decidable equality by computation. *)
+
+Definition zneq0 (b : Z) (H : (b =? 0)%Z = false) : (b <> 0)%Z :=
+  proj1 (Z.eqb_neq b 0%Z) H.
+
+(* Wrappers for the theory-level safe divisions (they are custom
+   constants, so only their call sites materialize). *)
+Definition nat_div_safe (a b : nat) (H : (b <> 0)%nat) : nat :=
+  erlang.nat_div_safe a b H.
+
+Definition nat_modulo_safe (a b : nat) (H : (b <> 0)%nat) : nat :=
+  erlang.nat_modulo_safe a b H.
+
+Definition quot_safe (a b : Z) (H : (b <> 0)%Z) : Z :=
+  erlang.quot_safe a b H.
+
+Definition rem_safe (a b : Z) (H : (b <> 0)%Z) : Z :=
+  erlang.rem_safe a b H.
+
+Definition nat_div_safe_results : list (nat * nat * nat) :=
+  Eval vm_compute in
+    [(7%nat, 2%nat, nat_div_safe 7%nat 2%nat (Nat.neq_succ_0 1));
+     (0%nat, 5%nat, nat_div_safe 0%nat 5%nat (Nat.neq_succ_0 4));
+     (10%nat, 3%nat, nat_div_safe 10%nat 3%nat (Nat.neq_succ_0 2))].
+
+Definition nat_modulo_safe_results : list (nat * nat * nat) :=
+  Eval vm_compute in
+    [(7%nat, 2%nat, nat_modulo_safe 7%nat 2%nat (Nat.neq_succ_0 1));
+     (10%nat, 3%nat, nat_modulo_safe 10%nat 3%nat (Nat.neq_succ_0 2));
+     (5%nat, 4%nat, nat_modulo_safe 5%nat 4%nat (Nat.neq_succ_0 3))].
+
+Definition quot_safe_results : list (Z * Z * Z) :=
+  Eval vm_compute in
+    [(7, 2, quot_safe 7 2 (zneq0 2 eq_refl));
+     (-7, 2, quot_safe (-7) 2 (zneq0 2 eq_refl));
+     (7, (-2), quot_safe 7 (-2) (zneq0 (-2) eq_refl));
+     (-7, (-2), quot_safe (-7) (-2) (zneq0 (-2) eq_refl));
+     (0, 5, quot_safe 0 5 (zneq0 5 eq_refl));
+     (18446744073709551617, 1000, quot_safe 18446744073709551617 1000 (zneq0 1000 eq_refl))].
+
+Definition rem_safe_results : list (Z * Z * Z) :=
+  Eval vm_compute in
+    [(7, 2, rem_safe 7 2 (zneq0 2 eq_refl));
+     (-7, 2, rem_safe (-7) 2 (zneq0 2 eq_refl));
+     (7, (-2), rem_safe 7 (-2) (zneq0 (-2) eq_refl));
+     (-7, (-2), rem_safe (-7) (-2) (zneq0 (-2) eq_refl));
+     (18446744073709551617, 1000, rem_safe 18446744073709551617 1000 (zneq0 1000 eq_refl))].
+
 Close Scope Z_scope.

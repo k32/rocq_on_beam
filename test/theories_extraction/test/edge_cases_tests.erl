@@ -108,6 +108,10 @@
         , {pos_leb, 2}
         , {pos_to_nat, 1}
         , {pos_of_succ_nat, 1}
+        , {nat_div_safe, 2}
+        , {nat_modulo_safe, 2}
+        , {quot_safe, 2}
+        , {rem_safe, 2}
         ]).
 
 edge_case_test_() ->

@@ -185,3 +185,31 @@ Extract Constant Pos.ltb => "erlang:</2".
 Extract Constant Pos.leb => "erlang:=</2".
 Extract Constant Pos.to_nat => "rocq_shim:pos_to_nat/1".
 Extract Constant Pos.of_succ_nat => "rocq_shim:pos_of_succ_nat/1".
+
+(** ** Safe divisions
+
+    The divisions above go through [rocq_shim] because of the
+    division-by-zero conventions ([n mod 0 = n] and so on), which the
+    Erlang BIFs do not share.  The safe variants below take a witness
+    that the divisor is nonzero.  The witness is a proof, so it is
+    erased, and the result is a call to the plain BIF: [erlang:div] /
+    [erlang:rem] truncate toward zero, which agrees with [Z.quot] /
+    [Z.rem], and with [Nat.div] / [Nat.modulo] on nonnegative
+    arguments.
+
+    NB: there are no safe [Z.div] / [Z.modulo] here: they round toward
+    minus infinity, which no BIF provides, so they keep going through
+    [rocq_shim:z_div] / [rocq_shim:z_mod] even when the divisor is
+    known to be nonzero. *)
+
+Definition nat_div_safe (a b : nat) (_ : b <> 0) : nat := Nat.div a b.
+Extract Constant nat_div_safe => "erlang:div/2".
+
+Definition nat_modulo_safe (a b : nat) (_ : b <> 0) : nat := Nat.modulo a b.
+Extract Constant nat_modulo_safe => "erlang:rem/2".
+
+Definition quot_safe (a b : Z) (_ : (b <> 0)%Z) : Z := Z.quot a b.
+Extract Constant quot_safe => "erlang:div/2".
+
+Definition rem_safe (a b : Z) (_ : (b <> 0)%Z) : Z := Z.rem a b.
+Extract Constant rem_safe => "erlang:rem/2".

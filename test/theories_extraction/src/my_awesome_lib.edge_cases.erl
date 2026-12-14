@@ -1,6 +1,14 @@
 -module('my_awesome_lib.edge_cases').
 -compile([no_auto_import, nowarn_unused_function]).
--export(['pos_of_succ_nat_results'/0,
+-export(['rem_safe_results'/0,
+         'quot_safe_results'/0,
+         'nat_modulo_safe_results'/0,
+         'nat_div_safe_results'/0,
+         'rem_safe'/2,
+         'quot_safe'/2,
+         'nat_modulo_safe'/2,
+         'nat_div_safe'/2,
+         'pos_of_succ_nat_results'/0,
          'pos_to_nat_results'/0,
          'pos_leb_results'/0,
          'pos_ltb_results'/0,
@@ -1353,4 +1361,35 @@
 
 'pos_of_succ_nat_results'() ->
   [{0, 1} | [{1, 2} | [{5, 6} | []]]].
+
+'nat_div_safe'(_eta@0, _eta@1) ->
+  (fun 'erlang':'div'/2)(_eta@0, _eta@1).
+
+'nat_modulo_safe'(_eta@0, _eta@1) ->
+  (fun 'erlang':'rem'/2)(_eta@0, _eta@1).
+
+'quot_safe'(_eta@0, _eta@1) ->
+  (fun 'erlang':'div'/2)(_eta@0, _eta@1).
+
+'rem_safe'(_eta@0, _eta@1) ->
+  (fun 'erlang':'rem'/2)(_eta@0, _eta@1).
+
+'nat_div_safe_results'() ->
+  [{{7, 2}, 3} | [{{0, 5}, 0} | [{{10, 3}, 3} | []]]].
+
+'nat_modulo_safe_results'() ->
+  [{{7, 2}, 1} | [{{10, 3}, 1} | [{{5, 4}, 1} | []]]].
+
+'quot_safe_results'() ->
+  [{{7, 2}, 3} |
+   [{{-7, 2}, -3} |
+    [{{7, -2}, -3} |
+     [{{-7, -2}, 3} |
+      [{{0, 5}, 0} | [{{18446744073709551617, 1000}, 18446744073709551} | []]]]]]].
+
+'rem_safe_results'() ->
+  [{{7, 2}, 1} |
+   [{{-7, 2}, -1} |
+    [{{7, -2}, 1} |
+     [{{-7, -2}, -1} | [{{18446744073709551617, 1000}, 617} | []]]]]].
 
