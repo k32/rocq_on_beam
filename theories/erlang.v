@@ -76,7 +76,8 @@ Extract Constant Nat.tail_mul => "erlang:*/2".
 
 Extract Constant Nat.div => "rocq_shim:nat_div/2".
 Extract Constant Nat.div2 => "rocq_shim:nat_div2/1".
-Extract Constant Nat.modulo => "erlang:rem/2".
+(* Coq's n mod 0 = n, while erlang:rem/2 raises on division by zero. *)
+Extract Constant Nat.modulo => "rocq_shim:nat_mod/2".
 
 Extract Constant Nat.max => "erlang:max/2".
 Extract Constant Nat.min => "erlang:min/2".
@@ -85,7 +86,7 @@ Extract Constant Nat.lxor => "erlang:bxor/2".
 Extract Constant Nat.lor => "erlang:bor/2".
 Extract Constant Nat.land => "erlang:band/2".
 Extract Constant Nat.shiftl => "erlang:bsl/2".
-Extract Constant Nat.shiftr => "erlang:bs4/2".
+Extract Constant Nat.shiftr => "erlang:bsr/2".
 
 (** ** ZArith *)
 From Stdlib Require Import ZArith.

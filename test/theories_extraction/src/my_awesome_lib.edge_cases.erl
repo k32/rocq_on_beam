@@ -33,6 +33,9 @@
          'l_map_dbl_results'/0,
          'n_ack_results'/0,
          'n_sum_upto_results'/0,
+         'n_modulo_results'/0,
+         'n_shiftr_results'/0,
+         'n_shiftl_results'/0,
          'n_compare_results'/0,
          'n_ltb_results'/0,
          'n_eqb_results'/0,
@@ -84,6 +87,9 @@
          'l_map_dbl'/1,
          'n_ack'/2,
          'n_sum_upto'/1,
+         'n_modulo'/2,
+         'n_shiftr'/2,
+         'n_shiftl'/2,
          'n_compare'/2,
          'n_ltb'/2,
          'n_eqb'/2,
@@ -125,6 +131,15 @@
 
 'n_compare'(_eta@0, _eta@1) ->
   (fun 'Stdlib.Arith.PeanoNat.Nat':'compare'/2)(_eta@0, _eta@1).
+
+'n_shiftl'(_eta@0, _eta@1) ->
+  (fun 'Stdlib.Arith.PeanoNat.Nat':'shiftl'/2)(_eta@0, _eta@1).
+
+'n_shiftr'(_eta@0, _eta@1) ->
+  (fun 'Stdlib.Arith.PeanoNat.Nat':'shiftr'/2)(_eta@0, _eta@1).
+
+'n_modulo'(_eta@0, _eta@1) ->
+  (fun 'Stdlib.Arith.PeanoNat.Nat':'modulo'/2)(_eta@0, _eta@1).
 
 'n_sum_upto'(_n@0) ->
   case _n@0 of
@@ -423,6 +438,16 @@
 
 'n_compare_results'() ->
   [{{3, 4}, 'Lt'} | [{{4, 3}, 'Gt'} | [{{5, 5}, 'Eq'} | []]]].
+
+'n_shiftl_results'() ->
+  [{{3, 2}, 12} | [{{0, 5}, 0} | [{{5, 0}, 5} | [{{1, 10}, 1024} | []]]]].
+
+'n_shiftr_results'() ->
+  [{{5, 1}, 2} | [{{5, 10}, 0} | [{{0, 3}, 0} | [{{1024, 3}, 128} | []]]]].
+
+'n_modulo_results'() ->
+  [{{7, 2}, 1} |
+   [{{9, 3}, 0} | [{{5, 4}, 1} | [{{5, 0}, 5} | [{{0, 3}, 0} | []]]]]].
 
 'n_sum_upto_results'() ->
   [{0, 0} | [{1, 1} | [{10, 55} | [{100, 5050} | []]]]].

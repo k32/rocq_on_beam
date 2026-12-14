@@ -25,6 +25,9 @@
         , {n_eqb, 2}
         , {n_ltb, 2}
         , {n_compare, 2}
+        , {n_shiftl, 2}
+        , {n_shiftr, 2}
+        , {n_modulo, 2}
         , {n_sum_upto, 1}
         , {n_ack, 2}
         , {l_map_dbl, 1}

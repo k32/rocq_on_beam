@@ -30,6 +30,9 @@ Definition n_min (a b : nat) := Nat.min a b.
 Definition n_eqb (a b : nat) := Nat.eqb a b.
 Definition n_ltb (a b : nat) := a <? b.
 Definition n_compare (a b : nat) := Nat.compare a b.
+Definition n_shiftl (a b : nat) := Nat.shiftl a b.
+Definition n_shiftr (a b : nat) := Nat.shiftr a b.
+Definition n_modulo (a b : nat) := a mod b.
 
 (** ** Recursion over nat (S-pattern translation) *)
 
@@ -264,6 +267,15 @@ Definition n_ltb_results : list (nat * nat * bool) :=
 
 Definition n_compare_results : list (nat * nat * comparison) :=
   Eval vm_compute in [(3, 4, n_compare 3 4); (4, 3, n_compare 4 3); (5, 5, n_compare 5 5)].
+
+Definition n_shiftl_results : list (nat * nat * nat) :=
+  Eval vm_compute in [(3, 2, n_shiftl 3 2); (0, 5, n_shiftl 0 5); (5, 0, n_shiftl 5 0); (1, 10, n_shiftl 1 10)].
+
+Definition n_shiftr_results : list (nat * nat * nat) :=
+  Eval vm_compute in [(5, 1, n_shiftr 5 1); (5, 10, n_shiftr 5 10); (0, 3, n_shiftr 0 3); (1024, 3, n_shiftr 1024 3)].
+
+Definition n_modulo_results : list (nat * nat * nat) :=
+  Eval vm_compute in [(7, 2, n_modulo 7 2); (9, 3, n_modulo 9 3); (5, 4, n_modulo 5 4); (5, 0, n_modulo 5 0); (0, 3, n_modulo 0 3)].
 
 Definition n_sum_upto_results : list (nat * nat) :=
   Eval vm_compute in [(0, n_sum_upto 0); (1, n_sum_upto 1); (10, n_sum_upto 10); (100, n_sum_upto 100)].

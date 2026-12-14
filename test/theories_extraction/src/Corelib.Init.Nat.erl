@@ -263,7 +263,8 @@
       _b@1;
     _S@3 when erlang:is_integer(_S@3), _S@3 > 0 ->
       _@2 = _S@3 - 1,
-      'gcd'('erlang':'rem'(_b@1, 'erlang':'+'(_@2, 1)), 'erlang':'+'(_@2, 1))
+      'gcd'('rocq_shim':'nat_mod'(_b@1, 'erlang':'+'(_@2, 1)),
+            'erlang':'+'(_@2, 1))
   end.
 
 'square'(_n@0) ->
