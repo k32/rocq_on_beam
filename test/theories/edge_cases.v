@@ -228,6 +228,60 @@ Definition tm (t : two) : nat :=
   | twoUnit => 0
   end.
 
+(** ** Z and positive arithmetic (lowered to BIFs / rocq_shim)
+
+    Tables keep the coverage to cases where the semantics can differ:
+    negative operands, division-by-zero, floor vs truncation, two's
+    complement bitwise operations, negative shift counts, and
+    big numbers (Erlang integers are bignums, as Coq's Z). *)
+
+Definition z_add (a b : Z) := Z.add a b.
+Definition z_sub (a b : Z) := Z.sub a b.
+Definition z_mul (a b : Z) := Z.mul a b.
+Definition z_opp (a : Z) := Z.opp a.
+Definition z_abs (a : Z) := Z.abs a.
+Definition z_max (a b : Z) := Z.max a b.
+Definition z_min (a b : Z) := Z.min a b.
+Definition z_eqb (a b : Z) := Z.eqb a b.
+Definition z_ltb (a b : Z) := Z.ltb a b.
+Definition z_leb (a b : Z) := Z.leb a b.
+Definition z_gtb (a b : Z) := Z.gtb a b.
+Definition z_geb (a b : Z) := Z.geb a b.
+Definition z_compare (a b : Z) := Z.compare a b.
+Definition z_div (a b : Z) := Z.div a b.
+Definition z_modulo (a b : Z) := Z.modulo a b.
+Definition z_quot (a b : Z) := Z.quot a b.
+Definition z_rem (a b : Z) := Z.rem a b.
+Definition z_land (a b : Z) := Z.land a b.
+Definition z_lor (a b : Z) := Z.lor a b.
+Definition z_lxor (a b : Z) := Z.lxor a b.
+Definition z_lnot (a : Z) := Z.lnot a.
+Definition z_shiftl (a b : Z) := Z.shiftl a b.
+Definition z_shiftr (a b : Z) := Z.shiftr a b.
+Definition z_even (a : Z) := Z.even a.
+Definition z_odd (a : Z) := Z.odd a.
+Definition z_pos (p : positive) := Zpos p.
+Definition z_neg (p : positive) := Zneg p.
+Definition z_of_nat (n : nat) := Z.of_nat n.
+Definition z_to_nat (z : Z) := Z.to_nat z.
+Definition z_to_pos (z : Z) := Z.to_pos z.
+
+Definition pos_add (a b : positive) := Pos.add a b.
+Definition pos_sub (a b : positive) := Pos.sub a b.
+Definition pos_xO (p : positive) := xO p.
+Definition pos_xI (p : positive) := xI p.
+Definition pos_succ (a : positive) := Pos.succ a.
+Definition pos_pred (a : positive) := Pos.pred a.
+Definition pos_mul (a b : positive) := Pos.mul a b.
+Definition pos_min (a b : positive) := Pos.min a b.
+Definition pos_max (a b : positive) := Pos.max a b.
+Definition pos_compare (a b : positive) := Pos.compare a b.
+Definition pos_eqb (a b : positive) := Pos.eqb a b.
+Definition pos_ltb (a b : positive) := Pos.ltb a b.
+Definition pos_leb (a b : positive) := Pos.leb a b.
+Definition pos_to_nat (p : positive) := Pos.to_nat p.
+Definition pos_of_succ_nat (n : nat) := Pos.of_succ_nat n.
+
 (** ** Callbacks for the tables above *)
 
 Definition h_add1 (x : nat) := x + 1.
@@ -396,3 +450,213 @@ Definition mk_results : list (nat * nat * two) :=
 
 Definition tm_results : list (two * nat) :=
   Eval vm_compute in [(mk 1 2, tm (mk 1 2)); (mk 7 9, tm (mk 7 9)); (twoUnit, tm twoUnit)].
+
+(** ** Z and positive oracle tables
+
+    The [Z_scope] is open so that the bare literals in the tables
+    elaborate as [Z] rather than [nat]; the few [nat] arguments are
+    annotated explicitly. *)
+
+Open Scope Z_scope.
+
+Definition z_add_results : list (Z * Z * Z) :=
+  Eval vm_compute in
+    [(5, 3, z_add 5 3);
+     (-5, 3, z_add (-5) 3);
+     (-5, -3, z_add (-5) (-3));
+     (0, 0, z_add 0 0);
+     (18446744073709551617, -1, z_add 18446744073709551617 (-1))].
+
+Definition z_sub_results : list (Z * Z * Z) :=
+  Eval vm_compute in [(5, 3, z_sub 5 3); (3, 5, z_sub 3 5); (-3, -5, z_sub (-3) (-5)); (0, 0, z_sub 0 0)].
+
+Definition z_mul_results : list (Z * Z * Z) :=
+  Eval vm_compute in
+    [(5, 3, z_mul 5 3);
+     (-5, 3, z_mul (-5) 3);
+     (-5, -3, z_mul (-5) (-3));
+     (0, 7, z_mul 0 7);
+     (4294967296, 4294967296, z_mul 4294967296 4294967296)].
+
+Definition z_opp_results : list (Z * Z) :=
+  Eval vm_compute in [(0, z_opp 0); (7, z_opp 7); (-7, z_opp (-7)); (18446744073709551617, z_opp 18446744073709551617)].
+
+Definition z_abs_results : list (Z * Z) :=
+  Eval vm_compute in [(0, z_abs 0); (7, z_abs 7); (-7, z_abs (-7)); (-18446744073709551617, z_abs (-18446744073709551617))].
+
+Definition z_max_results : list (Z * Z * Z) :=
+  Eval vm_compute in [(3, 9, z_max 3 9); (-9, 3, z_max (-9) 3); (-3, -9, z_max (-3) (-9)); (4, 4, z_max 4 4)].
+
+Definition z_min_results : list (Z * Z * Z) :=
+  Eval vm_compute in [(3, 9, z_min 3 9); (-9, 3, z_min (-9) 3); (-3, -9, z_min (-3) (-9)); (4, 4, z_min 4 4)].
+
+Definition z_eqb_results : list (Z * Z * bool) :=
+  Eval vm_compute in [(3, 3, z_eqb 3 3); (3, -3, z_eqb 3 (-3)); (0, 0, z_eqb 0 0); (18446744073709551617, 18446744073709551617, z_eqb 18446744073709551617 18446744073709551617)].
+
+Definition z_ltb_results : list (Z * Z * bool) :=
+  Eval vm_compute in [(3, 4, z_ltb 3 4); (-4, -3, z_ltb (-4) (-3)); (-3, 3, z_ltb (-3) 3); (3, 3, z_ltb 3 3)].
+
+Definition z_leb_results : list (Z * Z * bool) :=
+  Eval vm_compute in [(3, 3, z_leb 3 3); (4, 3, z_leb 4 3); (-3, -3, z_leb (-3) (-3)); (-3, -4, z_leb (-3) (-4))].
+
+Definition z_gtb_results : list (Z * Z * bool) :=
+  Eval vm_compute in [(4, 3, z_gtb 4 3); (-3, -4, z_gtb (-3) (-4)); (3, 3, z_gtb 3 3); (-1, 1, z_gtb (-1) 1)].
+
+Definition z_geb_results : list (Z * Z * bool) :=
+  Eval vm_compute in [(3, 3, z_geb 3 3); (3, 4, z_geb 3 4); (-4, -4, z_geb (-4) (-4)); (1, -1, z_geb 1 (-1))].
+
+Definition z_compare_results : list (Z * Z * comparison) :=
+  Eval vm_compute in [(3, 4, z_compare 3 4); (4, 3, z_compare 4 3); (5, 5, z_compare 5 5); (-3, 3, z_compare (-3) 3); (-3, -4, z_compare (-3) (-4))].
+
+(* Floor division, including the division-by-zero convention. *)
+Definition z_div_results : list (Z * Z * Z) :=
+  Eval vm_compute in
+    [(7, 2, z_div 7 2);
+     (-7, 2, z_div (-7) 2);
+     (7, (-2), z_div 7 (-2));
+     (-7, (-2), z_div (-7) (-2));
+     (-1, 4, z_div (-1) 4);
+     (0, 5, z_div 0 5);
+     (5, 0, z_div 5 0);
+     (0, 0, z_div 0 0);
+     (18446744073709551617, 2, z_div 18446744073709551617 2)].
+
+Definition z_modulo_results : list (Z * Z * Z) :=
+  Eval vm_compute in
+    [(7, 2, z_modulo 7 2);
+     (-7, 2, z_modulo (-7) 2);
+     (7, (-2), z_modulo 7 (-2));
+     (-7, (-2), z_modulo (-7) (-2));
+     (-1, 4, z_modulo (-1) 4);
+     (0, 5, z_modulo 0 5);
+     (5, 0, z_modulo 5 0);
+     (0, 0, z_modulo 0 0)].
+
+(* Truncated division. *)
+Definition z_quot_results : list (Z * Z * Z) :=
+  Eval vm_compute in
+    [(7, 2, z_quot 7 2);
+     (-7, 2, z_quot (-7) 2);
+     (7, (-2), z_quot 7 (-2));
+     (-7, (-2), z_quot (-7) (-2));
+     (0, 5, z_quot 0 5);
+     (5, 0, z_quot 5 0);
+     (0, 0, z_quot 0 0)].
+
+Definition z_rem_results : list (Z * Z * Z) :=
+  Eval vm_compute in
+    [(7, 2, z_rem 7 2);
+     (-7, 2, z_rem (-7) 2);
+     (7, (-2), z_rem 7 (-2));
+     (-7, (-2), z_rem (-7) (-2));
+     (0, 5, z_rem 0 5);
+     (5, 0, z_rem 5 0);
+     (0, 0, z_rem 0 0)].
+
+(* Two's complement bitwise operations, with negative operands. *)
+Definition z_land_results : list (Z * Z * Z) :=
+  Eval vm_compute in [(12, 10, z_land 12 10); (-6, 3, z_land (-6) 3); (-6, (-10), z_land (-6) (-10)); (0, -5, z_land 0 (-5)); (18446744073709551617, 255, z_land 18446744073709551617 255)].
+
+Definition z_lor_results : list (Z * Z * Z) :=
+  Eval vm_compute in [(12, 10, z_lor 12 10); (-6, 3, z_lor (-6) 3); (-6, (-10), z_lor (-6) (-10)); (0, -5, z_lor 0 (-5))].
+
+Definition z_lxor_results : list (Z * Z * Z) :=
+  Eval vm_compute in [(12, 10, z_lxor 12 10); (-6, 3, z_lxor (-6) 3); (-6, (-10), z_lxor (-6) (-10)); (0, -5, z_lxor 0 (-5))].
+
+Definition z_lnot_results : list (Z * Z) :=
+  Eval vm_compute in [(0, z_lnot 0); (5, z_lnot 5); (-1, z_lnot (-1)); (-6, z_lnot (-6))].
+
+(* Shifts: negative shift counts shift the opposite way, shifting a
+   negative number right rounds toward minus infinity. *)
+Definition z_shiftl_results : list (Z * Z * Z) :=
+  Eval vm_compute in
+    [(3, 2, z_shiftl 3 2);
+     (-5, 2, z_shiftl (-5) 2);
+     (3, (-2), z_shiftl 3 (-2));
+     (5, (-1), z_shiftl 5 (-1));
+     (0, 7, z_shiftl 0 7);
+     (1, 64, z_shiftl 1 64);
+     (18446744073709551617, 1, z_shiftl 18446744073709551617 1)].
+
+Definition z_shiftr_results : list (Z * Z * Z) :=
+  Eval vm_compute in
+    [(5, 1, z_shiftr 5 1);
+     (-5, 1, z_shiftr (-5) 1);
+     (-5, 2, z_shiftr (-5) 2);
+     (5, 10, z_shiftr 5 10);
+     (3, (-1), z_shiftr 3 (-1));
+     (-3, (-1), z_shiftr (-3) (-1));
+     (0, 5, z_shiftr 0 5);
+     (18446744073709551617, 64, z_shiftr 18446744073709551617 64)].
+
+Definition z_even_results : list (Z * bool) :=
+  Eval vm_compute in [(0, z_even 0); (1, z_even 1); (-1, z_even (-1)); (-2, z_even (-2)); (18446744073709551616, z_even 18446744073709551616)].
+
+Definition z_odd_results : list (Z * bool) :=
+  Eval vm_compute in [(0, z_odd 0); (1, z_odd 1); (-1, z_odd (-1)); (-2, z_odd (-2)); (18446744073709551617, z_odd 18446744073709551617)].
+
+Definition z_pos_results : list (positive * Z) :=
+  Eval vm_compute in [(1%positive, z_pos 1%positive); (3%positive, z_pos 3%positive); (9%positive, z_pos 9%positive)].
+
+Definition z_neg_results : list (positive * Z) :=
+  Eval vm_compute in [(1%positive, z_neg 1%positive); (3%positive, z_neg 3%positive); (9%positive, z_neg 9%positive)].
+
+Definition z_of_nat_results : list (nat * Z) :=
+  Eval vm_compute in [(0%nat, z_of_nat 0%nat); (5%nat, z_of_nat 5%nat); (1000%nat, z_of_nat 1000%nat)].
+
+Definition z_to_nat_results : list (Z * nat) :=
+  Eval vm_compute in [(0, z_to_nat 0); (7, z_to_nat 7); (-7, z_to_nat (-7)); (1000, z_to_nat 1000)].
+
+Definition z_to_pos_results : list (Z * positive) :=
+  Eval vm_compute in [(1, z_to_pos 1); (3, z_to_pos 3); (0, z_to_pos 0); (-5, z_to_pos (-5))].
+
+Definition pos_add_results : list (positive * positive * positive) :=
+  Eval vm_compute in [(1%positive, 2%positive, pos_add 1%positive 2%positive); (3%positive, 5%positive, pos_add 3%positive 5%positive)].
+
+Definition pos_xO_results : list (positive * positive) :=
+  Eval vm_compute in [(1%positive, pos_xO 1%positive); (3%positive, pos_xO 3%positive)].
+
+Definition pos_xI_results : list (positive * positive) :=
+  Eval vm_compute in [(1%positive, pos_xI 1%positive); (3%positive, pos_xI 3%positive)].
+
+Definition pos_sub_results : list (positive * positive * positive) :=
+  Eval vm_compute in
+    [(5%positive, 3%positive, pos_sub 5%positive 3%positive);
+     (3%positive, 5%positive, pos_sub 3%positive 5%positive);
+     (3%positive, 3%positive, pos_sub 3%positive 3%positive);
+     (1%positive, 1%positive, pos_sub 1%positive 1%positive)].
+
+Definition pos_succ_results : list (positive * positive) :=
+  Eval vm_compute in [(1%positive, pos_succ 1%positive); (3%positive, pos_succ 3%positive)].
+
+Definition pos_pred_results : list (positive * positive) :=
+  Eval vm_compute in [(1%positive, pos_pred 1%positive); (2%positive, pos_pred 2%positive); (3%positive, pos_pred 3%positive); (9%positive, pos_pred 9%positive)].
+
+Definition pos_mul_results : list (positive * positive * positive) :=
+  Eval vm_compute in [(1%positive, 3%positive, pos_mul 1%positive 3%positive); (3%positive, 5%positive, pos_mul 3%positive 5%positive)].
+
+Definition pos_min_results : list (positive * positive * positive) :=
+  Eval vm_compute in [(3%positive, 9%positive, pos_min 3%positive 9%positive); (9%positive, 3%positive, pos_min 9%positive 3%positive)].
+
+Definition pos_max_results : list (positive * positive * positive) :=
+  Eval vm_compute in [(3%positive, 9%positive, pos_max 3%positive 9%positive); (9%positive, 3%positive, pos_max 9%positive 3%positive)].
+
+Definition pos_compare_results : list (positive * positive * comparison) :=
+  Eval vm_compute in [(3%positive, 4%positive, pos_compare 3%positive 4%positive); (4%positive, 3%positive, pos_compare 4%positive 3%positive); (5%positive, 5%positive, pos_compare 5%positive 5%positive)].
+
+Definition pos_eqb_results : list (positive * positive * bool) :=
+  Eval vm_compute in [(3%positive, 3%positive, pos_eqb 3%positive 3%positive); (3%positive, 4%positive, pos_eqb 3%positive 4%positive); (1%positive, 1%positive, pos_eqb 1%positive 1%positive)].
+
+Definition pos_ltb_results : list (positive * positive * bool) :=
+  Eval vm_compute in [(3%positive, 4%positive, pos_ltb 3%positive 4%positive); (4%positive, 3%positive, pos_ltb 4%positive 3%positive); (3%positive, 3%positive, pos_ltb 3%positive 3%positive)].
+
+Definition pos_leb_results : list (positive * positive * bool) :=
+  Eval vm_compute in [(3%positive, 3%positive, pos_leb 3%positive 3%positive); (4%positive, 3%positive, pos_leb 4%positive 3%positive); (3%positive, 4%positive, pos_leb 3%positive 4%positive)].
+
+Definition pos_to_nat_results : list (positive * nat) :=
+  Eval vm_compute in [(1%positive, pos_to_nat 1%positive); (3%positive, pos_to_nat 3%positive); (9%positive, pos_to_nat 9%positive)].
+
+Definition pos_of_succ_nat_results : list (nat * positive) :=
+  Eval vm_compute in [(0%nat, pos_of_succ_nat 0%nat); (1%nat, pos_of_succ_nat 1%nat); (5%nat, pos_of_succ_nat 5%nat)].
+
+Close Scope Z_scope.

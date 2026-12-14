@@ -61,6 +61,51 @@
         , {ec_val, 2}
         , {mk, 2}
         , {tm, 1}
+        , {z_add, 2}
+        , {z_sub, 2}
+        , {z_mul, 2}
+        , {z_opp, 1}
+        , {z_abs, 1}
+        , {z_max, 2}
+        , {z_min, 2}
+        , {z_eqb, 2}
+        , {z_ltb, 2}
+        , {z_leb, 2}
+        , {z_gtb, 2}
+        , {z_geb, 2}
+        , {z_compare, 2}
+        , {z_div, 2}
+        , {z_modulo, 2}
+        , {z_quot, 2}
+        , {z_rem, 2}
+        , {z_land, 2}
+        , {z_lor, 2}
+        , {z_lxor, 2}
+        , {z_lnot, 1}
+        , {z_shiftl, 2}
+        , {z_shiftr, 2}
+        , {z_even, 1}
+        , {z_odd, 1}
+        , {z_pos, 1}
+        , {z_neg, 1}
+        , {z_of_nat, 1}
+        , {z_to_nat, 1}
+        , {z_to_pos, 1}
+        , {pos_add, 2}
+        , {pos_xO, 1}
+        , {pos_xI, 1}
+        , {pos_sub, 2}
+        , {pos_succ, 1}
+        , {pos_pred, 1}
+        , {pos_mul, 2}
+        , {pos_min, 2}
+        , {pos_max, 2}
+        , {pos_compare, 2}
+        , {pos_eqb, 2}
+        , {pos_ltb, 2}
+        , {pos_leb, 2}
+        , {pos_to_nat, 1}
+        , {pos_of_succ_nat, 1}
         ]).
 
 edge_case_test_() ->

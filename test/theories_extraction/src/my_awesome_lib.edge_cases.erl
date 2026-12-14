@@ -1,6 +1,51 @@
 -module('my_awesome_lib.edge_cases').
 -compile([no_auto_import, nowarn_unused_function]).
--export(['tm_results'/0,
+-export(['pos_of_succ_nat_results'/0,
+         'pos_to_nat_results'/0,
+         'pos_leb_results'/0,
+         'pos_ltb_results'/0,
+         'pos_eqb_results'/0,
+         'pos_compare_results'/0,
+         'pos_max_results'/0,
+         'pos_min_results'/0,
+         'pos_mul_results'/0,
+         'pos_pred_results'/0,
+         'pos_succ_results'/0,
+         'pos_sub_results'/0,
+         'pos_xI_results'/0,
+         'pos_xO_results'/0,
+         'pos_add_results'/0,
+         'z_to_pos_results'/0,
+         'z_to_nat_results'/0,
+         'z_of_nat_results'/0,
+         'z_neg_results'/0,
+         'z_pos_results'/0,
+         'z_odd_results'/0,
+         'z_even_results'/0,
+         'z_shiftr_results'/0,
+         'z_shiftl_results'/0,
+         'z_lnot_results'/0,
+         'z_lxor_results'/0,
+         'z_lor_results'/0,
+         'z_land_results'/0,
+         'z_rem_results'/0,
+         'z_quot_results'/0,
+         'z_modulo_results'/0,
+         'z_div_results'/0,
+         'z_compare_results'/0,
+         'z_geb_results'/0,
+         'z_gtb_results'/0,
+         'z_leb_results'/0,
+         'z_ltb_results'/0,
+         'z_eqb_results'/0,
+         'z_min_results'/0,
+         'z_max_results'/0,
+         'z_abs_results'/0,
+         'z_opp_results'/0,
+         'z_mul_results'/0,
+         'z_sub_results'/0,
+         'z_add_results'/0,
+         'tm_results'/0,
          'mk_results'/0,
          'ec_val_results'/0,
          'ec_caller_results'/0,
@@ -51,6 +96,51 @@
          'h_sqr'/1,
          'h_dbl'/1,
          'h_add1'/1,
+         'pos_of_succ_nat'/1,
+         'pos_to_nat'/1,
+         'pos_leb'/2,
+         'pos_ltb'/2,
+         'pos_eqb'/2,
+         'pos_compare'/2,
+         'pos_max'/2,
+         'pos_min'/2,
+         'pos_mul'/2,
+         'pos_pred'/1,
+         'pos_succ'/1,
+         'pos_xI'/1,
+         'pos_xO'/1,
+         'pos_sub'/2,
+         'pos_add'/2,
+         'z_to_pos'/1,
+         'z_to_nat'/1,
+         'z_of_nat'/1,
+         'z_neg'/1,
+         'z_pos'/1,
+         'z_odd'/1,
+         'z_even'/1,
+         'z_shiftr'/2,
+         'z_shiftl'/2,
+         'z_lnot'/1,
+         'z_lxor'/2,
+         'z_lor'/2,
+         'z_land'/2,
+         'z_rem'/2,
+         'z_quot'/2,
+         'z_modulo'/2,
+         'z_div'/2,
+         'z_compare'/2,
+         'z_geb'/2,
+         'z_gtb'/2,
+         'z_leb'/2,
+         'z_ltb'/2,
+         'z_eqb'/2,
+         'z_min'/2,
+         'z_max'/2,
+         'z_abs'/1,
+         'z_opp'/1,
+         'z_mul'/2,
+         'z_sub'/2,
+         'z_add'/2,
          'tm'/1,
          'mk'/2,
          'two_rec'/3,
@@ -393,6 +483,141 @@
                                      0
                                    end,
                               _t@0).
+
+'z_add'(_eta@0, _eta@1) ->
+  (fun 'erlang':'+'/2)(_eta@0, _eta@1).
+
+'z_sub'(_eta@0, _eta@1) ->
+  (fun 'erlang':'-'/2)(_eta@0, _eta@1).
+
+'z_mul'(_eta@0, _eta@1) ->
+  (fun 'erlang':'*'/2)(_eta@0, _eta@1).
+
+'z_opp'(_eta@0) ->
+  (fun 'erlang':'-'/1)(_eta@0).
+
+'z_abs'(_eta@0) ->
+  (fun 'erlang':'abs'/1)(_eta@0).
+
+'z_max'(_eta@0, _eta@1) ->
+  (fun 'erlang':'max'/2)(_eta@0, _eta@1).
+
+'z_min'(_eta@0, _eta@1) ->
+  (fun 'erlang':'min'/2)(_eta@0, _eta@1).
+
+'z_eqb'(_eta@0, _eta@1) ->
+  (fun 'erlang':'=:='/2)(_eta@0, _eta@1).
+
+'z_ltb'(_eta@0, _eta@1) ->
+  (fun 'erlang':'<'/2)(_eta@0, _eta@1).
+
+'z_leb'(_eta@0, _eta@1) ->
+  (fun 'erlang':'=<'/2)(_eta@0, _eta@1).
+
+'z_gtb'(_eta@0, _eta@1) ->
+  (fun 'erlang':'>'/2)(_eta@0, _eta@1).
+
+'z_geb'(_eta@0, _eta@1) ->
+  (fun 'erlang':'>='/2)(_eta@0, _eta@1).
+
+'z_compare'(_eta@0, _eta@1) ->
+  (fun 'rocq_shim':'z_compare'/2)(_eta@0, _eta@1).
+
+'z_div'(_eta@0, _eta@1) ->
+  (fun 'rocq_shim':'z_div'/2)(_eta@0, _eta@1).
+
+'z_modulo'(_eta@0, _eta@1) ->
+  (fun 'rocq_shim':'z_mod'/2)(_eta@0, _eta@1).
+
+'z_quot'(_eta@0, _eta@1) ->
+  (fun 'rocq_shim':'z_quot'/2)(_eta@0, _eta@1).
+
+'z_rem'(_eta@0, _eta@1) ->
+  (fun 'rocq_shim':'z_rem'/2)(_eta@0, _eta@1).
+
+'z_land'(_eta@0, _eta@1) ->
+  (fun 'erlang':'band'/2)(_eta@0, _eta@1).
+
+'z_lor'(_eta@0, _eta@1) ->
+  (fun 'erlang':'bor'/2)(_eta@0, _eta@1).
+
+'z_lxor'(_eta@0, _eta@1) ->
+  (fun 'erlang':'bxor'/2)(_eta@0, _eta@1).
+
+'z_lnot'(_eta@0) ->
+  (fun 'erlang':'bnot'/1)(_eta@0).
+
+'z_shiftl'(_eta@0, _eta@1) ->
+  (fun 'erlang':'bsl'/2)(_eta@0, _eta@1).
+
+'z_shiftr'(_eta@0, _eta@1) ->
+  (fun 'erlang':'bsr'/2)(_eta@0, _eta@1).
+
+'z_even'(_eta@0) ->
+  (fun 'rocq_shim':'z_even'/1)(_eta@0).
+
+'z_odd'(_eta@0) ->
+  (fun 'rocq_shim':'z_odd'/1)(_eta@0).
+
+'z_pos'(_p@0) ->
+  _p@0.
+
+'z_neg'(_p@0) ->
+  'erlang':'-'(_p@0).
+
+'z_of_nat'(_eta@0) ->
+  (fun 'rocq_shim':'nat_to_z'/1)(_eta@0).
+
+'z_to_nat'(_eta@0) ->
+  (fun 'rocq_shim':'z_to_nat'/1)(_eta@0).
+
+'z_to_pos'(_eta@0) ->
+  (fun 'rocq_shim':'z_to_pos'/1)(_eta@0).
+
+'pos_add'(_eta@0, _eta@1) ->
+  (fun 'erlang':'+'/2)(_eta@0, _eta@1).
+
+'pos_sub'(_eta@0, _eta@1) ->
+  (fun 'rocq_shim':'pos_sub'/2)(_eta@0, _eta@1).
+
+'pos_xO'(_p@0) ->
+  'erlang':'*'(_p@0, 2).
+
+'pos_xI'(_p@0) ->
+  'erlang':'+'('erlang':'*'(_p@0, 2), 1).
+
+'pos_succ'(_eta@0) ->
+  (fun 'rocq_shim':'pos_succ'/1)(_eta@0).
+
+'pos_pred'(_eta@0) ->
+  (fun 'rocq_shim':'pos_pred'/1)(_eta@0).
+
+'pos_mul'(_eta@0, _eta@1) ->
+  (fun 'erlang':'*'/2)(_eta@0, _eta@1).
+
+'pos_min'(_eta@0, _eta@1) ->
+  (fun 'erlang':'min'/2)(_eta@0, _eta@1).
+
+'pos_max'(_eta@0, _eta@1) ->
+  (fun 'erlang':'max'/2)(_eta@0, _eta@1).
+
+'pos_compare'(_eta@0, _eta@1) ->
+  (fun 'rocq_shim':'z_compare'/2)(_eta@0, _eta@1).
+
+'pos_eqb'(_eta@0, _eta@1) ->
+  (fun 'erlang':'=:='/2)(_eta@0, _eta@1).
+
+'pos_ltb'(_eta@0, _eta@1) ->
+  (fun 'erlang':'<'/2)(_eta@0, _eta@1).
+
+'pos_leb'(_eta@0, _eta@1) ->
+  (fun 'erlang':'=<'/2)(_eta@0, _eta@1).
+
+'pos_to_nat'(_eta@0) ->
+  (fun 'rocq_shim':'pos_to_nat'/1)(_eta@0).
+
+'pos_of_succ_nat'(_eta@0) ->
+  (fun 'rocq_shim':'pos_of_succ_nat'/1)(_eta@0).
 
 'h_add1'(_x@0) ->
   'erlang':'+'(_x@0, 1).
@@ -915,4 +1140,195 @@
 
 'tm_results'() ->
   [{{'mkTwo', 1, 2}, 12} | [{{'mkTwo', 7, 9}, 79} | [{'twoUnit', 0} | []]]].
+
+'z_add_results'() ->
+  [{{5, 3}, 8} |
+   [{{-5, 3}, -2} |
+    [{{-5, -3}, -8} |
+     [{{0, 0}, 0} | [{{18446744073709551617, -1}, 18446744073709551616} | []]]]]].
+
+'z_sub_results'() ->
+  [{{5, 3}, 2} | [{{3, 5}, -2} | [{{-3, -5}, 2} | [{{0, 0}, 0} | []]]]].
+
+'z_mul_results'() ->
+  [{{5, 3}, 15} |
+   [{{-5, 3}, -15} |
+    [{{-5, -3}, 15} |
+     [{{0, 7}, 0} | [{{4294967296, 4294967296}, 18446744073709551616} | []]]]]].
+
+'z_opp_results'() ->
+  [{0, 0} |
+   [{7, -7} |
+    [{-7, 7} | [{18446744073709551617, -18446744073709551617} | []]]]].
+
+'z_abs_results'() ->
+  [{0, 0} |
+   [{7, 7} | [{-7, 7} | [{-18446744073709551617, 18446744073709551617} | []]]]].
+
+'z_max_results'() ->
+  [{{3, 9}, 9} | [{{-9, 3}, 3} | [{{-3, -9}, -3} | [{{4, 4}, 4} | []]]]].
+
+'z_min_results'() ->
+  [{{3, 9}, 3} | [{{-9, 3}, -9} | [{{-3, -9}, -9} | [{{4, 4}, 4} | []]]]].
+
+'z_eqb_results'() ->
+  [{{3, 3}, 'true'} |
+   [{{3, -3}, 'false'} |
+    [{{0, 0}, 'true'} |
+     [{{18446744073709551617, 18446744073709551617}, 'true'} | []]]]].
+
+'z_ltb_results'() ->
+  [{{3, 4}, 'true'} |
+   [{{-4, -3}, 'true'} | [{{-3, 3}, 'true'} | [{{3, 3}, 'false'} | []]]]].
+
+'z_leb_results'() ->
+  [{{3, 3}, 'true'} |
+   [{{4, 3}, 'false'} | [{{-3, -3}, 'true'} | [{{-3, -4}, 'false'} | []]]]].
+
+'z_gtb_results'() ->
+  [{{4, 3}, 'true'} |
+   [{{-3, -4}, 'true'} | [{{3, 3}, 'false'} | [{{-1, 1}, 'false'} | []]]]].
+
+'z_geb_results'() ->
+  [{{3, 3}, 'true'} |
+   [{{3, 4}, 'false'} | [{{-4, -4}, 'true'} | [{{1, -1}, 'true'} | []]]]].
+
+'z_compare_results'() ->
+  [{{3, 4}, 'Lt'} |
+   [{{4, 3}, 'Gt'} |
+    [{{5, 5}, 'Eq'} | [{{-3, 3}, 'Lt'} | [{{-3, -4}, 'Gt'} | []]]]]].
+
+'z_div_results'() ->
+  [{{7, 2}, 3} |
+   [{{-7, 2}, -4} |
+    [{{7, -2}, -4} |
+     [{{-7, -2}, 3} |
+      [{{-1, 4}, -1} |
+       [{{0, 5}, 0} |
+        [{{5, 0}, 0} |
+         [{{0, 0}, 0} |
+          [{{18446744073709551617, 2}, 9223372036854775808} | []]]]]]]]]].
+
+'z_modulo_results'() ->
+  [{{7, 2}, 1} |
+   [{{-7, 2}, 1} |
+    [{{7, -2}, -1} |
+     [{{-7, -2}, -1} |
+      [{{-1, 4}, 3} | [{{0, 5}, 0} | [{{5, 0}, 5} | [{{0, 0}, 0} | []]]]]]]]].
+
+'z_quot_results'() ->
+  [{{7, 2}, 3} |
+   [{{-7, 2}, -3} |
+    [{{7, -2}, -3} |
+     [{{-7, -2}, 3} | [{{0, 5}, 0} | [{{5, 0}, 0} | [{{0, 0}, 0} | []]]]]]]].
+
+'z_rem_results'() ->
+  [{{7, 2}, 1} |
+   [{{-7, 2}, -1} |
+    [{{7, -2}, 1} |
+     [{{-7, -2}, -1} | [{{0, 5}, 0} | [{{5, 0}, 5} | [{{0, 0}, 0} | []]]]]]]].
+
+'z_land_results'() ->
+  [{{12, 10}, 8} |
+   [{{-6, 3}, 2} |
+    [{{-6, -10}, -14} |
+     [{{0, -5}, 0} | [{{18446744073709551617, 255}, 1} | []]]]]].
+
+'z_lor_results'() ->
+  [{{12, 10}, 14} |
+   [{{-6, 3}, -5} | [{{-6, -10}, -2} | [{{0, -5}, -5} | []]]]].
+
+'z_lxor_results'() ->
+  [{{12, 10}, 6} | [{{-6, 3}, -7} | [{{-6, -10}, 12} | [{{0, -5}, -5} | []]]]].
+
+'z_lnot_results'() ->
+  [{0, -1} | [{5, -6} | [{-1, 0} | [{-6, 5} | []]]]].
+
+'z_shiftl_results'() ->
+  [{{3, 2}, 12} |
+   [{{-5, 2}, -20} |
+    [{{3, -2}, 0} |
+     [{{5, -1}, 2} |
+      [{{0, 7}, 0} |
+       [{{1, 64}, 18446744073709551616} |
+        [{{18446744073709551617, 1}, 36893488147419103234} | []]]]]]]].
+
+'z_shiftr_results'() ->
+  [{{5, 1}, 2} |
+   [{{-5, 1}, -3} |
+    [{{-5, 2}, -2} |
+     [{{5, 10}, 0} |
+      [{{3, -1}, 6} |
+       [{{-3, -1}, -6} |
+        [{{0, 5}, 0} | [{{18446744073709551617, 64}, 1} | []]]]]]]]].
+
+'z_even_results'() ->
+  [{0, 'true'} |
+   [{1, 'false'} |
+    [{-1, 'false'} | [{-2, 'true'} | [{18446744073709551616, 'true'} | []]]]]].
+
+'z_odd_results'() ->
+  [{0, 'false'} |
+   [{1, 'true'} |
+    [{-1, 'true'} | [{-2, 'false'} | [{18446744073709551617, 'true'} | []]]]]].
+
+'z_pos_results'() ->
+  [{1, 1} | [{3, 3} | [{9, 9} | []]]].
+
+'z_neg_results'() ->
+  [{1, -1} | [{3, -3} | [{9, -9} | []]]].
+
+'z_of_nat_results'() ->
+  [{0, 0} | [{5, 5} | [{1000, 1000} | []]]].
+
+'z_to_nat_results'() ->
+  [{0, 0} | [{7, 7} | [{-7, 0} | [{1000, 1000} | []]]]].
+
+'z_to_pos_results'() ->
+  [{1, 1} | [{3, 3} | [{0, 1} | [{-5, 1} | []]]]].
+
+'pos_add_results'() ->
+  [{{1, 2}, 3} | [{{3, 5}, 8} | []]].
+
+'pos_xO_results'() ->
+  [{1, 2} | [{3, 6} | []]].
+
+'pos_xI_results'() ->
+  [{1, 3} | [{3, 7} | []]].
+
+'pos_sub_results'() ->
+  [{{5, 3}, 2} | [{{3, 5}, 1} | [{{3, 3}, 1} | [{{1, 1}, 1} | []]]]].
+
+'pos_succ_results'() ->
+  [{1, 2} | [{3, 4} | []]].
+
+'pos_pred_results'() ->
+  [{1, 1} | [{2, 1} | [{3, 2} | [{9, 8} | []]]]].
+
+'pos_mul_results'() ->
+  [{{1, 3}, 3} | [{{3, 5}, 15} | []]].
+
+'pos_min_results'() ->
+  [{{3, 9}, 3} | [{{9, 3}, 3} | []]].
+
+'pos_max_results'() ->
+  [{{3, 9}, 9} | [{{9, 3}, 9} | []]].
+
+'pos_compare_results'() ->
+  [{{3, 4}, 'Lt'} | [{{4, 3}, 'Gt'} | [{{5, 5}, 'Eq'} | []]]].
+
+'pos_eqb_results'() ->
+  [{{3, 3}, 'true'} | [{{3, 4}, 'false'} | [{{1, 1}, 'true'} | []]]].
+
+'pos_ltb_results'() ->
+  [{{3, 4}, 'true'} | [{{4, 3}, 'false'} | [{{3, 3}, 'false'} | []]]].
+
+'pos_leb_results'() ->
+  [{{3, 3}, 'true'} | [{{4, 3}, 'false'} | [{{3, 4}, 'true'} | []]]].
+
+'pos_to_nat_results'() ->
+  [{1, 1} | [{3, 3} | [{9, 9} | []]]].
+
+'pos_of_succ_nat_results'() ->
+  [{0, 1} | [{1, 2} | [{5, 6} | []]]].
 

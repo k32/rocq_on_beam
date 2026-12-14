@@ -5,7 +5,7 @@
 -export([z_match/4]).
 -export([z_compare/2, z_div/2, z_mod/2, z_quot/2, z_rem/2,
          z_even/1, z_odd/1,
-         pos_to_z/1, nat_to_z/1, z_to_nat/1, z_to_pos/1,
+         nat_to_z/1, z_to_nat/1, z_to_pos/1,
          pos_succ/1, pos_pred/1, pos_sub/2,
          pos_to_nat/1, pos_of_succ_nat/1]).
 
@@ -125,9 +125,6 @@ z_odd(Z) -> Z band 1 =:= 1.
 
 %% Representation identities: a positive / nat is already the Erlang
 %% integer of the same value.
-
--spec pos_to_z(pos_integer()) -> integer().
-pos_to_z(P) -> P.
 
 -spec nat_to_z(non_neg_integer()) -> integer().
 nat_to_z(N) -> N.
