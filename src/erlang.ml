@@ -106,6 +106,8 @@ let ctx_fresh_id {var_ctr = ctr} =
 
 let bif_plus = ECallG (Atom "erlang", Atom "+", 2)
 
+let bif_mul = ECallG (Atom "erlang", Atom "*", 2)
+
 (* Iterate over nested lambdas, adding variables into the context.
    Return the updated context, list of variables in the Erlang AST format (outermost first)
    and the body of the innermost lambda *)
@@ -270,25 +272,38 @@ let rec tr_nat_constr n = function
   | a ->
      Aplus (n, a)
 
-let rec tr_pos_constr ctx = function
+(* [tr_pos_constr_opt] folds a positive built from constructors only,
+   as in [xI (xO xH)]. *)
+let rec tr_pos_constr_opt ctx = function
   | MLcons (_, gl, []) when is'xH gl ->
-     Z.one
+     Some Z.one
   | MLcons (_, gl, [a]) when is'xO gl ->
-     Z.shift_left (tr_pos_constr ctx a) 1
+     Option.map (fun z -> Z.shift_left z 1) (tr_pos_constr_opt ctx a)
   | MLcons (_, gl, [a]) when is'xI gl ->
-     Z.succ @@ Z.shift_left (tr_pos_constr ctx a) 1
+     Option.map (fun z -> Z.succ (Z.shift_left z 1)) (tr_pos_constr_opt ctx a)
   | _ ->
-     panic ctx (str "Only positive literals are supported")
+     None
+
+let tr_pos_constr ctx ast =
+  match tr_pos_constr_opt ctx ast with
+  | Some z -> z
+  | None -> panic ctx (str "Only positive literals are supported")
 
 let constr_type ctx = function
   | MLcons (_, gl, _) as ast when is'0 gl || is'1 gl ->
      tr_nat_constr Z.zero ast
   | MLcons (_, gl, _) as ast when is'xH gl || is'xO gl || is'xI gl ->
-     Alit (tr_pos_constr ctx ast)
+     (match tr_pos_constr_opt ctx ast with
+      | Some z -> Alit z
+      | None -> Areg)
   | MLcons (_, gl, [ast]) when is'pos gl ->
-     Alit (tr_pos_constr ctx ast)
+     (match tr_pos_constr_opt ctx ast with
+      | Some z -> Alit z
+      | None -> Areg)
   | MLcons (_, gl, [ast]) when is'neg gl ->
-     Alit (Z.neg @@ tr_pos_constr ctx ast)
+     (match tr_pos_constr_opt ctx ast with
+      | Some z -> Alit (Z.neg z)
+      | None -> Areg)
   | _ ->
      Areg
 
@@ -367,7 +382,21 @@ let rec ml_to_erlang ctx bound_to = function
         let east = ml_to_erlang ctx None ast in
         EApply (bif_plus, [east; ELit (EInt n)])
      | Areg ->
-        tr_constructor ctx gl args
+        if is'xH gl || is'xO gl || is'xI gl then
+          tr_pos_constr_ast ctx ast
+        else if is'pos gl then
+          (* Zpos p is the integer p itself. *)
+          (match args with
+           | [a] -> tr_pos_constr_ast ctx a
+           | _ -> badconstr ctx @@ str "Zpos")
+        else if is'neg gl then
+          (* Zneg p is -p. *)
+          (match args with
+           | [a] -> EApply (ECallG (Atom "erlang", Atom "-", 1),
+                            [tr_pos_constr_ast ctx a])
+           | _ -> badconstr ctx @@ str "Zneg")
+        else
+          tr_constructor ctx gl args
      end
   | MLtuple elems ->
      ETuple (List.map (ml_to_erlang ctx None) elems)
@@ -409,6 +438,22 @@ let rec ml_to_erlang ctx bound_to = function
   | MLparray (asts, _) ->
      (* Array is translated into a tuple: *)
      ETuple (List.map (ml_to_erlang ctx None) (Array.to_list asts))
+
+(* A positive built by applying the constructors to computed values
+   translates to arithmetic: [xO p = 2*p], [xI p = 2*p+1].  This makes
+   the bodies of the stdlib positive functions extractable (they are
+   dropped from the output unless referenced, but still translated). *)
+and tr_pos_constr_ast ctx = function
+  | MLcons (_, gl, []) when is'xH gl ->
+     ELit (EInt Z.one)
+  | MLcons (_, gl, [a]) when is'xO gl ->
+     EApply (bif_mul, [tr_pos_constr_ast ctx a; ELit (EInt (Z.of_int 2))])
+  | MLcons (_, gl, [a]) when is'xI gl ->
+     EApply (bif_plus,
+             [EApply (bif_mul, [tr_pos_constr_ast ctx a; ELit (EInt (Z.of_int 2))]);
+              ELit (EInt Z.one)])
+  | a ->
+     ml_to_erlang ctx None a
 
 and tr_custom_match ctx bound_to scrutinee branches =
   if not (is_regular_match branches) then
