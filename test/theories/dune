@@ -1,6 +1,6 @@
 (rocq.theory
  (name my_awesome_lib)
  (synopsis "Test library extractoin")
- (theories Stdlib rocq_on_beam_theories)
+ (theories Ltac2 Stdlib rocq_on_beam_theories)
  (plugins rocq_on_beam)
  (modules :standard))
