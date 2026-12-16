@@ -3,7 +3,7 @@
 Extract:
 
   $ rocq compile -I $TESTDIR lfix.v
-  File "./lfix.v", line 26, characters 0-45:
+  File "./lfix.v", line 36, characters 0-58:
   Warning: Setting extraction output directory by default to
   "$TESTCASE_ROOT".
   Use "Set Extraction Output Directory" or command line option
@@ -13,7 +13,7 @@ Extract:
   $ cat lfix.gluerl
   -module('lfix').
   -compile([no_auto_import, nowarn_unused_function]).
-  -export(['t_lfix_captures'/1, 't_is_odd'/1]).
+  -export(['t_lfix_named'/1, 't_lfix_captures'/1, 't_is_odd'/1]).
   
   't_is_odd'(_a@0) ->
     (fun _fix@1(_odd@2, _n@3) ->
@@ -38,6 +38,18 @@ Extract:
                                     _fix@2(_a@4))
        end
      end)(_x@0).
+  
+  't_lfix_named'(_n@0) ->
+    _v@1 = {'S', _n@0},
+    _myfix@2 = fun _fix@3(_a@4, _b@5) ->
+                 case _a@4 of
+                   'O' ->
+                     'Corelib.Init.Nat':'add'(_b@5, _v@1);
+                   {'S', _@6} ->
+                     _fix@3(_@6, {'S', _b@5})
+                 end
+               end,
+    {'pair', _myfix@2(_n@0, _n@0), _myfix@2(_n@0, {'S', 'O'})}.
   
 
 

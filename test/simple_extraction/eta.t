@@ -8,6 +8,9 @@ Extract:
   -module('eta').
   -compile([no_auto_import, nowarn_unused_function]).
   -export(['t_local_eta'/2,
+           't_let_match'/2,
+           't_let_chain'/3,
+           'add3'/3,
            't_plus0'/2,
            't_plus1'/2,
            't_plus2'/2,
@@ -43,6 +46,34 @@ Extract:
   
   't_plus0'(_eta@0, _eta@1) ->
     'Corelib.Init.Nat':'add'(_eta@0, _eta@1).
+  
+  'add3'(_a@0, _b@1, _c@2) ->
+    'Corelib.Init.Nat':'add'('Corelib.Init.Nat':'add'(_a@0, _b@1), _c@2).
+  
+  't_let_chain'(_a@0, _b@1, _c@2) ->
+    _f@3 = fun(_eta@4, _eta@5) ->
+             'add3'(_a@0, _eta@4, _eta@5)
+           end,
+    {'pair', fun(_eta@6) ->
+               _f@3(_b@1, _eta@6)
+             end, _f@3(_b@1, _c@2)}.
+  
+  't_let_match'(_b@0, _a@1) ->
+    _f@2 = case _b@0 of
+             'true' ->
+               fun(_eta@3, _eta@4) ->
+                 'add3'(_a@1, _eta@3, _eta@4)
+               end;
+             'false' ->
+               fun(_@5, _@6) ->
+                 _a@1
+               end
+           end,
+    {'pair',
+     fun(_eta@7) ->
+       _f@2({'S', 'O'}, _eta@7)
+     end,
+     _f@2({'S', 'O'}, {'S', {'S', 'O'}})}.
   
   't_local_eta'(_a@0, _eta@1) ->
     _fn@2 = fun(_x@3, _y@4) ->

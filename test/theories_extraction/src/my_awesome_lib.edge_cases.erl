@@ -126,8 +126,8 @@
          'pat_deep_s_cases'/0,
          'res_mf_even'/0,
          'mf_even_cases'/0,
-         'res_h_match_call'/0,
-         'h_match_call_cases'/0,
+         'res_h_let_partial'/0,
+         'h_let_partial_cases'/0,
          'res_h_partial_call'/0,
          'h_partial_call_cases'/0,
          'res_h_partial_in_body'/0,
@@ -172,6 +172,8 @@
          'l_len_cases'/0,
          'res_l_map_dbl'/0,
          'l_map_dbl_cases'/0,
+         'res_n_let_fix'/0,
+         'n_let_fix_cases'/0,
          'res_n_ack'/0,
          'n_ack_cases'/0,
          'res_n_sum_upto'/0,
@@ -269,7 +271,8 @@
          'pat_deep_s'/1,
          'mf_odd'/1,
          'mf_even'/1,
-         'h_match_call'/2,
+         'h_let_partial'/2,
+         'h_add100'/3,
          'h_partial_call'/1,
          'h_partial_in_body'/1,
          'h_call2'/3,
@@ -292,6 +295,7 @@
          'l_append'/2,
          'l_len'/1,
          'l_map_dbl'/1,
+         'n_let_fix'/2,
          'n_ack'/2,
          'n_sum_upto'/1,
          'n_modulo'/2,
@@ -388,6 +392,19 @@
          end
        end)(_n@1)
   end.
+
+'n_let_fix'(_n@0, _k@1) ->
+  _v@2 = 'erlang':'+'(_k@1, 1),
+  _addv@3 = fun _fix@4(_a@5, _b@6) ->
+              case _a@5 of
+                0 ->
+                  'erlang':'+'(_b@6, _v@2);
+                _S@8 when erlang:is_integer(_S@8), _S@8 > 0 ->
+                  _@7 = _S@8 - 1,
+                  _fix@4(_@7, 'erlang':'+'(_b@6, 1))
+              end
+            end,
+  {_addv@3(_n@0, 0), _addv@3(_n@0, _k@1)}.
 
 'l_map_dbl'(_l@0) ->
   case _l@0 of
@@ -514,13 +531,17 @@
          end,
   'erlang':'+'(_g@1(_x@0), _g@1('erlang':'+'(_x@0, 1))).
 
-'h_match_call'(_o@0, _x@1) ->
-  case _o@0 of
-    {'value', _f@2} ->
-      _f@2(_x@1);
-    'undefined' ->
-      'erlang':'+'(_x@1, 1)
-  end.
+'h_add100'(_a@0, _b@1, _c@2) ->
+  'erlang':'+'('erlang':'+'('erlang':'*'(_a@0, 100), 'erlang':'*'(_b@1, 10)),
+               _c@2).
+
+'h_let_partial'(_a@0, _b@1) ->
+  _f@2 = fun(_eta@3, _eta@4) ->
+           'h_add100'(_a@0, _eta@3, _eta@4)
+         end,
+  {'h_apply_twice'(fun(_eta@5) ->
+                     _f@2(_b@1, _eta@5)
+                   end, 5), _f@2(_b@1, 1)}.
 
 'mf_even'(_n@0) ->
   case _n@0 of
@@ -887,6 +908,13 @@
 
 'res_n_ack'() ->
   {fun 'n_ack'/2, fun 'n_ack_cases'/0}.
+
+'n_let_fix_cases'() ->
+  [{{3, 4}, {8, 12}} |
+   [{{0, 0}, {1, 1}} | [{{2, 0}, {3, 3}} | [{{0, 5}, {6, 11}} | []]]]].
+
+'res_n_let_fix'() ->
+  {fun 'n_let_fix'/2, fun 'n_let_fix_cases'/0}.
 
 'l_map_dbl_cases'() ->
   [{[], []} |
@@ -1371,33 +1399,12 @@
 'res_h_partial_call'() ->
   {fun 'h_partial_call'/1, fun 'h_partial_call_cases'/0}.
 
-'h_match_call_cases'() ->
-  [{{{'value',
-      fun(_x@0) ->
-        (fun _fix@1(_x@2, _x@3) ->
-           case _x@2 of
-             0 ->
-               0;
-             _S@10 when erlang:is_integer(_S@10), _S@10 > 0 ->
-               _x@4 = _S@10 - 1,
-               (fun _fix@5(_x@6, _x@7) ->
-                  case _x@6 of
-                    0 ->
-                      _x@7;
-                    _S@9 when erlang:is_integer(_S@9), _S@9 > 0 ->
-                      _x@8 = _S@9 - 1,
-                      'erlang':'+'(_fix@5(_x@8, _x@7), 1)
-                  end
-                end)(_x@3, _fix@1(_x@4, _x@3))
-           end
-         end)(_x@0, 2)
-      end},
-     3},
-    6} |
-   [{{'undefined', 3}, 4} | []]].
+'h_let_partial_cases'() ->
+  [{{1, 2}, {245, 121}} |
+   [{{3, 4}, {685, 341}} | [{{0, 0}, {5, 1}} | [{{2, 0}, {405, 201}} | []]]]].
 
-'res_h_match_call'() ->
-  {fun 'h_match_call'/2, fun 'h_match_call_cases'/0}.
+'res_h_let_partial'() ->
+  {fun 'h_let_partial'/2, fun 'h_let_partial_cases'/0}.
 
 'mf_even_cases'() ->
   [{0, 'true'} | [{1, 'false'} | [{2, 'true'} | [{7, 'false'} | []]]]].

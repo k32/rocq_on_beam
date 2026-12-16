@@ -23,4 +23,14 @@ Definition t_lfix_captures x :=
                      end in
   myfix x.
 
-Separate Extraction t_is_odd t_lfix_captures.
+(* A let-bound fixpoint, used several times: it keeps the name of the
+   [let], and refers to itself and to the enclosing variables. *)
+Definition t_lfix_named n :=
+  let v := S n in
+  let fix myfix a b := match a with
+                       | O => b + v
+                       | S a' => myfix a' (S b)
+                       end in
+  (myfix n n, myfix n 1).
+
+Separate Extraction t_is_odd t_lfix_captures t_lfix_named.
