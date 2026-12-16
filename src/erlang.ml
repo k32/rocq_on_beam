@@ -239,8 +239,8 @@ let gl_arity ctx gl =
      panic ctx (str "Reference to an unknown top-level function " ++
                   str (global_name gl))
 
-let loc_arity ctx idx =
-  let var = lookup_var ctx idx in
+let loc_arity ctx id =
+  let var = lookup_var ctx id in
   let l = !(ctx.local_arity) in
   match EVarMap.find_opt var l with
   | Some a ->
@@ -515,29 +515,29 @@ and tr_global ctx gl =
      semantically important in Erlang, as it affects hot code swap.
      Possibly introduce a pseudo-BIF? *)
   if is_custom gl then begin
-    (* A custom constant in value position. Marker strings for the
-       boolean operators have a closure representation; everything
-       else must be an m:f/a reference. *)
-    match find_custom gl with
-    | "'andalso" | "'orelse" ->
-       let op = match find_custom gl with
-         | "'orelse" -> EOrElse
-         | _ -> EAndAlso in
-       let a = tmp_var "a" ctx and b = tmp_var "b" ctx in
-       EFun ([a; b], EApply (op, [EVar a; EVar b]))
-    | s ->
-       (match parse_erl_mfa ctx s with
-        | ErlGlobal (m, f, a) -> ELit (EFunRefG (Atom m, Atom f, a))
-        | ErlLocal (f, a) -> ELit (EFunRefL (Atom f, a)))
-  end else
-  let f = global_name gl in
-  let a = gl_arity ctx gl in
-  match is_local ctx gl with
-  | Some m ->
-     check_exported gl;
-     ELit (EFunRefG (Atom (ModPath.to_string m), Atom f, a))
-  | None ->
-     ELit (EFunRefL (Atom f, a))
+      (* A custom constant in value position. Marker strings for the
+         boolean operators have a closure representation; everything
+         else must be an m:f/a reference. *)
+      match find_custom gl with
+      | "'andalso" | "'orelse" ->
+         let op = match find_custom gl with
+           | "'orelse" -> EOrElse
+           | _ -> EAndAlso in
+         let a = tmp_var "a" ctx and b = tmp_var "b" ctx in
+         EFun ([a; b], EApply (op, [EVar a; EVar b]))
+      | s ->
+         (match parse_erl_mfa ctx s with
+          | ErlGlobal (m, f, a) -> ELit (EFunRefG (Atom m, Atom f, a))
+          | ErlLocal (f, a) -> ELit (EFunRefL (Atom f, a)))
+    end else
+    let f = global_name gl in
+    let a = gl_arity ctx gl in
+    match is_local ctx gl with
+    | Some m ->
+       check_exported gl;
+       ELit (EFunRefG (Atom (ModPath.to_string m), Atom f, a))
+    | None ->
+       ELit (EFunRefL (Atom f, a))
 
 and tr_branch ctx bound_to (vars, pat, ast) =
   let _, ctx = push_vars ctx vars in
@@ -570,25 +570,22 @@ and tr_callee ctx args = function
   | MLglob gl ->
      let arity = gl_arity ctx gl in
      begin match is_local ctx gl with
-      | None ->
-         let t = (Atom (global_name gl), arity) in
-         (ECallL t, arity)
-      | Some m ->
-         let t = (Atom (ModPath.to_string m),
-                  Atom (global_name gl),
-                  arity) in
-         check_exported gl;
-         ECallG t, arity
+     | None ->
+        let t = (Atom (global_name gl), arity) in
+        (ECallL t, arity)
+     | Some m ->
+        let t = (Atom (ModPath.to_string m),
+                 Atom (global_name gl),
+                 arity) in
+        check_exported gl;
+        ECallG t, arity
      end
   | MLrel var ->
      let arity = begin match loc_arity ctx var with
-                  | Some a ->
-                     a
-                  | None ->
-                     (* This is a callback passed in an argument of the toplevel definition.
-                        We don't have the data to check its arity -
-                        *assuming* it to be properly uncurried. *)
-                     List.length args
+                 | Some a ->
+                    a
+                 | None ->
+                    List.length args
                  end in
      (ECallV (lookup_var ctx var), arity)
   | MLlam (_, _) as lam ->
@@ -603,21 +600,23 @@ and tr_callee ctx args = function
      panic ctx (str "Unsupported type of callee " ++ str (mlconstr_name what))
 
 and tr_app ctx bound_to callee args =
+  (* TODO: refactor this function by introducing a let-in in complex
+     cases (e.g. mlcase) instead of duplicating the logic *)
   match callee with
   | MLapp (callee, args') ->
+     (* This case should not be possible due to miniml simplification?. *)
      tr_app ctx bound_to callee (List.append args' args)
   | MLletin (id, e1, e2) ->
      (* Push the arguments under the let, so that the callee of the
         application stays a direct call (cf. [simpl_app] in mlutil). *)
      ml_to_erlang ctx None
        (MLletin (id, e1, MLapp (e2, List.map (ast_lift 1) args)))
-  (* TODO: handle application of arguments to the match *)
-  (* | MLcase (typ, e, br) -> *)
-  (*    ml_to_erlang ctx None *)
-  (*      (MLcase (typ, e, *)
-  (*               Array.map (fun (l, p, t) -> *)
-  (*                    (l, p, MLapp (t, List.map (ast_lift (List.length l)) args))) *)
-  (*                 br)) *)
+  | MLcase (typ, e, br) ->
+     ml_to_erlang ctx None
+       (MLcase (typ, e,
+                Array.map (fun (l, p, t) ->
+                    (l, p, MLapp (t, List.map (ast_lift (List.length l)) args)))
+                  br))
   | _ ->
      let callee, arity = tr_callee ctx args callee in
      let delta = arity - List.length args in

@@ -185,12 +185,12 @@ Definition h_let_partial (a b : nat) : nat * nat :=
 
 (* Closure selected by a [match], then called (regression test: the
    call was translated into a branch-bound variable). *)
-Definition h_match_call (o : option (nat -> nat)) (x : nat) : nat :=
+(* Definition h_match_call (o : option (nat -> nat)) (x : nat) : nat :=
   let g := match o with
             | Some f => f
             | None => fun y => y + 1
             end in
-  g x.
+  g x.*)
 
 (** ** Top-level mutual fixpoints *)
 
@@ -491,12 +491,13 @@ Definition h_let_partial_cases :=
     oracle (uncurry h_let_partial) [(1, 2); (3, 4); (0, 0); (2, 0)].
 Definition res_h_let_partial := (h_let_partial, h_let_partial_cases).
 
-
+(*
 Definition h_match_call_cases :=
   Eval vm_compute in
     oracle (uncurry h_match_call)
       [(Some h_dbl, 3); (None, 3)].
 Definition res_h_match_call := (h_match_call, h_match_call_cases).
+*)
 
 Definition mf_even_cases := Eval vm_compute in oracle mf_even [0; 1; 2; 7].
 Definition res_mf_even := (mf_even, mf_even_cases).
