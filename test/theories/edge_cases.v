@@ -68,6 +68,17 @@ Fixpoint n_ack (m n : nat) {struct m} : nat :=
          end) n
   end.
 
+(* A [let]-bound fixpoint, used twice (regression test: inside it, the
+   recursive call and the enclosing variables were off by one). *)
+Definition n_let_fix (n k : nat) : nat * nat :=
+  let v := k + 1 in
+  let fix addv (a b : nat) : nat :=
+    match a with
+    | O => b + v
+    | S a' => addv a' (S b)
+    end in
+  (addv n 0, addv n k).
+
 (** ** Lists *)
 
 Fixpoint l_map_dbl (l : list nat) : list nat :=
@@ -162,6 +173,15 @@ Definition h_partial_in_body (x : nat) : nat :=
 Definition h_partial_call (x : nat) : nat :=
   let g : nat -> nat := Nat.add 3 in
   g x + g (x + 1).
+
+Definition h_add100 (a b c : nat) := a * 100 + b * 10 + c.
+
+(* A let-bound partial application, itself applied to only part of its
+   arguments (regression test: its arity was taken to be the number of
+   arguments applied, so the call raised [badarity]). *)
+Definition h_let_partial (a b : nat) : nat * nat :=
+  let f := h_add100 a in
+  (h_apply_twice (f b) 5, f b 1).
 
 (* Closure selected by a [match], then called (regression test: the
    call was translated into a branch-bound variable). *)
@@ -375,6 +395,11 @@ Definition res_n_sum_upto := (n_sum_upto, n_sum_upto_cases).
 Definition n_ack_cases := Eval vm_compute in oracle (uncurry n_ack) [(1, 1); (2, 2); (3, 3)].
 Definition res_n_ack := (n_ack, n_ack_cases).
 
+Definition n_let_fix_cases :=
+  Eval vm_compute in
+    oracle (uncurry n_let_fix) [(3, 4); (0, 0); (2, 0); (0, 5)].
+Definition res_n_let_fix := (n_let_fix, n_let_fix_cases).
+
 Definition l_map_dbl_cases := Eval vm_compute in oracle l_map_dbl [[]; [1]; [1; 2; 3]].
 Definition res_l_map_dbl := (l_map_dbl, l_map_dbl_cases).
 
@@ -461,6 +486,11 @@ Definition res_h_partial_in_body := (h_partial_in_body, h_partial_in_body_cases)
 
 Definition h_partial_call_cases := Eval vm_compute in oracle h_partial_call [0; 4].
 Definition res_h_partial_call := (h_partial_call, h_partial_call_cases).
+Definition h_let_partial_cases :=
+  Eval vm_compute in
+    oracle (uncurry h_let_partial) [(1, 2); (3, 4); (0, 0); (2, 0)].
+Definition res_h_let_partial := (h_let_partial, h_let_partial_cases).
+
 
 Definition h_match_call_cases :=
   Eval vm_compute in

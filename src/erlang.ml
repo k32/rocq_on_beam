@@ -115,12 +115,17 @@ let bif_plus = ECallG (Atom "erlang", Atom "+", 2)
 
 let bif_mul = ECallG (Atom "erlang", Atom "*", 2)
 
-(* Iterate over nested lambdas, adding variables into the context.
-   Return the updated context, list of variables in the Erlang AST format (outermost first)
-   and the body of the innermost lambda *)
 let push_loc_arity var arity {local_arity = l} =
   l := EVarMap.add var arity !l
 
+let maybe_push_loc_arity bound_to arity ctx =
+  match bound_to with
+  | Some v -> push_loc_arity v arity ctx
+  | None -> ()
+
+(* Iterate over nested lambdas, adding variables into the context.
+   Return the updated context, list of variables in the Erlang AST format (outermost first)
+   and the body of the innermost lambda *)
 let push_lams ctx ast =
   let rec go ctx vars = function
     | MLlam (id, ast) ->
@@ -141,8 +146,6 @@ let push_lams ctx ast =
 let push_var id ctx =
   let fresh = ctx_fresh_id ctx in
   let evar = Var (mlvar_to_name id, fresh) in
-  (* See push_lams: any binder may be called as a function. *)
-  push_loc_arity evar None ctx;
   evar, {ctx with scope = evar :: ctx.scope}
 
 (* Make a temporary variable without adding it to the context -
@@ -416,7 +419,7 @@ let rec ml_to_erlang ctx bound_to = function
      let value = ml_to_erlang ctx (Some v) val_ast in
      ELet (v, value, ml_to_erlang ctx' None in_ast)
   | MLapp (callee, args) ->
-     tr_app ctx callee args
+     tr_app ctx bound_to callee args
   | MLcase (_, scrutinee, branches) when is_custom_match branches ->
      tr_custom_match ctx bound_to scrutinee branches
   | MLcase (_, scrutinee, branches) ->
@@ -477,24 +480,24 @@ and tr_custom_match ctx bound_to scrutinee branches =
 
 and tr_case ctx bound_to scrutinee branches =
   ECase (ml_to_erlang ctx None scrutinee,
-         List.map (tr_branch ctx) (Array.to_list branches))
+         List.map (tr_branch ctx bound_to) (Array.to_list branches))
 
 and tr_fix ctx bound_to i ids defs =
   if Array.length ids = 1 && i = 0 then
-    let id, ctx = begin match bound_to with
-                  | Some v -> v, ctx
-                  | None -> push_var (Id (Id.of_string "fix")) ctx
-                  end in
     (* Add function itself into the scope - that requires shifting the
        de Brujin indices: *)
+    let id, ctx = push_var (Id (Id.of_string "fix")) ctx in
     let ctx = {ctx with scope = id :: ctx.scope } in
     let ast = ast_lift 1 defs.(0) in
     (* Compute and add arity of the fixpoint into the context: *)
     let ctx, vars, ast = push_lams ctx ast in
     let arity = List.length vars in
     push_loc_arity id (Some arity) ctx;
-    (* Create it: *)
-    EFix (id, vars, ml_to_erlang ctx None ast), arity
+    (* Create the body: *)
+    let ast = ml_to_erlang ctx None ast in
+    (* Now add it to the arity lookup: *)
+    maybe_push_loc_arity bound_to (Some arity) ctx;
+    EFix (id, vars, ast), arity
   else
     panic ctx (str "Mutual local fixpoints are not supported")
 
@@ -536,10 +539,10 @@ and tr_global ctx gl =
   | None ->
      ELit (EFunRefL (Atom f, a))
 
-and tr_branch ctx (vars, pat, ast) =
+and tr_branch ctx bound_to (vars, pat, ast) =
   let _, ctx = push_vars ctx vars in
   let _, evars = List.fold_left_map (fun i _ -> i - 1, Prel i) (List.length vars) vars in
-  let east = ml_to_erlang ctx None ast in
+  let east = ml_to_erlang ctx bound_to ast in
   match branch_type ctx evars pat with
   | Alit n ->
      ERegBranch (EPLit (EInt n), east)
@@ -558,9 +561,12 @@ and tr_callee ctx args = function
      else if str = "'andalso" then
        EAndAlso, 2
      else
-       (match parse_erl_mfa ctx str with
-        | ErlGlobal (m, f, arity) -> ECallG (Atom m, Atom f, arity), arity
-        | ErlLocal (f, arity) -> ECallL (Atom f, arity), arity)
+       begin match parse_erl_mfa ctx str with
+       | ErlGlobal (m, f, arity) ->
+          ECallG (Atom m, Atom f, arity), arity
+       | ErlLocal (f, arity) ->
+          ECallL (Atom f, arity), arity
+       end
   | MLglob gl ->
      let arity = gl_arity ctx gl in
      begin match is_local ctx gl with
@@ -591,41 +597,42 @@ and tr_callee ctx args = function
   | MLfix (i, ids, defs) ->
      let fix, arity = tr_fix ctx None i ids defs in
      ECallExpr fix, arity
+  | MLmagic ast ->
+     tr_callee ctx args ast
   | what ->
      panic ctx (str "Unsupported type of callee " ++ str (mlconstr_name what))
 
-and tr_app ctx callee args =
+and tr_app ctx bound_to callee args =
   match callee with
-  | MLmagic ast ->
-     (* Type coercion, e.g. [Object.magic] in OCaml. This is NOP in Erlang *)
-     tr_app ctx ast args
   | MLapp (callee, args') ->
-     tr_app ctx callee (List.append args' args)
+     tr_app ctx bound_to callee (List.append args' args)
   | MLletin (id, e1, e2) ->
      (* Push the arguments under the let, so that the callee of the
         application stays a direct call (cf. [simpl_app] in mlutil). *)
      ml_to_erlang ctx None
        (MLletin (id, e1, MLapp (e2, List.map (ast_lift 1) args)))
-  | MLcase (typ, e, br) ->
-     ml_to_erlang ctx None
-       (MLcase (typ, e,
-                Array.map (fun (l, p, t) ->
-                     (l, p, MLapp (t, List.map (ast_lift (List.length l)) args)))
-                  br))
+  (* TODO: handle application of arguments to the match *)
+  (* | MLcase (typ, e, br) -> *)
+  (*    ml_to_erlang ctx None *)
+  (*      (MLcase (typ, e, *)
+  (*               Array.map (fun (l, p, t) -> *)
+  (*                    (l, p, MLapp (t, List.map (ast_lift (List.length l)) args))) *)
+  (*                 br)) *)
   | _ ->
-  let callee, arity = tr_callee ctx args callee in
-  let delta = arity - List.length args in
-  let eargs = List.map (ml_to_erlang ctx None) args in
-  if delta = 0 then
-    EApply (callee, eargs)
-  else if delta > 0 then
-    (* η-abstraction *)
-    let vars, _ = push_n_vars "eta" delta ctx in
-    let evars = List.map (fun i -> EVar i) vars in
-    EFun (vars, EApply (callee, List.append eargs evars))
-  else
-    panic ctx (int (-delta) ++ str " extra argument(s) are applied to " ++ pr_callee callee ++ spc () ++
-                 surround (prlist_with_sep pr_comma pr_ast eargs))
+     let callee, arity = tr_callee ctx args callee in
+     let delta = arity - List.length args in
+     let eargs = List.map (ml_to_erlang ctx None) args in
+     if delta = 0 then
+       EApply (callee, eargs)
+     else if delta > 0 then
+       (* η-abstraction *)
+       let vars, _ = push_n_vars "eta" delta ctx in
+       let evars = List.map (fun i -> EVar i) vars in
+       maybe_push_loc_arity bound_to (Some delta) ctx;
+       EFun (vars, EApply (callee, List.append eargs evars))
+     else
+       panic ctx (int (-delta) ++ str " extra argument(s) are applied to " ++ pr_callee callee ++ spc () ++
+                    surround (prlist_with_sep pr_comma pr_ast eargs))
 
 and tr_constructor ctx gl args =
   let tag = tr_constr_tag ctx gl in
@@ -691,7 +698,8 @@ let decl_to_erlang table gl ast tp =
   in
   { name = Atom (Id.to_string name);
     args = vars @ vars2;
-    ast = ml_to_erlang ctx None ast }
+    ast = ml_to_erlang ctx None ast
+  }
 
 let tr_top_fun mod_path gl ast tp (gctx : gctx) =
   if is_custom gl

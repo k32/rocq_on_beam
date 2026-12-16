@@ -30,6 +30,20 @@ Definition t_plus1 a :=
 
 Definition t_plus0 := plus.
 
+Definition add3 (a b c : nat) := a + b + c.
+
+(* A let-bound partial application, itself partially applied: its arity
+   is found by following the binding to [add3]. *)
+Definition t_let_chain (a b c : nat) :=
+  let f := add3 a in
+  (f b, f b c).
+
+(* A closure selected by a [match] and bound by a [let]: the branches
+   must agree on the arity. *)
+Definition t_let_match (b : bool) (a : nat) :=
+  let f := if b then add3 a else fun x y => a in
+  (f 1, f 1 2).
+
 Definition t_local_eta {T} (a : nat) : T -> _ :=
   let fn {A B} (x : A) (y : B) := (x, y) in
   fn (fn a a).
@@ -39,4 +53,5 @@ Set Extraction Output Directory ".".
 Separate Extraction t_local_lam1 t_local_lam2
   t_apply_var2 t_apply_var1
   t_plus2 t_plus1 t_plus0
-  t_local_eta.
+  t_local_eta
+  t_let_chain t_let_match.
