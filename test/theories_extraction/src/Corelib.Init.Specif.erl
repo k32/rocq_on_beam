@@ -12,40 +12,40 @@
          'sumor_rect'/3,
          'sumbool_rec'/3,
          'sumbool_rect'/3,
-         'eq_sig2_rec_uncurried'/0,
+         'eq_sig2_rec_uncurried'/3,
          'eq_sig2_rect_uncurried'/3,
-         'eq_sig2_rect_exist2'/0,
-         'eq_sig2_rect_exist2_r'/0,
-         'eq_sig2_rect_exist2_l'/0,
-         'eq_sig2_rec'/0,
+         'eq_sig2_rect_exist2'/3,
+         'eq_sig2_rect_exist2_r'/3,
+         'eq_sig2_rect_exist2_l'/3,
+         'eq_sig2_rec'/3,
          'eq_sig2_rect'/3,
-         'eq_sigT2_rec_uncurried'/0,
+         'eq_sigT2_rec_uncurried'/3,
          'eq_sigT2_rect_uncurried'/3,
          'eq_sigT2_rect_existT2'/7,
          'eq_sigT2_rect_existT2_r'/5,
          'eq_sigT2_rect_existT2_l'/5,
-         'eq_sigT2_rec'/0,
+         'eq_sigT2_rec'/3,
          'eq_sigT2_rect'/3,
-         'eq_sig_rec_uncurried'/0,
+         'eq_sig_rec_uncurried'/3,
          'eq_sig_rect_uncurried'/3,
-         'eq_sig_rect_exist'/0,
-         'eq_sig_rect_exist_r'/0,
-         'eq_sig_rect_exist_l'/0,
-         'eq_sig_rec'/0,
+         'eq_sig_rect_exist'/3,
+         'eq_sig_rect_exist_r'/3,
+         'eq_sig_rect_exist_l'/3,
+         'eq_sig_rec'/3,
          'eq_sig_rect'/3,
-         'eq_sigT_rec_uncurried'/0,
+         'eq_sigT_rec_uncurried'/3,
          'eq_sigT_rect_uncurried'/3,
          'eq_sigT_rect_existT'/5,
          'eq_sigT_rect_existT_r'/4,
          'eq_sigT_rect_existT_l'/4,
-         'eq_sigT_rec'/0,
+         'eq_sigT_rec'/3,
          'eq_sigT_rect'/3,
          'prod_of_sigT'/1,
          'sigT_of_prod'/1,
          'sigT2_of_sig2'/1,
          'sig2_of_sigT2'/1,
          'sigT_of_sig'/1,
-         'sig_of_sigT'/0,
+         'sig_of_sigT'/1,
          'projT3'/1,
          'sigT_of_sigT2'/1,
          'projT2'/1,
@@ -119,8 +119,8 @@
   {'existT2', _@1, _@2, _c@3} = _e@0,
   _c@3.
 
-'sig_of_sigT'() ->
-  fun 'projT1'/1.
+'sig_of_sigT'(_eta@0) ->
+  'projT1'(_eta@0).
 
 'sigT_of_sig'(_X@0) ->
   {'existT', _X@0, '~ROCQ_PROP'}.
@@ -142,8 +142,8 @@
 'eq_sigT_rect'(_@0, _@1, _f@2) ->
   _f@2('~ROCQ_PROP', '~ROCQ_PROP').
 
-'eq_sigT_rec'() ->
-  fun 'eq_sigT_rect'/3.
+'eq_sigT_rec'(_eta@0, _eta@1, _eta@2) ->
+  'eq_sigT_rect'(_eta@0, _eta@1, _eta@2).
 
 'eq_sigT_rect_existT_l'(_u1@0, _u2@1, _v@2, _f@3) ->
   'eq_sigT_rect'({'existT', _u1@0, _u2@1}, _v@2, _f@3).
@@ -159,37 +159,37 @@
                                _f@2('~ROCQ_PROP')
                              end).
 
-'eq_sigT_rec_uncurried'() ->
-  fun 'eq_sigT_rect_uncurried'/3.
+'eq_sigT_rec_uncurried'(_eta@0, _eta@1, _eta@2) ->
+  'eq_sigT_rect_uncurried'(_eta@0, _eta@1, _eta@2).
 
 'eq_sig_rect'(_@0, _@1, _f@2) ->
   _f@2('~ROCQ_PROP', '~ROCQ_PROP').
 
-'eq_sig_rec'() ->
-  fun 'eq_sig_rect'/3.
+'eq_sig_rec'(_eta@0, _eta@1, _eta@2) ->
+  'eq_sig_rect'(_eta@0, _eta@1, _eta@2).
 
-'eq_sig_rect_exist_l'() ->
-  fun 'eq_sig_rect'/3.
+'eq_sig_rect_exist_l'(_eta@0, _eta@1, _eta@2) ->
+  'eq_sig_rect'(_eta@0, _eta@1, _eta@2).
 
-'eq_sig_rect_exist_r'() ->
-  fun 'eq_sig_rect'/3.
+'eq_sig_rect_exist_r'(_eta@0, _eta@1, _eta@2) ->
+  'eq_sig_rect'(_eta@0, _eta@1, _eta@2).
 
-'eq_sig_rect_exist'() ->
-  fun 'eq_sig_rect'/3.
+'eq_sig_rect_exist'(_eta@0, _eta@1, _eta@2) ->
+  'eq_sig_rect'(_eta@0, _eta@1, _eta@2).
 
 'eq_sig_rect_uncurried'(_u@0, _v@1, _f@2) ->
   'eq_sig_rect'(_u@0, _v@1, fun(_@3, _@4) ->
                               _f@2('~ROCQ_PROP')
                             end).
 
-'eq_sig_rec_uncurried'() ->
-  fun 'eq_sig_rect_uncurried'/3.
+'eq_sig_rec_uncurried'(_eta@0, _eta@1, _eta@2) ->
+  'eq_sig_rect_uncurried'(_eta@0, _eta@1, _eta@2).
 
 'eq_sigT2_rect'(_@0, _@1, _f@2) ->
   _f@2('~ROCQ_PROP', '~ROCQ_PROP', '~ROCQ_PROP').
 
-'eq_sigT2_rec'() ->
-  fun 'eq_sigT2_rect'/3.
+'eq_sigT2_rec'(_eta@0, _eta@1, _eta@2) ->
+  'eq_sigT2_rect'(_eta@0, _eta@1, _eta@2).
 
 'eq_sigT2_rect_existT2_l'(_u1@0, _u2@1, _u3@2, _v@3, _f@4) ->
   'eq_sigT2_rect'({'existT2', _u1@0, _u2@1, _u3@2}, _v@3, _f@4).
@@ -206,31 +206,31 @@
                                 _f@2('~ROCQ_PROP')
                               end).
 
-'eq_sigT2_rec_uncurried'() ->
-  fun 'eq_sigT2_rect_uncurried'/3.
+'eq_sigT2_rec_uncurried'(_eta@0, _eta@1, _eta@2) ->
+  'eq_sigT2_rect_uncurried'(_eta@0, _eta@1, _eta@2).
 
 'eq_sig2_rect'(_@0, _@1, _f@2) ->
   _f@2('~ROCQ_PROP', '~ROCQ_PROP', '~ROCQ_PROP').
 
-'eq_sig2_rec'() ->
-  fun 'eq_sig2_rect'/3.
+'eq_sig2_rec'(_eta@0, _eta@1, _eta@2) ->
+  'eq_sig2_rect'(_eta@0, _eta@1, _eta@2).
 
-'eq_sig2_rect_exist2_l'() ->
-  fun 'eq_sig2_rect'/3.
+'eq_sig2_rect_exist2_l'(_eta@0, _eta@1, _eta@2) ->
+  'eq_sig2_rect'(_eta@0, _eta@1, _eta@2).
 
-'eq_sig2_rect_exist2_r'() ->
-  fun 'eq_sig2_rect'/3.
+'eq_sig2_rect_exist2_r'(_eta@0, _eta@1, _eta@2) ->
+  'eq_sig2_rect'(_eta@0, _eta@1, _eta@2).
 
-'eq_sig2_rect_exist2'() ->
-  fun 'eq_sig2_rect'/3.
+'eq_sig2_rect_exist2'(_eta@0, _eta@1, _eta@2) ->
+  'eq_sig2_rect'(_eta@0, _eta@1, _eta@2).
 
 'eq_sig2_rect_uncurried'(_u@0, _v@1, _f@2) ->
   'eq_sig2_rect'(_u@0, _v@1, fun(_@3, _@4, _@5) ->
                                _f@2('~ROCQ_PROP')
                              end).
 
-'eq_sig2_rec_uncurried'() ->
-  fun 'eq_sig2_rect_uncurried'/3.
+'eq_sig2_rec_uncurried'(_eta@0, _eta@1, _eta@2) ->
+  'eq_sig2_rect_uncurried'(_eta@0, _eta@1, _eta@2).
 
 'sumbool_rect'(_left@0, _right@1, _s@2) ->
   case _s@2 of

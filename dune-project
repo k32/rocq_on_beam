@@ -13,7 +13,7 @@
   (synopsis "Extraction of Rocq to Erlang")
   (depends
     ocaml
-    coq-libtx-storage
+    (coq-libtx-storage (>= "0.2.3"))
     (rocq-prover (or (>= 9.4) (= "dev")))
     ;; For unglue tool:
     (eio (>= 1.5))

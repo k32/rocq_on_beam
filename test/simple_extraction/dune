@@ -12,4 +12,6 @@
        custom.v
        lfix.v
        locals.v
-       s_pattern.v))
+       s_pattern.v
+       floats.v
+       pos_rect.v))

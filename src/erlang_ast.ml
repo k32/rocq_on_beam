@@ -76,9 +76,29 @@ let escape_atom s =
 let pr_atom = function
   | Atom s -> str "'" ++ str (escape_atom s) ++ str "'"
 
+(* Print floats in scientific notation. [Printf "%.16e"] gives 17
+   significant digits (enough to round-trip any binary64) in the form
+   D.DDDDe[+-]DD, which is a valid Erlang float literal as long as the
+   mantissa keeps at least one digit after the decimal point; trim
+   trailing zeros but one.  NaN and infinities have no Erlang literal
+   syntax (and cannot come from Rocq float literals anyway). *)
+let erl_float_string f =
+  let x = Float64.to_float f in
+  if not (Float.is_finite x) then Float64.to_string f
+  else begin
+    let s = Printf.sprintf "%.16e" x in
+    let e = String.index s 'e' in
+    let mant = String.sub s 0 e in
+    let dot = String.index mant '.' in
+    let n = String.length mant in
+    let rec cut i = if i > dot + 2 && mant.[i-1] = '0' then cut (i-1) else i in
+    let n' = cut n in
+    String.sub s 0 n' ^ String.sub s e (String.length s - e)
+  end
+
 let pr_literal = function
   | EInt i -> str (Z.to_string i)
-  | EFloat f -> str (Float64.to_string f)
+  | EFloat f -> str (erl_float_string f)
   | EBinary b ->
      let chars = Array.map Char.code (Array.of_seq (Bytes.to_seq b)) in
      h (str "<<" ++ prvect_with_sep pr_comma int chars ++ str ">>")

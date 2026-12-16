@@ -82,16 +82,23 @@ let mlvar_to_name = function
      else
        ""
 
+(* A reference to an Erlang function from a custom extraction string:
+   [m:f/a] for a remote function, [f/a] for a local one (resolved in
+   the generated module). *)
+type erl_fun_ref =
+  | ErlGlobal of string * string * int
+  | ErlLocal of string * int
+
 let parse_erl_mfa ctx s =
   (* FIXME: handle atom escaping when splitting by : *)
-  let panic () = panic ctx (str s ++ str " is not a valid Erlang m:f/a") in
+  let panic () = panic ctx (str s ++ str " is not a valid Erlang f/a or m:f/a") in
   match String.split_last ~sep:"/" s with
   | Some (mf, a) ->
      begin match int_of_string_opt a with
      | Some a ->
         begin match String.split_first ~sep:":" mf with
-        | Some (m, f) -> (m, f, a)
-        | None -> panic ()
+        | Some (m, f) -> ErlGlobal (m, f, a)
+        | None -> ErlLocal (mf, a)
         end
      | None ->
         panic ()
@@ -106,14 +113,23 @@ let ctx_fresh_id {var_ctr = ctr} =
 
 let bif_plus = ECallG (Atom "erlang", Atom "+", 2)
 
+let bif_mul = ECallG (Atom "erlang", Atom "*", 2)
+
 (* Iterate over nested lambdas, adding variables into the context.
    Return the updated context, list of variables in the Erlang AST format (outermost first)
    and the body of the innermost lambda *)
+let push_loc_arity var arity {local_arity = l} =
+  l := EVarMap.add var arity !l
+
 let push_lams ctx ast =
   let rec go ctx vars = function
     | MLlam (id, ast) ->
        let fresh = ctx_fresh_id ctx in
        let evar = Var (mlvar_to_name id, fresh) in
+       (* Any binder may be used as a function later: default to the
+          "assume properly curried" convention, like top-level args.
+          tr_lam / tr_fix overwrite with the exact arity when known. *)
+       push_loc_arity evar None ctx;
        let ctx = {ctx with scope = evar :: ctx.scope} in
        go ctx (evar :: vars) ast
     | ast ->
@@ -125,6 +141,8 @@ let push_lams ctx ast =
 let push_var id ctx =
   let fresh = ctx_fresh_id ctx in
   let evar = Var (mlvar_to_name id, fresh) in
+  (* See push_lams: any binder may be called as a function. *)
+  push_loc_arity evar None ctx;
   evar, {ctx with scope = evar :: ctx.scope}
 
 (* Make a temporary variable without adding it to the context -
@@ -193,18 +211,22 @@ let check_exported gl =
     CErrors.user_err (str "Remote call to a non-exported function " ++ gl ++ fnl () ++
                         str "Fix using 'Erlang Export " ++ gl ++ str "'")
 
-let push_arity gl ast (gctx : gctx) =
-  let rec go acc = function
-    | MLlam (_, ast) ->
-       go (acc + 1) ast
-    | _ ->
-       acc in
-  let arity = go 0 ast in
+(* [type_arity] computes the arity of a definition from its ML type:
+   the number of leading [Tarr]s. This is reliable even when the body
+   has been eta-contracted by the simplifier (e.g. [fun x y -> add x y]
+   becomes [add]), or replaced by [MLexn "UNUSED"] for custom fixpoints. *)
+let rec type_arity acc = function
+  | Tarr (_, t) -> type_arity (acc + 1) t
+  | _ -> acc
+
+let ml_arity ast = let rec go acc = function
+    | MLlam (_, ast) -> go (acc + 1) ast
+    | _ -> acc in go 0 ast
+
+let push_arity gl ast tp (gctx : gctx) =
+  let arity = max (ml_arity ast) (type_arity 0 tp) in
   Arity.push (Table.repr_of_r gl) arity;
   gctx
-
-let push_loc_arity var arity {local_arity = l} =
-  l := EVarMap.add var arity !l
 
 let gl_arity ctx gl =
   match Arity.lookup (Table.repr_of_r gl) with
@@ -257,25 +279,38 @@ let rec tr_nat_constr n = function
   | a ->
      Aplus (n, a)
 
-let rec tr_pos_constr ctx = function
+(* [tr_pos_constr_opt] folds a positive built from constructors only,
+   as in [xI (xO xH)]. *)
+let rec tr_pos_constr_opt ctx = function
   | MLcons (_, gl, []) when is'xH gl ->
-     Z.one
+     Some Z.one
   | MLcons (_, gl, [a]) when is'xO gl ->
-     Z.shift_left (tr_pos_constr ctx a) 1
+     Option.map (fun z -> Z.shift_left z 1) (tr_pos_constr_opt ctx a)
   | MLcons (_, gl, [a]) when is'xI gl ->
-     Z.succ @@ Z.shift_left (tr_pos_constr ctx a) 1
+     Option.map (fun z -> Z.succ (Z.shift_left z 1)) (tr_pos_constr_opt ctx a)
   | _ ->
-     panic ctx (str "Only positive literals are supported")
+     None
+
+let tr_pos_constr ctx ast =
+  match tr_pos_constr_opt ctx ast with
+  | Some z -> z
+  | None -> panic ctx (str "Only positive literals are supported")
 
 let constr_type ctx = function
   | MLcons (_, gl, _) as ast when is'0 gl || is'1 gl ->
      tr_nat_constr Z.zero ast
   | MLcons (_, gl, _) as ast when is'xH gl || is'xO gl || is'xI gl ->
-     Alit (tr_pos_constr ctx ast)
+     (match tr_pos_constr_opt ctx ast with
+      | Some z -> Alit z
+      | None -> Areg)
   | MLcons (_, gl, [ast]) when is'pos gl ->
-     Alit (tr_pos_constr ctx ast)
+     (match tr_pos_constr_opt ctx ast with
+      | Some z -> Alit z
+      | None -> Areg)
   | MLcons (_, gl, [ast]) when is'neg gl ->
-     Alit (Z.neg @@ tr_pos_constr ctx ast)
+     (match tr_pos_constr_opt ctx ast with
+      | Some z -> Alit (Z.neg z)
+      | None -> Areg)
   | _ ->
      Areg
 
@@ -354,7 +389,21 @@ let rec ml_to_erlang ctx bound_to = function
         let east = ml_to_erlang ctx None ast in
         EApply (bif_plus, [east; ELit (EInt n)])
      | Areg ->
-        tr_constructor ctx gl args
+        if is'xH gl || is'xO gl || is'xI gl then
+          tr_pos_constr_ast ctx ast
+        else if is'pos gl then
+          (* Zpos p is the integer p itself. *)
+          (match args with
+           | [a] -> tr_pos_constr_ast ctx a
+           | _ -> badconstr ctx @@ str "Zpos")
+        else if is'neg gl then
+          (* Zneg p is -p. *)
+          (match args with
+           | [a] -> EApply (ECallG (Atom "erlang", Atom "-", 1),
+                            [tr_pos_constr_ast ctx a])
+           | _ -> badconstr ctx @@ str "Zneg")
+        else
+          tr_constructor ctx gl args
      end
   | MLtuple elems ->
      ETuple (List.map (ml_to_erlang ctx None) elems)
@@ -396,6 +445,22 @@ let rec ml_to_erlang ctx bound_to = function
   | MLparray (asts, _) ->
      (* Array is translated into a tuple: *)
      ETuple (List.map (ml_to_erlang ctx None) (Array.to_list asts))
+
+(* A positive built by applying the constructors to computed values
+   translates to arithmetic: [xO p = 2*p], [xI p = 2*p+1].  This makes
+   the bodies of the stdlib positive functions extractable (they are
+   dropped from the output unless referenced, but still translated). *)
+and tr_pos_constr_ast ctx = function
+  | MLcons (_, gl, []) when is'xH gl ->
+     ELit (EInt Z.one)
+  | MLcons (_, gl, [a]) when is'xO gl ->
+     EApply (bif_mul, [tr_pos_constr_ast ctx a; ELit (EInt (Z.of_int 2))])
+  | MLcons (_, gl, [a]) when is'xI gl ->
+     EApply (bif_plus,
+             [EApply (bif_mul, [tr_pos_constr_ast ctx a; ELit (EInt (Z.of_int 2))]);
+              ELit (EInt Z.one)])
+  | a ->
+     ml_to_erlang ctx None a
 
 and tr_custom_match ctx bound_to scrutinee branches =
   if not (is_regular_match branches) then
@@ -446,6 +511,22 @@ and tr_global ctx gl =
   (* TODO: distinguish global / local fun references - this is
      semantically important in Erlang, as it affects hot code swap.
      Possibly introduce a pseudo-BIF? *)
+  if is_custom gl then begin
+    (* A custom constant in value position. Marker strings for the
+       boolean operators have a closure representation; everything
+       else must be an m:f/a reference. *)
+    match find_custom gl with
+    | "'andalso" | "'orelse" ->
+       let op = match find_custom gl with
+         | "'orelse" -> EOrElse
+         | _ -> EAndAlso in
+       let a = tmp_var "a" ctx and b = tmp_var "b" ctx in
+       EFun ([a; b], EApply (op, [EVar a; EVar b]))
+    | s ->
+       (match parse_erl_mfa ctx s with
+        | ErlGlobal (m, f, a) -> ELit (EFunRefG (Atom m, Atom f, a))
+        | ErlLocal (f, a) -> ELit (EFunRefL (Atom f, a)))
+  end else
   let f = global_name gl in
   let a = gl_arity ctx gl in
   match is_local ctx gl with
@@ -477,8 +558,9 @@ and tr_callee ctx args = function
      else if str = "'andalso" then
        EAndAlso, 2
      else
-       let m, f, arity = parse_erl_mfa ctx str in
-       ECallG (Atom m, Atom f, arity), arity
+       (match parse_erl_mfa ctx str with
+        | ErlGlobal (m, f, arity) -> ECallG (Atom m, Atom f, arity), arity
+        | ErlLocal (f, arity) -> ECallL (Atom f, arity), arity)
   | MLglob gl ->
      let arity = gl_arity ctx gl in
      begin match is_local ctx gl with
@@ -509,12 +591,28 @@ and tr_callee ctx args = function
   | MLfix (i, ids, defs) ->
      let fix, arity = tr_fix ctx None i ids defs in
      ECallExpr fix, arity
-  | MLmagic ast ->
-     tr_callee ctx args ast
   | what ->
      panic ctx (str "Unsupported type of callee " ++ str (mlconstr_name what))
 
 and tr_app ctx callee args =
+  match callee with
+  | MLmagic ast ->
+     (* Type coercion, e.g. [Object.magic] in OCaml. This is NOP in Erlang *)
+     tr_app ctx ast args
+  | MLapp (callee, args') ->
+     tr_app ctx callee (List.append args' args)
+  | MLletin (id, e1, e2) ->
+     (* Push the arguments under the let, so that the callee of the
+        application stays a direct call (cf. [simpl_app] in mlutil). *)
+     ml_to_erlang ctx None
+       (MLletin (id, e1, MLapp (e2, List.map (ast_lift 1) args)))
+  | MLcase (typ, e, br) ->
+     ml_to_erlang ctx None
+       (MLcase (typ, e,
+                Array.map (fun (l, p, t) ->
+                     (l, p, MLapp (t, List.map (ast_lift (List.length l)) args)))
+                  br))
+  | _ ->
   let callee, arity = tr_callee ctx args callee in
   let delta = arity - List.length args in
   let eargs = List.map (ml_to_erlang ctx None) args in
@@ -575,10 +673,25 @@ let decl_to_erlang table gl ast tp =
             } in
   let ctx, vars, ast = push_lams ctx ast in
   List.iter (fun v -> push_loc_arity v None ctx) vars;
+  (* The simplifier eta-contracts bodies such as [fun x y -> add x y]
+     into [add]; and custom fixpoint groups arrive as [MLexn "UNUSED"].
+     The declared arity (from the ML type) is still 2, so we re-expand:
+     the definition becomes an arity-N function applying the body to
+     its arguments.  The application is built at the MiniML level, so
+     that the callee of the body is translated as a direct call rather
+     than a function value applied on the spot. *)
+  let delta = max 0 (type_arity 0 tp - List.length vars) in
+  let ctx, vars2, ast =
+    if delta = 0 then ctx, [], ast
+    else
+      let vars2, ctx = push_n_vars "eta" delta ctx in
+      (* [vars2] is outermost first, i.e. [MLrel delta] ... [MLrel 1]. *)
+      let args = List.init delta (fun i -> MLrel (delta - i)) in
+      ctx, vars2, MLapp (ast_lift delta ast, args)
+  in
   { name = Atom (Id.to_string name);
-    args = vars;
-    ast = ml_to_erlang ctx None ast
-  }
+    args = vars @ vars2;
+    ast = ml_to_erlang ctx None ast }
 
 let tr_top_fun mod_path gl ast tp (gctx : gctx) =
   if is_custom gl
@@ -594,10 +707,10 @@ let tr_decl gctx mod_path = function
   | Dtype _ ->
      CErrors.user_err (str "Extraction of types is not supported")
   | Dterm (gl, ast, tp) ->
-     let gctx = push_arity gl ast gctx in
+     let gctx = push_arity gl ast tp gctx in
      tr_top_fun mod_path gl ast tp gctx
   | Dfix (gls, asts, tps) ->
-     let f i gl = push_arity gl asts.(i) in
+     let f i gl = push_arity gl asts.(i) tps.(i) in
      let gctx = fold_lefti f gctx gls in
      let f i gl = tr_top_fun mod_path gl asts.(i) tps.(i) in
      fold_lefti f gctx gls
@@ -606,8 +719,11 @@ let pp_decl state mldecl =
   let gctx = new_gctx state in
   let mod_path = MPfile DirPath.empty in
   let gctx = tr_decl gctx mod_path mldecl in
-  match ModPath.Map.find mod_path gctx.modules with
-    {locals = fns} -> pr_toplevels fns
+  match ModPath.Map.find_opt mod_path gctx.modules with
+  | Some {locals = fns} -> pr_toplevels fns
+  | None ->
+     (* Nothing printable, e.g. the declaration is fully custom-extracted. *)
+     mt ()
 
 (** Extraction of modules *)
 

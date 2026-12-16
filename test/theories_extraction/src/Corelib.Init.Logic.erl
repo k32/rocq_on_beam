@@ -1,20 +1,20 @@
 -module('Corelib.Init.Logic').
 -compile([no_auto_import, nowarn_unused_function]).
--export(['eq_ex2_rec_uncurried'/0,
+-export(['eq_ex2_rec_uncurried'/1,
          'eq_ex2_rect_uncurried'/1,
-         'eq_ex2_rect_ex_intro2'/0,
-         'eq_ex2_rect_ex_intro2_r'/0,
-         'eq_ex2_rect_ex_intro2_l'/0,
-         'eq_ex2_rec'/0,
+         'eq_ex2_rect_ex_intro2'/1,
+         'eq_ex2_rect_ex_intro2_r'/1,
+         'eq_ex2_rect_ex_intro2_l'/1,
+         'eq_ex2_rec'/1,
          'eq_ex2_rect'/1,
          'ex2_rec'/1,
          'ex2_rect'/1,
-         'eq_ex_rec_uncurried'/0,
+         'eq_ex_rec_uncurried'/1,
          'eq_ex_rect_uncurried'/1,
-         'eq_ex_rect_ex_intro'/0,
-         'eq_ex_rect_ex_intro_r'/0,
-         'eq_ex_rect_ex_intro_l'/0,
-         'eq_ex_rec'/0,
+         'eq_ex_rect_ex_intro'/1,
+         'eq_ex_rect_ex_intro_r'/1,
+         'eq_ex_rect_ex_intro_l'/1,
+         'eq_ex_rec'/1,
          'eq_ex_rect'/1,
          'ex_rec'/1,
          'ex_rect'/1,
@@ -93,25 +93,25 @@
 'eq_ex_rect'(_f@0) ->
   _f@0('~ROCQ_PROP', '~ROCQ_PROP').
 
-'eq_ex_rec'() ->
-  fun 'eq_ex_rect'/1.
+'eq_ex_rec'(_eta@0) ->
+  'eq_ex_rect'(_eta@0).
 
-'eq_ex_rect_ex_intro_l'() ->
-  fun 'eq_ex_rect'/1.
+'eq_ex_rect_ex_intro_l'(_eta@0) ->
+  'eq_ex_rect'(_eta@0).
 
-'eq_ex_rect_ex_intro_r'() ->
-  fun 'eq_ex_rect'/1.
+'eq_ex_rect_ex_intro_r'(_eta@0) ->
+  'eq_ex_rect'(_eta@0).
 
-'eq_ex_rect_ex_intro'() ->
-  fun 'eq_ex_rect'/1.
+'eq_ex_rect_ex_intro'(_eta@0) ->
+  'eq_ex_rect'(_eta@0).
 
 'eq_ex_rect_uncurried'(_f@0) ->
   'eq_ex_rect'(fun(_@1, _@2) ->
                  _f@0('~ROCQ_PROP')
                end).
 
-'eq_ex_rec_uncurried'() ->
-  fun 'eq_ex_rect_uncurried'/1.
+'eq_ex_rec_uncurried'(_eta@0) ->
+  'eq_ex_rect_uncurried'(_eta@0).
 
 'ex2_rect'(_f@0) ->
   _f@0('~ROCQ_PROP', '~ROCQ_PROP', '~ROCQ_PROP').
@@ -122,23 +122,23 @@
 'eq_ex2_rect'(_f@0) ->
   _f@0('~ROCQ_PROP', '~ROCQ_PROP', '~ROCQ_PROP').
 
-'eq_ex2_rec'() ->
-  fun 'eq_ex2_rect'/1.
+'eq_ex2_rec'(_eta@0) ->
+  'eq_ex2_rect'(_eta@0).
 
-'eq_ex2_rect_ex_intro2_l'() ->
-  fun 'eq_ex2_rect'/1.
+'eq_ex2_rect_ex_intro2_l'(_eta@0) ->
+  'eq_ex2_rect'(_eta@0).
 
-'eq_ex2_rect_ex_intro2_r'() ->
-  fun 'eq_ex2_rect'/1.
+'eq_ex2_rect_ex_intro2_r'(_eta@0) ->
+  'eq_ex2_rect'(_eta@0).
 
-'eq_ex2_rect_ex_intro2'() ->
-  fun 'eq_ex2_rect'/1.
+'eq_ex2_rect_ex_intro2'(_eta@0) ->
+  'eq_ex2_rect'(_eta@0).
 
 'eq_ex2_rect_uncurried'(_f@0) ->
   'eq_ex2_rect'(fun(_@1, _@2, _@3) ->
                   _f@0('~ROCQ_PROP')
                 end).
 
-'eq_ex2_rec_uncurried'() ->
-  fun 'eq_ex2_rect_uncurried'/1.
+'eq_ex2_rec_uncurried'(_eta@0) ->
+  'eq_ex2_rect_uncurried'(_eta@0).
 

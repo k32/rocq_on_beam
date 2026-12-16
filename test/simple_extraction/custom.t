@@ -16,17 +16,15 @@ Extract:
            'constr_list'/1,
            'match_pair'/1,
            'constr_pair'/1,
-           't_call_custom_eta'/1,
+           't_call_custom_eta'/2,
            't_call_custom'/1
            ]).
   
   't_call_custom'(_a@0) ->
     'erlang':'+'(_a@0, _a@0).
   
-  't_call_custom_eta'(_a@0) ->
-    fun(_eta@1) ->
-      'erlang':'+'('erlang':'+'(_a@0, {'S', 'O'}), _eta@1)
-    end.
+  't_call_custom_eta'(_a@0, _eta@1) ->
+    'erlang':'+'('erlang':'+'(_a@0, {'S', 'O'}), _eta@1).
   
   'constr_pair'(_a@0) ->
     {_a@0, _a@0}.
