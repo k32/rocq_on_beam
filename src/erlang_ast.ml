@@ -57,6 +57,7 @@ type e_defn = {
     name : atom;
     args : var list;
     ast : e_ast;
+    ml_type : string;
 }
 
 type e_module = {
@@ -75,6 +76,11 @@ let escape_atom s =
 
 let pr_atom = function
   | Atom s -> str "'" ++ str (escape_atom s) ++ str "'"
+
+let pr_commented comment =
+  let sep () = fnl () ++ str "%% " in
+  let lines = String.split_on_char '\n' comment in
+  v 0 (str "%% " ++ prlist_with_sep sep str lines)
 
 (* Print floats in scientific notation. [Printf "%.16e"] gives 17
    significant digits (enough to round-trip any binary64) in the form
@@ -198,10 +204,11 @@ and pr_callee = function
      CErrors.user_err (str "Invalid invokation of orelse or andalso.")
 
 let pr_toplevel = function
-  | {name; args; ast} ->
+  | {name; args; ast; ml_type} ->
      let args = prlist_with_sep pr_comma pr_var args in
      let decl = h (pr_atom name ++ surround args ++ str " ->") in
-     v 2 (decl ++ cut () ++ pr_ast ast ++ str ".")
+     pr_commented ml_type ++ fnl () ++
+       v 2 (decl ++ cut () ++ pr_ast ast ++ str ".")
 
 let pr_toplevels fns =
   let sep _ = brk (0, -1000) ++ cut () in

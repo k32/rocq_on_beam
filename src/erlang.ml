@@ -41,6 +41,7 @@ type loc_arity = (int option) EVarMap.t
 
 (* Context used during translation of top-level functions *)
 type ctx = {
+    table : Table.t;
     (* Local lambda arities *)
     local_arity : loc_arity ref;
     (* Function that is being extracted: *)
@@ -187,6 +188,78 @@ let global_name (r : global) =
   | None -> s
   | Some code -> s ^ "_" ^ code
 
+(* Format type for debugging *)
+let rec pp_type = function
+  | Tarr (a, b) -> surround (pp_type a ++ str " -> " ++ pp_type b)
+  | Tglob (gl, l) -> str (global_name gl) ++ surround (prlist_with_sep pr_comma pp_type l)
+  | Tvar i -> str "_" ++ int i
+  | Tvar' i -> str "_@" ++ int i
+  | Tmeta _ -> str "`Tmeta"
+  | Tdummy _ -> str "`Tdummy"
+  | Tunknown -> str "`Tunknown"
+  | Taxiom -> str "`Taxiom"
+
+let mind_of_global {table = table} r =
+  match r.glob with
+  | GlobRef.IndRef (kn, _) | GlobRef.ConstructRef ((kn, _), _) ->
+     begin match Global.lookup_mind kn with
+     | exception _ ->
+        None
+     | mib ->
+        lookup_ind table kn r.inst mib
+     end
+  | _ ->
+     None
+
+(* [type_arity] computes the arity of a definition from its ML type:
+   the number of leading [Tarr]s. This is reliable even when the body
+   has been eta-contracted by the simplifier (e.g. [fun x y -> add x y]
+   becomes [add]), or replaced by [MLexn "UNUSED"] for custom fixpoints. *)
+let type_arity tp =
+  let rec go acc = function
+    | Tarr (_, t) -> go (acc + 1) t
+    | _ -> acc in
+  go 0 tp
+
+let branch_var_types typ ind pat =
+  let typs = match typ with Tglob (_, l) -> l | _ -> [] in
+  let of_constructor r =
+    match r.glob with
+    | GlobRef.ConstructRef ((_, i), j) ->
+        let generic = ind.ind_packets.(i).ip_types.(j - 1) in
+        Some (List.map (Mlutil.type_subst_list typs) generic)
+    | _ -> None
+  in
+  match pat with
+  | Pusual r | Pcons (r, _) -> of_constructor r
+  | Prel 1 -> Some [ typ ]
+  | Pwild -> Some []
+  | Ptuple _ | Prel _ -> None
+
+(* Calculate arities of variables bound by a case branch and add them
+   to the context. *)
+let push_constr_arities ctx tp ind evars pat =
+  match branch_var_types tp ind pat with
+  | Some tps ->
+     let tps = List.filter (function | Tdummy _ -> false | _ -> true) tps in
+     let rec go tt vv =
+       match tt, vv with
+       | [], [] ->
+          ()
+       | t :: tt, v :: vv ->
+          begin match type_arity t with
+          | 0 -> ()
+          | n -> push_loc_arity v (Some n) ctx
+          end;
+          go tt vv
+       | _, _ ->
+          panic ctx (str "Variable-type mismatch: " ++
+                       prlist_with_sep pr_comma pr_var evars ++
+                       str ";" ++ spc () ++ prlist_with_sep pr_comma pp_type tps)
+     in go tps evars
+  | None ->
+     ()
+
 let force_export qualid =
   match Smartlocate.global_with_alias qualid with
   | ConstRef const ->
@@ -214,20 +287,12 @@ let check_exported gl =
     CErrors.user_err (str "Remote call to a non-exported function " ++ gl ++ fnl () ++
                         str "Fix using 'Erlang Export " ++ gl ++ str "'")
 
-(* [type_arity] computes the arity of a definition from its ML type:
-   the number of leading [Tarr]s. This is reliable even when the body
-   has been eta-contracted by the simplifier (e.g. [fun x y -> add x y]
-   becomes [add]), or replaced by [MLexn "UNUSED"] for custom fixpoints. *)
-let rec type_arity acc = function
-  | Tarr (_, t) -> type_arity (acc + 1) t
-  | _ -> acc
-
 let ml_arity ast = let rec go acc = function
     | MLlam (_, ast) -> go (acc + 1) ast
     | _ -> acc in go 0 ast
 
 let push_arity gl ast tp (gctx : gctx) =
-  let arity = max (ml_arity ast) (type_arity 0 tp) in
+  let arity = max (ml_arity ast) (type_arity tp) in
   Arity.push (Table.repr_of_r gl) arity;
   gctx
 
@@ -422,8 +487,8 @@ let rec ml_to_erlang ctx bound_to = function
      tr_app ctx bound_to callee args
   | MLcase (_, scrutinee, branches) when is_custom_match branches ->
      tr_custom_match ctx bound_to scrutinee branches
-  | MLcase (_, scrutinee, branches) ->
-     tr_case ctx bound_to scrutinee branches
+  | MLcase (tp, scrutinee, branches) ->
+     tr_case ctx bound_to tp scrutinee branches
   | MLrel idx ->
      EVar (lookup_var ctx idx)
   | MLglob gl ->
@@ -478,9 +543,21 @@ and tr_custom_match ctx bound_to scrutinee branches =
     let args = List.append funs [ml_to_erlang ctx None scrutinee] in
     EApply (ECallRaw custom_match, args)
 
-and tr_case ctx bound_to scrutinee branches =
-  ECase (ml_to_erlang ctx None scrutinee,
-         List.map (tr_branch ctx bound_to) (Array.to_list branches))
+and tr_case ctx bound_to tp scrutinee branches =
+  match tp with
+  | Tglob (gl, _) ->
+     begin match mind_of_global ctx gl with
+     | Some mind ->
+        let branches = branches |>
+                         Array.map (tr_branch ctx bound_to tp mind) |>
+                         Array.to_list in
+        ECase (ml_to_erlang ctx None scrutinee,
+               branches)
+     | None ->
+        panic ctx @@ str "Match on unknown inductive " ++ str (Id.to_string (label_of_global gl))
+     end
+  | _ ->
+     panic ctx @@ str "Unsupported match on " ++ pp_type tp
 
 and tr_fix ctx bound_to i ids defs =
   if Array.length ids = 1 && i = 0 then
@@ -539,19 +616,20 @@ and tr_global ctx gl =
     | None ->
        ELit (EFunRefL (Atom f, a))
 
-and tr_branch ctx bound_to (vars, pat, ast) =
-  let _, ctx = push_vars ctx vars in
-  let _, evars = List.fold_left_map (fun i _ -> i - 1, Prel i) (List.length vars) vars in
+and tr_branch ctx bound_to tp ind (vars, pat, ast) =
+  let evars, ctx = push_vars ctx vars in
+  let _, var_indices = List.fold_left_map (fun i _ -> i - 1, Prel i) (List.length vars) vars in
+  push_constr_arities ctx tp ind evars pat;
   let east = ml_to_erlang ctx bound_to ast in
-  match branch_type ctx evars pat with
+  match branch_type ctx var_indices pat with
   | Alit n ->
      ERegBranch (EPLit (EInt n), east)
   | Aplus (n, Prel 1) when not (ast_occurs 1 ast) ->
      ESBranch (tmp_var "S" ctx, None, east)
   | Aplus (n, pat) ->
-     ESBranch (tmp_var "S" ctx, Some (tr_pattern ctx evars pat), east)
+     ESBranch (tmp_var "S" ctx, Some (tr_pattern ctx var_indices pat), east)
   | Areg ->
-     ERegBranch (tr_pattern ctx evars pat, east)
+     ERegBranch (tr_pattern ctx var_indices pat, east)
 
 and tr_callee ctx args = function
   | MLglob gl when is_custom gl ->
@@ -672,7 +750,8 @@ and tr_kill_reason = function
 
 let decl_to_erlang table gl ast tp =
   let name = label_of_global gl in
-  let ctx = { local_arity = ref EVarMap.empty;
+  let ctx = { table;
+              local_arity = ref EVarMap.empty;
               this_function = gl;
               var_ctr = ref 0;
               scope = []
@@ -686,7 +765,7 @@ let decl_to_erlang table gl ast tp =
      its arguments.  The application is built at the MiniML level, so
      that the callee of the body is translated as a direct call rather
      than a function value applied on the spot. *)
-  let delta = max 0 (type_arity 0 tp - List.length vars) in
+  let delta = max 0 (type_arity tp - List.length vars) in
   let ctx, vars2, ast =
     if delta = 0 then ctx, [], ast
     else
@@ -697,7 +776,8 @@ let decl_to_erlang table gl ast tp =
   in
   { name = Atom (Id.to_string name);
     args = vars @ vars2;
-    ast = ml_to_erlang ctx None ast
+    ast = ml_to_erlang ctx None ast;
+    ml_type = string_of_ppcmds @@ h (pp_type tp)
   }
 
 let tr_top_fun mod_path gl ast tp (gctx : gctx) =
