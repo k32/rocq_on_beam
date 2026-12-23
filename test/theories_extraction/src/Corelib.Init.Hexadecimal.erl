@@ -26,6 +26,23 @@
          'uint_rect'/18
          ]).
 
+%% (_1 -> ((uint() -> (_1 -> _1)) -> ((uint() -> (_1 -> _1)) -> 
+%%                                    ((uint() -> (_1 -> _1)) -> 
+%%                                     ((uint() -> (_1 -> _1)) -> 
+%%                                      ((uint() -> (_1 -> _1)) -> 
+%%                                       ((uint() -> (_1 -> _1)) -> 
+%%                                        ((uint() -> (_1 -> _1)) -> 
+%%                                         ((uint() -> (_1 -> _1)) -> 
+%%                                          ((uint() -> (_1 -> _1)) -> 
+%%                                           ((uint() -> (_1 -> _1)) -> 
+%%                                            ((uint() -> (_1 -> _1)) -> 
+%%                                             ((uint() -> (_1 -> _1)) -> 
+%%                                              ((uint() -> (_1 -> _1)) -> 
+%%                                               ((uint() -> (_1 -> _1)) -> 
+%%                                                ((uint() -> (_1 -> _1)) -> 
+%%                                                 ((uint() -> (_1 -> _1)) -> 
+%%                                                  (uint
+%%                                                  () -> _1))))))))))))))))))
 'uint_rect'(_Nil@0, _D0@1, _D1@2, _D2@3, _D3@4, _D4@5, _D5@6, _D6@7, 
             _D7@8, _D8@9, _D9@10, _Da@11, _Db@12, _Dc@13, _Dd@14, _De@15,
             _Df@16, _u@17) ->
@@ -114,6 +131,23 @@
                          _Dc@13, _Dd@14, _De@15, _Df@16, _u0@33))
   end.
 
+%% (_1 -> ((uint() -> (_1 -> _1)) -> ((uint() -> (_1 -> _1)) -> 
+%%                                    ((uint() -> (_1 -> _1)) -> 
+%%                                     ((uint() -> (_1 -> _1)) -> 
+%%                                      ((uint() -> (_1 -> _1)) -> 
+%%                                       ((uint() -> (_1 -> _1)) -> 
+%%                                        ((uint() -> (_1 -> _1)) -> 
+%%                                         ((uint() -> (_1 -> _1)) -> 
+%%                                          ((uint() -> (_1 -> _1)) -> 
+%%                                           ((uint() -> (_1 -> _1)) -> 
+%%                                            ((uint() -> (_1 -> _1)) -> 
+%%                                             ((uint() -> (_1 -> _1)) -> 
+%%                                              ((uint() -> (_1 -> _1)) -> 
+%%                                               ((uint() -> (_1 -> _1)) -> 
+%%                                                ((uint() -> (_1 -> _1)) -> 
+%%                                                 ((uint() -> (_1 -> _1)) -> 
+%%                                                  (uint
+%%                                                  () -> _1))))))))))))))))))
 'uint_rec'(_Nil@0, _D0@1, _D1@2, _D2@3, _D3@4, _D4@5, _D5@6, _D6@7, _D7@8,
            _D8@9, _D9@10, _Da@11, _Db@12, _Dc@13, _Dd@14, _De@15, _Df@16,
            _u@17) ->
@@ -202,6 +236,7 @@
                         _Dc@13, _Dd@14, _De@15, _Df@16, _u0@33))
   end.
 
+%% (uint() -> (uint() -> bool()))
 'uint_beq'(_X@0, _Y@1) ->
   case _X@0 of
     'Nil' ->
@@ -325,6 +360,7 @@
       end
   end.
 
+%% (uint() -> (uint() -> sumbool()))
 'uint_eq_dec'(_x@0, _y@1) ->
   _b@2 = 'uint_beq'(_x@0, _y@1),
   case _b@2 of
@@ -334,6 +370,7 @@
       'false'
   end.
 
+%% (signed_int() -> (signed_int() -> bool()))
 'signed_int_beq'(_X@0, _Y@1) ->
   case _X@0 of
     {'Pos', _d@2} ->
@@ -352,6 +389,7 @@
       end
   end.
 
+%% (signed_int() -> (signed_int() -> sumbool()))
 'signed_int_eq_dec'(_x@0, _y@1) ->
   _b@2 = 'signed_int_beq'(_x@0, _y@1),
   case _b@2 of
@@ -361,6 +399,7 @@
       'false'
   end.
 
+%% (hexadecimal() -> (hexadecimal() -> bool()))
 'hexadecimal_beq'(_X@0, _Y@1) ->
   case _X@0 of
     {'Hexadecimal', _i@2, _f@3} ->
@@ -383,6 +422,7 @@
       end
   end.
 
+%% (hexadecimal() -> (hexadecimal() -> sumbool()))
 'hexadecimal_eq_dec'(_x@0, _y@1) ->
   _b@2 = 'hexadecimal_beq'(_x@0, _y@1),
   case _b@2 of
@@ -392,6 +432,7 @@
       'false'
   end.
 
+%% (uint() -> nat())
 'nb_digits'(_d@0) ->
   case _d@0 of
     'Nil' ->
@@ -430,6 +471,7 @@
       'erlang':'+'('nb_digits'(_d@16), 1)
   end.
 
+%% (uint() -> uint())
 'nzhead'(_d@0) ->
   case _d@0 of
     {'D0', _d@1} ->
@@ -438,6 +480,7 @@
       _d@0
   end.
 
+%% (uint() -> uint())
 'unorm'(_d@0) ->
   case 'nzhead'(_d@0) of
     'Nil' ->
@@ -446,6 +489,7 @@
       _x@1
   end.
 
+%% (signed_int() -> signed_int())
 'norm'(_d@0) ->
   case _d@0 of
     {'Pos', _d@1} ->
@@ -459,6 +503,7 @@
       end
   end.
 
+%% (signed_int() -> signed_int())
 'opp'(_d@0) ->
   case _d@0 of
     {'Pos', _d@1} ->
@@ -467,6 +512,7 @@
       {'Pos', _d@2}
   end.
 
+%% (signed_int() -> uint())
 'abs'(_d@0) ->
   case _d@0 of
     {'Pos', _d@1} ->
@@ -475,6 +521,7 @@
       _d@2
   end.
 
+%% (uint() -> (uint() -> uint()))
 'revapp'(_d@0, _@1) ->
   case _d@0 of
     'Nil' ->
@@ -513,12 +560,15 @@
       'revapp'(_d@17, {'Df', _@1})
   end.
 
+%% (uint() -> uint())
 'rev'(_d@0) ->
   'revapp'(_d@0, 'Nil').
 
+%% (uint() -> (uint() -> uint()))
 'app'(_d@0, _@1) ->
   'revapp'('rev'(_d@0), _@1).
 
+%% (signed_int() -> (uint() -> signed_int()))
 'app_int'(_d1@0, _d2@1) ->
   case _d1@0 of
     {'Pos', _d1@2} ->
@@ -527,6 +577,7 @@
       {'Neg', 'app'(_d1@3, _d2@1)}
   end.
 
+%% (uint() -> prod(uint(), nat()))
 'nztail'(_d@0) ->
   _aux@1 = fun _fix@2(_@3) ->
              case _@3 of
@@ -540,6 +591,7 @@
   {_r@7, _n@8} = _aux@1('rev'(_d@0)),
   {'rev'(_r@7), _n@8}.
 
+%% (signed_int() -> prod(signed_int(), nat()))
 'nztail_int'(_d@0) ->
   case _d@0 of
     {'Pos', _d@1} ->
@@ -550,6 +602,7 @@
       {{'Neg', _r@5}, _n@6}
   end.
 
+%% (nat() -> (uint() -> uint()))
 'del_head'(_n@0, _d@1) ->
   case _n@0 of
     0 ->
@@ -594,6 +647,7 @@
       end
   end.
 
+%% (nat() -> (signed_int() -> uint()))
 'del_head_int'(_n@0, _d@1) ->
   case _d@1 of
     {'Pos', _d@2} ->
@@ -602,9 +656,11 @@
       'del_head'(_n@0, _d@3)
   end.
 
+%% (nat() -> (uint() -> uint()))
 'del_tail'(_n@0, _d@1) ->
   'rev'('del_head'(_n@0, 'rev'(_d@1))).
 
+%% (nat() -> (signed_int() -> signed_int()))
 'del_tail_int'(_n@0, _d@1) ->
   case _d@1 of
     {'Pos', _d@2} ->

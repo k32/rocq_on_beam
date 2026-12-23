@@ -19,14 +19,17 @@
          'data'/1
          ]).
 
+%% (State() -> list(nat()))
 'data'(_s@0) ->
   {'Build_State', _data@1, _@2} = _s@0,
   _data@1.
 
+%% (State() -> nat())
 'len'(_s@0) ->
   {'Build_State', _@1, _len@2} = _s@0,
   _len@2.
 
+%% (_1 -> (_1 -> ((nat() -> _1) -> (Call() -> _1))))
 'Call_rect'(_@0, _@1, _@2, _c@3) ->
   case _c@3 of
     'c_pop' ->
@@ -37,6 +40,7 @@
       _@2(_n@4)
   end.
 
+%% (_1 -> (_1 -> ((nat() -> _1) -> (Call() -> _1))))
 'Call_rec'(_@0, _@1, _@2, _c@3) ->
   case _c@3 of
     'c_pop' ->
@@ -47,6 +51,7 @@
       _@2(_n@4)
   end.
 
+%% ((nat() -> _1) -> (_1 -> (Cast() -> _1)))
 'Cast_rect'(_@0, _@1, _c@2) ->
   case _c@2 of
     {'c_apush', _n@3} ->
@@ -55,6 +60,7 @@
       _@1
   end.
 
+%% ((nat() -> _1) -> (_1 -> (Cast() -> _1)))
 'Cast_rec'(_@0, _@1, _c@2) ->
   case _c@2 of
     {'c_apush', _n@3} ->
@@ -63,18 +69,23 @@
       _@1
   end.
 
+%% ((bool() -> _1) -> (Info() -> _1))
 'Info_rect'(_flush@0, _eta@1) ->
   _flush@0(_eta@1).
 
+%% ((bool() -> _1) -> (Info() -> _1))
 'Info_rec'(_flush@0, _eta@1) ->
   _flush@0(_eta@1).
 
+%% GenServerT()
 't'() ->
   'Build_GenServerT'.
 
+%% (init_arg_t() -> init_res())
 'init'(_l@0) ->
   {'ok', {'Build_State', _l@0, 'erlang':'length'(_l@0)}}.
 
+%% (cast_t() -> (state_t() -> handle_cast_res()))
 'handle_cast'(_cast@0, _s@1) ->
   {'Build_State', _d@2, _l@3} = _s@1,
   case _cast@0 of
@@ -91,6 +102,7 @@
       end
   end.
 
+%% (call_t() -> (_1 -> (state_t() -> call_res())))
 'handle_call'(_call@0, _@1, _s@2) ->
   {'Build_State', _d@3, _l@4} = _s@2,
   case _call@0 of
@@ -109,22 +121,28 @@
       {'reply', 'ok', _@9}
   end.
 
+%% (info_t() -> (state_t() -> info_res()))
 'handle_info'(_@0, _@1) ->
   _@2 = {'Build_State', [], 0},
   {'noreply', _@2}.
 
+%% (ServerRef() -> (nat() -> unit()))
 'push'(_server@0, _n@1) ->
   'gen_server':'call'(_server@0, {'c_push', _n@1}, 'infinity').
 
+%% (ServerRef() -> option(nat()))
 'pop'(_server@0) ->
   'gen_server':'call'(_server@0, 'c_pop', 'infinity').
 
+%% (ServerRef() -> nat())
 'get_len'(_server@0) ->
   'gen_server':'call'(_server@0, 'c_get_len', 'infinity').
 
+%% (ServerRef() -> (nat() -> unit()))
 'apush'(_server@0, _n@1) ->
   'gen_server':'cast'(_server@0, {'c_apush', _n@1}).
 
+%% (ServerRef() -> unit())
 'adrop'(_server@0) ->
   'gen_server':'cast'(_server@0, 'c_adrop').
 

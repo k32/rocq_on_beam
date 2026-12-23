@@ -15,6 +15,7 @@ Extract:
   -compile([no_auto_import, nowarn_unused_function]).
   -export(['t_lfix_named'/1, 't_lfix_captures'/1, 't_is_odd'/1]).
   
+  %% (nat() -> bool())
   't_is_odd'(_a@0) ->
     (fun _fix@1(_odd@2, _n@3) ->
        case _n@3 of
@@ -25,6 +26,7 @@ Extract:
        end
      end)('false', _a@0).
   
+  %% (nat() -> nat())
   't_lfix_captures'(_x@0) ->
     _v@1 = 'Corelib.Init.Nat':'add'(_x@0, _x@0),
     (fun _fix@2(_n@3) ->
@@ -39,6 +41,7 @@ Extract:
        end
      end)(_x@0).
   
+  %% (nat() -> prod(nat(), nat()))
   't_lfix_named'(_n@0) ->
     _v@1 = {'S', _n@0},
     _myfix@2 = fun _fix@3(_a@4, _b@5) ->

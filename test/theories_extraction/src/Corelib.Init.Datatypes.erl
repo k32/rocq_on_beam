@@ -44,18 +44,23 @@
          'Empty_set_rect'/1
          ]).
 
+%% (Empty_set() -> _1)
 'Empty_set_rect'(_@0) ->
   'erlang':'error'(<<97, 98, 115, 117, 114, 100, 32, 99, 97, 115, 101>>).
 
+%% (Empty_set() -> _1)
 'Empty_set_rec'(_@0) ->
   'erlang':'error'(<<97, 98, 115, 117, 114, 100, 32, 99, 97, 115, 101>>).
 
+%% (_1 -> (unit() -> _1))
 'unit_rect'(_tt@0, _@1) ->
   _tt@0.
 
+%% (_1 -> (unit() -> _1))
 'unit_rec'(_tt@0, _@1) ->
   _tt@0.
 
+%% (_1 -> (_1 -> (bool() -> _1)))
 'bool_rect'(_true@0, _false@1, _b@2) ->
   case _b@2 of
     'true' ->
@@ -64,6 +69,7 @@
       _false@1
   end.
 
+%% (_1 -> (_1 -> (bool() -> _1)))
 'bool_rec'(_true@0, _false@1, _b@2) ->
   case _b@2 of
     'true' ->
@@ -72,6 +78,7 @@
       _false@1
   end.
 
+%% ((`Tdummy -> _1) -> ((`Tdummy -> _1) -> (bool() -> (reflect() -> _1))))
 'reflect_rect'(_ReflectT@0, _ReflectF@1, _@2, _r@3) ->
   case _r@3 of
     'ReflectT' ->
@@ -80,6 +87,7 @@
       _ReflectF@1('~ROCQ_PROP')
   end.
 
+%% ((`Tdummy -> _1) -> ((`Tdummy -> _1) -> (bool() -> (reflect() -> _1))))
 'reflect_rec'(_ReflectT@0, _ReflectF@1, _@2, _r@3) ->
   case _r@3 of
     'ReflectT' ->
@@ -88,6 +96,7 @@
       _ReflectF@1('~ROCQ_PROP')
   end.
 
+%% (bool() -> (bool() -> bool()))
 'implb'(_b1@0, _b2@1) ->
   case _b1@0 of
     'true' ->
@@ -96,30 +105,39 @@
       'true'
   end.
 
+%% (_1 -> (bool() -> _1))
 'eq_true_rect'(_@0, _@1) ->
   _@0.
 
+%% (_1 -> (bool() -> _1))
 'eq_true_rec'(_@0, _@1) ->
   _@0.
 
+%% (_1 -> (bool() -> _1))
 'eq_true_rew'(_@0, _@1) ->
   _@0.
 
+%% (_1 -> (bool() -> _1))
 'eq_true_rew_dep'(_@0, _@1) ->
   _@0.
 
+%% (bool() -> (_1 -> _1))
 'eq_true_rew_fwd_dep'(_@0, _HC@1) ->
   _HC@1.
 
+%% (bool() -> (_1 -> _1))
 'eq_true_rew_r'(_@0, _HC@1) ->
   _HC@1.
 
+%% (bool() -> (_1 -> _1))
 'eq_true_rec_r'(_@0, _H@1) ->
   _H@1.
 
+%% (bool() -> (_1 -> _1))
 'eq_true_rect_r'(_@0, _H@1) ->
   _H@1.
 
+%% (_1 -> ((nat() -> (_1 -> _1)) -> (nat() -> _1)))
 'nat_rect'(_O@0, _S@1, _n@2) ->
   case _n@2 of
     0 ->
@@ -129,6 +147,7 @@
       _S@1(_n0@3, 'nat_rect'(_O@0, _S@1, _n0@3))
   end.
 
+%% (_1 -> ((nat() -> (_1 -> _1)) -> (nat() -> _1)))
 'nat_rec'(_O@0, _S@1, _n@2) ->
   case _n@2 of
     0 ->
@@ -138,6 +157,7 @@
       _S@1(_n0@3, 'nat_rec'(_O@0, _S@1, _n0@3))
   end.
 
+%% ((_1 -> _2) -> (_2 -> (option(_1) -> _2)))
 'option_rect'(_Some@0, _None@1, _o@2) ->
   case _o@2 of
     {'value', _a@3} ->
@@ -146,6 +166,7 @@
       _None@1
   end.
 
+%% ((_1 -> _2) -> (_2 -> (option(_1) -> _2)))
 'option_rec'(_Some@0, _None@1, _o@2) ->
   case _o@2 of
     {'value', _a@3} ->
@@ -154,6 +175,7 @@
       _None@1
   end.
 
+%% ((_1 -> _2) -> (option(_1) -> option(_2)))
 'option_map'(_f@0, _o@1) ->
   case _o@1 of
     {'value', _a@2} ->
@@ -162,6 +184,7 @@
       'undefined'
   end.
 
+%% ((_1 -> _3) -> ((_2 -> _3) -> (sum(_1, _2) -> _3)))
 'sum_rect'(_inl@0, _inr@1, _s@2) ->
   case _s@2 of
     {'inl', _a@3} ->
@@ -170,6 +193,7 @@
       _inr@1(_b@4)
   end.
 
+%% ((_1 -> _3) -> ((_2 -> _3) -> (sum(_1, _2) -> _3)))
 'sum_rec'(_inl@0, _inr@1, _s@2) ->
   case _s@2 of
     {'inl', _a@3} ->
@@ -178,6 +202,7 @@
       _inr@1(_b@4)
   end.
 
+%% ((_1 -> _3) -> ((_2 -> _3) -> (result(_1, _2) -> _3)))
 'result_rect'(_Ok@0, _Error@1, _r@2) ->
   case _r@2 of
     {'ok', _a@3} ->
@@ -186,6 +211,7 @@
       _Error@1(_e@4)
   end.
 
+%% ((_1 -> _3) -> ((_2 -> _3) -> (result(_1, _2) -> _3)))
 'result_rec'(_Ok@0, _Error@1, _r@2) ->
   case _r@2 of
     {'ok', _a@3} ->
@@ -194,29 +220,36 @@
       _Error@1(_e@4)
   end.
 
+%% ((_1 -> (_2 -> _3)) -> (prod(_1, _2) -> _3))
 'prod_rect'(_pair@0, _p@1) ->
   {_a@2, _b@3} = _p@1,
   _pair@0(_a@2, _b@3).
 
+%% ((_1 -> (_2 -> _3)) -> (prod(_1, _2) -> _3))
 'prod_rec'(_pair@0, _p@1) ->
   {_a@2, _b@3} = _p@1,
   _pair@0(_a@2, _b@3).
 
+%% (prod(_1, _2) -> _1)
 'fst'(_p@0) ->
   {_x@1, _@2} = _p@0,
   _x@1.
 
+%% (prod(_1, _2) -> _2)
 'snd'(_p@0) ->
   {_@1, _y@2} = _p@0,
   _y@2.
 
+%% ((prod(_1, _2) -> _3) -> (_1 -> (_2 -> _3)))
 'curry'(_f@0, _x@1, _y@2) ->
   _f@0({_x@1, _y@2}).
 
+%% ((_1 -> (_2 -> _3)) -> (prod(_1, _2) -> _3))
 'uncurry'(_f@0, _p@1) ->
   {_x@2, _y@3} = _p@1,
   _f@0(_x@2, _y@3).
 
+%% (_2 -> ((_1 -> (list(_1) -> (_2 -> _2))) -> (list(_1) -> _2)))
 'list_rect'(_nil@0, _cons@1, _l@2) ->
   case _l@2 of
     [] ->
@@ -225,6 +258,7 @@
       _cons@1(_a@3, _l0@4, 'list_rect'(_nil@0, _cons@1, _l0@4))
   end.
 
+%% (_2 -> ((_1 -> (list(_1) -> (_2 -> _2))) -> (list(_1) -> _2)))
 'list_rec'(_nil@0, _cons@1, _l@2) ->
   case _l@2 of
     [] ->
@@ -233,6 +267,7 @@
       _cons@1(_a@3, _l0@4, 'list_rec'(_nil@0, _cons@1, _l0@4))
   end.
 
+%% (_1 -> (_1 -> (_1 -> (comparison() -> _1))))
 'comparison_rect'(_Eq@0, _Lt@1, _Gt@2, _c@3) ->
   case _c@3 of
     'Eq' ->
@@ -243,6 +278,7 @@
       _Gt@2
   end.
 
+%% (_1 -> (_1 -> (_1 -> (comparison() -> _1))))
 'comparison_rec'(_Eq@0, _Lt@1, _Gt@2, _c@3) ->
   case _c@3 of
     'Eq' ->
@@ -253,6 +289,7 @@
       _Gt@2
   end.
 
+%% (comparison() -> comparison())
 'CompOpp'(_r@0) ->
   case _r@0 of
     'Eq' ->
@@ -263,6 +300,9 @@
       'Lt'
   end.
 
+%% ((`Tdummy -> _1) -> ((`Tdummy -> _1) -> ((`Tdummy -> _1) -> 
+%%                                          (comparison
+%%                                           () -> (CompareSpecT() -> _1)))))
 'CompareSpecT_rect'(_CompEqT@0, _CompLtT@1, _CompGtT@2, _@3, _c0@4) ->
   case _c0@4 of
     'CompEqT' ->
@@ -273,6 +313,9 @@
       _CompGtT@2('~ROCQ_PROP')
   end.
 
+%% ((`Tdummy -> _1) -> ((`Tdummy -> _1) -> ((`Tdummy -> _1) -> 
+%%                                          (comparison
+%%                                           () -> (CompareSpecT() -> _1)))))
 'CompareSpecT_rec'(_CompEqT@0, _CompLtT@1, _CompGtT@2, _@3, _c0@4) ->
   case _c0@4 of
     'CompEqT' ->
@@ -283,6 +326,7 @@
       _CompGtT@2('~ROCQ_PROP')
   end.
 
+%% (comparison() -> CompareSpecT())
 'CompareSpec2Type'(_c@0) ->
   case _c@0 of
     'Eq' ->
@@ -293,9 +337,11 @@
       'CompGtT'
   end.
 
+%% (_1 -> (_1 -> (comparison() -> CompSpecT(_1))))
 'CompSpec2Type'(_@0, _@1, _eta@2) ->
   'CompareSpec2Type'(_eta@2).
 
+%% (`Tunknown -> `Tunknown)
 'id'(_x@0) ->
   _x@0.
 

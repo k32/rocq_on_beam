@@ -5,6 +5,7 @@ Extract:
   $ rocq compile -I $TESTDIR var_uniq.v > extr.hrl
 
   $ cat extr.hrl
+  %% (nat() -> option(nat()))
   't_all_var_suff_unique'(_a@0) ->
     _a@1 = case _a@0 of
              'O' ->

@@ -6,15 +6,19 @@
          'init_valid'/0
          ]).
 
+%% `Tdummy
 'init_valid'() ->
   '~ROCQ_PROP'.
 
+%% `Tdummy
 'handle_cast_valid'() ->
   '~ROCQ_PROP'.
 
+%% `Tdummy
 'handle_info_valid'() ->
   '~ROCQ_PROP'.
 
+%% `Tdummy
 'handle_call_valid'() ->
   '~ROCQ_PROP'.
 

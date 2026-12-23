@@ -10,18 +10,23 @@ Erlang float literal by construction):
   -compile([no_auto_import, nowarn_unused_function]).
   -export(['fl_tiny'/1, 'fl_big'/1, 'fl_two'/1, 'fl_one'/1, 'fl_half'/1]).
   
+  %% (unit() -> float())
   'fl_half'(_@0) ->
     5.0e-01.
   
+  %% (unit() -> float())
   'fl_one'(_@0) ->
     1.0e+00.
   
+  %% (unit() -> float())
   'fl_two'(_@0) ->
     2.0e+00.
   
+  %% (unit() -> float())
   'fl_big'(_@0) ->
     1.0e+30.
   
+  %% (unit() -> float())
   'fl_tiny'(_@0) ->
     1.5e-10.
   

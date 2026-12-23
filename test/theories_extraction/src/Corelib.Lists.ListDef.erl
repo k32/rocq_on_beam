@@ -9,6 +9,7 @@
          'map'/2
          ]).
 
+%% ((_1 -> _2) -> (list(_1) -> list(_2)))
 'map'(_f@0, _l@1) ->
   case _l@1 of
     [] ->
@@ -17,6 +18,7 @@
       [_f@0(_a@2) | 'map'(_f@0, _l@3)]
   end.
 
+%% (nat() -> (nat() -> list(nat())))
 'seq'(_start@0, _len@1) ->
   case _len@1 of
     0 ->
@@ -26,6 +28,7 @@
       [_start@0 | 'seq'('erlang':'+'(_start@0, 1), _len@2)]
   end.
 
+%% (_1 -> (nat() -> list(_1)))
 'repeat'(_x@0, _n@1) ->
   case _n@1 of
     0 ->
@@ -35,6 +38,7 @@
       [_x@0 | 'repeat'(_x@0, _k@2)]
   end.
 
+%% (nat() -> (list(_1) -> (_1 -> _1)))
 'nth'(_n@0, _l@1, _default@2) ->
   case _n@0 of
     0 ->
@@ -54,6 +58,7 @@
       end
   end.
 
+%% (nat() -> (list(_1) -> list(_1)))
 'firstn'(_n@0, _l@1) ->
   case _n@0 of
     0 ->
@@ -68,6 +73,7 @@
       end
   end.
 
+%% (nat() -> (list(_1) -> list(_1)))
 'skipn'(_n@0, _l@1) ->
   case _n@0 of
     0 ->
@@ -82,6 +88,7 @@
       end
   end.
 
+%% ((_1 -> (_1 -> comparison())) -> (list(_1) -> (list(_1) -> comparison())))
 'list_compare'(_cmp@0, _xs@1, _ys@2) ->
   case _xs@1 of
     [] ->

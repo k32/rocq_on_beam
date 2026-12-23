@@ -9,6 +9,7 @@ Extract:
   -compile([no_auto_import, nowarn_unused_function]).
   -export(['m4'/1, 'm2'/1, 'm1'/1, 'm0'/1]).
   
+  %% (nat() -> nat())
   'm0'(_a@0) ->
     case _a@0 of
       0 ->
@@ -18,6 +19,7 @@ Extract:
         _a@1
     end.
   
+  %% (nat() -> bool())
   'm1'(_a@0) ->
     case _a@0 of
       0 ->
@@ -26,6 +28,7 @@ Extract:
         'false'
     end.
   
+  %% (nat() -> nat())
   'm2'(_a@0) ->
     case _a@0 of
       0 ->
@@ -47,6 +50,7 @@ Extract:
         end
     end.
   
+  %% (nat() -> prod(nat(), (nat() -> nat())))
   'm4'(_a@0) ->
     case _a@0 of
       0 ->

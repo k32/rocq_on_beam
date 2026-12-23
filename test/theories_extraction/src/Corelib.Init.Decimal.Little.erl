@@ -2,6 +2,7 @@
 -compile([no_auto_import, nowarn_unused_function]).
 -export(['succ_double'/1, 'double'/1, 'succ'/1]).
 
+%% (uint() -> uint())
 'succ'(_d@0) ->
   case _d@0 of
     'Nil' ->
@@ -28,6 +29,7 @@
       {'D0', 'succ'(_d@10)}
   end.
 
+%% (uint() -> uint())
 'double'(_d@0) ->
   case _d@0 of
     'Nil' ->
@@ -54,6 +56,7 @@
       {'D8', 'succ_double'(_d@10)}
   end.
 
+%% (uint() -> uint())
 'succ_double'(_d@0) ->
   case _d@0 of
     'Nil' ->
