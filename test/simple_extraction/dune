@@ -4,6 +4,7 @@
        %{bin:unglue_erl}
        env.sh
        extr.erl
+       tnat.erl
        constr.v
        var_uniq.v
        eta.v
@@ -14,4 +15,10 @@
        locals.v
        s_pattern.v
        floats.v
-       pos_rect.v))
+       pos_rect.v
+       let_projection.v
+       block_arg.v
+       block_scrutinee.v
+       block_nested_let.v
+       block_prim_record.v
+       block_cons.v))

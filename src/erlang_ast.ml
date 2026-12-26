@@ -138,30 +138,34 @@ let pr_block preamble body =
 
 let pr_begin_end = pr_block (str "begin")
 
+let is_stmt_seq = function
+  | ELet (_, _, _) | ECase (_, [_]) -> true
+  | _ -> false
+
 let rec pr_ast = function
   | ELit l -> pr_literal l
   | EVar v -> pr_var v
   | ECons (hd, tl) ->
-     hv 1 (str "[" ++ pr_ast hd ++ pr_spcbar () ++ pr_ast tl ++ str "]")
+     hv 1 (str "[" ++ pr_expr hd ++ pr_spcbar () ++ pr_expr tl ++ str "]")
   | ETuple l ->
-     hv 1 (str "{" ++ prlist_with_sep pr_comma pr_tuple_elem l ++ str "}")
+     hv 1 (str "{" ++ prlist_with_sep pr_comma pr_expr l ++ str "}")
   | EMap l ->
-     let pr_assoc (k, v) = pr_ast k ++ str " => " ++ pr_ast v in
+     let pr_assoc (k, v) = pr_expr k ++ str " => " ++ pr_expr v in
      hv 2 @@ str "#{" ++ prlist_with_sep pr_comma pr_assoc l ++ str "}"
   | EApply (EOrElse, [a; b]) ->
-     h @@ surround (pr_ast a) ++ spc () ++ str "orelse" ++ spc () ++ surround (pr_ast b)
+     h @@ surround (pr_expr a) ++ spc () ++ str "orelse" ++ spc () ++ surround (pr_expr b)
   | EApply (EAndAlso, [a; b]) ->
-     hv 2 @@ surround (pr_ast a) ++ spc () ++ str "andalso" ++ spc () ++ surround (pr_ast b)
+     hv 2 @@ surround (pr_expr a) ++ spc () ++ str "andalso" ++ spc () ++ surround (pr_expr b)
   | EApply (callee, args) ->
-     hv 2 @@ pr_callee callee ++ surround (prlist_with_sep pr_comma pr_ast args)
+     hv 2 @@ pr_callee callee ++ surround (prlist_with_sep pr_comma pr_expr args)
   | ELet (v, a, rest) ->
-     pr_var v ++ str " = " ++ h (pr_ast a) ++ str "," ++ fnl () ++
+     pr_var v ++ str " = " ++ h (pr_expr a) ++ str "," ++ fnl () ++
        pr_ast rest
   | ECase (scrutinee, [ERegBranch (pat, ast)]) ->
-     v 0 (h (pr_pattern pat ++ str " = " ++ pr_ast scrutinee ++ str ",") ++
+     v 0 (h (pr_pattern pat ++ str " = " ++ pr_expr scrutinee ++ str ",") ++
             cut () ++ pr_ast ast)
   | ECase (scrutinee, branches) ->
-     let preamble = str "case " ++ pr_ast scrutinee ++ str " of" in
+     let preamble = str "case " ++ pr_expr scrutinee ++ str " of" in
      let br_sep () = str ";" ++ fnl () in
      pr_block preamble (prlist_with_sep br_sep pr_branch branches)
   | EFun (args, body) ->
@@ -171,13 +175,11 @@ let rec pr_ast = function
      let preamble = str "fun " ++ pr_var name ++ surround (prlist_with_sep pr_comma pr_var args) ++ str " ->" in
      pr_block preamble (pr_ast body)
 
-and pr_tuple_elem = function
-  | ECase (_, [_]) as ast ->
-     pr_begin_end @@ pr_ast ast
-  | ELet (_, _, _) as ast ->
-     pr_begin_end @@ pr_ast ast
-  | e ->
-     pr_ast e
+and pr_expr ast =
+  if is_stmt_seq ast then
+    pr_begin_end (pr_ast ast)
+  else
+    pr_ast ast
 
 and pr_branch = function
   | ERegBranch (pat, ast) ->
@@ -198,7 +200,7 @@ and pr_callee = function
   | ECallL (f, _) -> pr_atom f
   | ECallG (m, f, _) -> h (pr_atom m ++ str ":" ++ pr_atom f)
   | ECallV v -> pr_var v
-  | ECallExpr a -> surround (pr_ast a)
+  | ECallExpr a -> surround (pr_expr a)
   | ECallRaw s -> surround (str s)
   | EOrElse | EAndAlso ->
      CErrors.user_err (str "Invalid invokation of orelse or andalso.")
