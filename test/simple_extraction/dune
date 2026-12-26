@@ -21,4 +21,5 @@
        block_scrutinee.v
        block_nested_let.v
        block_prim_record.v
-       block_cons.v))
+       block_cons.v
+       eta_singleton.v))
