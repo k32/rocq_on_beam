@@ -7,7 +7,9 @@ Extract:
   $ cat eta.gluerl
   -module('eta').
   -compile([no_auto_import, nowarn_unused_function]).
-  -export(['t_local_eta'/2,
+  -export(['t_bound_by_case2'/2,
+           't_bound_by_case1'/1,
+           't_local_eta'/2,
            't_let_match'/2,
            't_let_chain'/3,
            'add3'/3,
@@ -91,6 +93,36 @@ Extract:
               {'pair', _x@3, _y@4}
             end,
     _fn@2(_fn@2(_a@0, _a@0), _eta@1).
+  
+  %% (my_ind(nat()) -> prod((nat() -> bool()), bool()))
+  't_bound_by_case1'(_a@0) ->
+    case _a@0 of
+      {'case1', _f@1} ->
+        {'pair', fun(_eta@2) ->
+                   _f@1('O', _eta@2)
+                 end, _f@1('O', 'O')};
+      {'case2', _f@3} ->
+        {'pair', fun(_eta@4) ->
+                   _f@3('O', 'O', _eta@4)
+                 end, _f@3('O', 'O', 'O')}
+    end.
+  
+  %% (my_ind(_1) -> (_1 -> prod((nat() -> bool()), (_1 -> (nat() -> bool())))))
+  't_bound_by_case2'(_a@0, _b@1) ->
+    case _a@0 of
+      {'case1', _f@2} ->
+        {'pair', fun(_eta@3) ->
+                   _f@2(_b@1, _eta@3)
+                 end, _f@2};
+      {'case2', _f@4} ->
+        {'pair',
+         fun(_eta@5) ->
+           _f@4(_b@1, _b@1, _eta@5)
+         end,
+         fun(_eta@6, _eta@7) ->
+           _f@4(_b@1, _eta@6, _eta@7)
+         end}
+    end.
   
 
 
