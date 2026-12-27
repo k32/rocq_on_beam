@@ -116,8 +116,15 @@ let bif_plus = ECallG (Atom "erlang", Atom "+", 2)
 
 let bif_mul = ECallG (Atom "erlang", Atom "*", 2)
 
-let push_loc_arity var arity {local_arity = l} =
-  l := EVarMap.add var arity !l
+(* Add arity of a function bound to a local variable to the local context *)
+let push_loc_arity var arity ctx =
+  let l = ctx.local_arity in
+  match EVarMap.find_opt var !l, arity with
+  | Some (Some a), Some b when a != b ->
+        panic ctx @@ str "Mismatched arity of local variable " ++ pr_var var ++ pr_comma () ++
+                       int a ++ str " != " ++ int b
+  | _, _ ->
+     l := EVarMap.add var arity !l
 
 let maybe_push_loc_arity bound_to arity ctx =
   match bound_to with
@@ -304,10 +311,12 @@ let gl_arity ctx gl =
      panic ctx (str "Reference to an unknown top-level function " ++
                   str (global_name gl))
 
-let loc_arity ctx id =
-  let var = lookup_var ctx id in
-  let l = !(ctx.local_arity) in
-  match EVarMap.find_opt var l with
+let loc_arity' ctx var =
+  EVarMap.find_opt var !(ctx.local_arity)
+
+let loc_arity ctx idx =
+  let var = lookup_var ctx idx in
+  match loc_arity' ctx var with
   | Some a ->
      a
   | None ->
@@ -490,9 +499,9 @@ let rec ml_to_erlang ctx bound_to = function
   | MLcase (tp, scrutinee, branches) ->
      tr_case ctx bound_to tp scrutinee branches
   | MLrel idx ->
-     EVar (lookup_var ctx idx)
+     tr_var ctx bound_to idx
   | MLglob gl ->
-     tr_global ctx gl
+     tr_global ctx bound_to gl
   | MLfix (i, ids, defs) ->
      fst (tr_fix ctx bound_to i ids defs)
   | MLlam (_, _) as lam ->
@@ -513,6 +522,14 @@ let rec ml_to_erlang ctx bound_to = function
   | MLparray (asts, _) ->
      (* Array is translated into a tuple: *)
      ETuple (List.map (ml_to_erlang ctx None) (Array.to_list asts))
+
+and tr_var ctx bound_to idx =
+  let var = lookup_var ctx idx in
+  begin match loc_arity' ctx var with
+  | Some a -> maybe_push_loc_arity bound_to a ctx
+  | None -> ()
+  end;
+  EVar var
 
 (* A positive built by applying the constructors to computed values
    translates to arithmetic: [xO p = 2*p], [xI p = 2*p+1].  This makes
@@ -587,7 +604,9 @@ and tr_lam ctx bound_to ast =
   end;
   EFun (vars, ml_to_erlang ctx None ast), arity
 
-and tr_global ctx gl =
+and tr_global ctx bound_to gl =
+  let a = gl_arity ctx gl in
+  maybe_push_loc_arity bound_to (Some a) ctx;
   (* TODO: distinguish global / local fun references - this is
      semantically important in Erlang, as it affects hot code swap.
      Possibly introduce a pseudo-BIF? *)
@@ -608,7 +627,6 @@ and tr_global ctx gl =
           | ErlLocal (f, a) -> ELit (EFunRefL (Atom f, a)))
     end else
     let f = global_name gl in
-    let a = gl_arity ctx gl in
     match is_local ctx gl with
     | Some m ->
        check_exported gl;

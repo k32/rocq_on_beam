@@ -22,4 +22,5 @@
        block_nested_let.v
        block_prim_record.v
        block_cons.v
-       eta_singleton.v))
+       eta_singleton.v
+       eta_let.v))
