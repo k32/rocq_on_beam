@@ -1,0 +1,13 @@
+-module('Corelib.Init.Nat').
+-compile([no_auto_import, nowarn_unused_function]).
+-export(['add'/2]).
+
+%% (nat() -> (nat() -> nat()))
+'add'(_n@0, _m@1) ->
+  case _n@0 of
+    'O' ->
+      _m@1;
+    {'S', _p@2} ->
+      {'S', 'add'(_p@2, _m@1)}
+  end.
+

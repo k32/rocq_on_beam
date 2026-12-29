@@ -33,7 +33,7 @@ is_res(Res) ->
 oracle(Res) ->
     {F, Cases} = ?m:Res(),
     {arity, N} = erlang:fun_info(F, arity),
-    [check(Res, F, N, E) || E <- Cases()].
+    [check(Res, F, N, E) || E <- Cases].
 
 check(Res, F, N, E) ->
     {Args, Expected} = entry(N, E),

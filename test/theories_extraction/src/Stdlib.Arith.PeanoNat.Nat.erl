@@ -880,7 +880,7 @@
 'even_EvenT'(_n@0) ->
   case _n@0 of
     0 ->
-      fun 'EvenT_0'/0;
+      'EvenT_0'();
     _S@5 when erlang:is_integer(_S@5), _S@5 > 0 ->
       _n@1 = _S@5 - 1,
       case _n@1 of
@@ -902,7 +902,7 @@
       _n@1 = _S@5 - 1,
       case _n@1 of
         0 ->
-          fun 'OddT_1'/0;
+          'OddT_1'();
         _S@4 when erlang:is_integer(_S@4), _S@4 > 0 ->
           _n@2 = _S@4 - 1,
           _He@3 = 'odd_OddT'(_n@2),
@@ -941,7 +941,7 @@
       _n@5 = _S@10 - 1,
       case _n@5 of
         0 ->
-          _HQP@0(0, fun 'EvenT_0'/0, _HQ0@1);
+          _HQP@0(0, 'EvenT_0'(), _HQ0@1);
         _S@9 when erlang:is_integer(_S@9), _S@9 > 0 ->
           _n@6 = _S@9 - 1,
           _HES@7 = 'OddT_S_EvenT'('erlang':'+'(_n@6, 1), _H@4),

@@ -68,6 +68,10 @@ Definition t_bound_by_case2 {A} (a : my_ind A) (b : A) :=
       (f b b, f b)
   end.
 
+Definition zero := 0.
+
+Definition one := S zero.
+
 Set Extraction Output Directory ".".
 
 Separate Extraction t_local_lam1 t_local_lam2
@@ -75,4 +79,5 @@ Separate Extraction t_local_lam1 t_local_lam2
   t_plus2 t_plus1 t_plus0
   t_local_eta
   t_let_chain t_let_match
-  t_bound_by_case1 t_bound_by_case2.
+  t_bound_by_case1 t_bound_by_case2
+  zero one.

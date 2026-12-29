@@ -634,11 +634,16 @@ and tr_global ctx bound_to gl =
     end else
     let f = global_name gl in
     match is_local ctx gl with
-    | Some m ->
+    | Some m when a > 0 ->
        check_exported gl;
        ELit (EFunRefG (Atom (ModPath.to_string m), Atom f, a))
-    | None ->
+    | None when a > 0 ->
        ELit (EFunRefL (Atom f, a))
+    | Some m ->
+       check_exported gl;
+       EApply (ECallG (Atom (ModPath.to_string m), Atom f, a), [])
+    | None ->
+       EApply (ECallL (Atom f, a), [])
 
 and tr_branch ctx bound_to tp ind (vars, pat, ast) =
   let evars, ctx = push_vars ctx vars in

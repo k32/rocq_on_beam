@@ -8,6 +8,7 @@
        constr.v
        var_uniq.v
        eta.v
+       eta_tests.erl
        mutual_fix.v
        struct.v
        custom.v

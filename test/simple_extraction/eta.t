@@ -7,7 +7,9 @@ Extract:
   $ cat eta.gluerl
   -module('eta').
   -compile([no_auto_import, nowarn_unused_function]).
-  -export(['t_bound_by_case2'/2,
+  -export(['one'/0,
+           'zero'/0,
+           't_bound_by_case2'/2,
            't_bound_by_case1'/1,
            't_local_eta'/2,
            't_let_match'/2,
@@ -124,6 +126,28 @@ Extract:
          end}
     end.
   
+  %% nat()
+  'zero'() ->
+    'O'.
+  
+  %% nat()
+  'one'() ->
+    {'S', 'zero'()}.
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -157,4 +181,9 @@ Extract:
 
 Compile:
 
-  $ erlc eta.erl
+  $ erlc eta.erl eta_tests.erl
+
+Test:
+
+  $ erl -pa . -noshell -eval "eunit:test(eta_tests), erlang:halt()."
+    All 8 tests passed.
