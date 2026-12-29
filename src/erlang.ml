@@ -222,9 +222,14 @@ let mind_of_global {table = table} r =
    the number of leading [Tarr]s. This is reliable even when the body
    has been eta-contracted by the simplifier (e.g. [fun x y -> add x y]
    becomes [add]), or replaced by [MLexn "UNUSED"] for custom fixpoints. *)
-let type_arity tp =
+let type_arity (table : Table.t) tp =
   let rec go acc = function
     | Tarr (_, t) -> go (acc + 1) t
+    | Tglob ({glob = ConstRef cr; inst}, l) ->
+       begin match lookup_typedef table cr inst @@ Environ.lookup_constant cr (Global.env ()) with
+       | Some t -> go acc t
+       | None -> acc
+       end
     | _ -> acc in
   go 0 tp
 
@@ -254,7 +259,7 @@ let push_constr_arities ctx tp ind evars pat =
        | [], [] ->
           ()
        | t :: tt, v :: vv ->
-          begin match type_arity t with
+          begin match type_arity ctx.table t with
           | 0 -> ()
           | n -> push_loc_arity v (Some n) ctx
           end;
@@ -299,7 +304,8 @@ let ml_arity ast = let rec go acc = function
     | _ -> acc in go 0 ast
 
 let push_arity gl ast tp (gctx : gctx) =
-  let arity = max (ml_arity ast) (type_arity tp) in
+  let table = State.get_table gctx.state in
+  let arity = max (ml_arity ast) (type_arity table tp) in
   Arity.push (Table.repr_of_r gl) arity;
   gctx
 
@@ -783,7 +789,7 @@ let decl_to_erlang table gl ast tp =
      its arguments.  The application is built at the MiniML level, so
      that the callee of the body is translated as a direct call rather
      than a function value applied on the spot. *)
-  let delta = max 0 (type_arity tp - List.length vars) in
+  let delta = max 0 (type_arity table tp - List.length vars) in
   let ctx, vars2, ast =
     if delta = 0 then ctx, [], ast
     else
