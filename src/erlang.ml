@@ -218,18 +218,20 @@ let mind_of_global {table = table} r =
   | _ ->
      None
 
+let tglob_expand table = function
+  | {glob = ConstRef cr; inst} ->
+     lookup_typedef table cr inst @@ Environ.lookup_constant cr (Global.env ())
+  | _ ->
+     None
+
 (* [type_arity] computes the arity of a definition from its ML type:
    the number of leading [Tarr]s. This is reliable even when the body
    has been eta-contracted by the simplifier (e.g. [fun x y -> add x y]
    becomes [add]), or replaced by [MLexn "UNUSED"] for custom fixpoints. *)
 let type_arity (table : Table.t) tp =
+  let tp = type_expand (tglob_expand table) tp in
   let rec go acc = function
     | Tarr (_, t) -> go (acc + 1) t
-    | Tglob ({glob = ConstRef cr; inst}, l) ->
-       begin match lookup_typedef table cr inst @@ Environ.lookup_constant cr (Global.env ()) with
-       | Some t -> go acc t
-       | None -> acc
-       end
     | _ -> acc in
   go 0 tp
 
@@ -253,7 +255,10 @@ let branch_var_types typ ind pat =
 let push_constr_arities ctx tp ind evars pat =
   match branch_var_types tp ind pat with
   | Some tps ->
-     let tps = List.filter (function | Tdummy _ -> false | _ -> true) tps in
+     let tps = List.filter (fun t ->
+                   match type_to_sign (tglob_expand ctx.table) t with
+                   | Keep -> true
+                   | Kill _ -> false) tps in
      let rec go tt vv =
        match tt, vv with
        | [], [] ->
