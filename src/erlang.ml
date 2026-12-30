@@ -244,15 +244,21 @@ let type_arity (table : Table.t) tp =
   let sign = type_to_signature (tglob_expand table) tp in
   List.count (function Keep -> true | _ -> false) sign
 
-let branch_var_types typ ind pat =
+let branch_var_types table typ ind pat =
   let typs = match typ with Tglob (_, l) -> l | _ -> [] in
   let of_constructor r =
     match r.glob with
     | GlobRef.ConstructRef ((_, i), j) ->
-       (* Filter out implicit arguments of the constructor: *)
        let implicits = implicits_of_global r in
        let generic = ind.ind_packets.(i).ip_types.(j - 1) in
-       let generic = List.filteri (fun i _ -> not @@ Int.Set.mem (i + 1) implicits) generic in
+       let filter i t = match type_to_sign (tglob_expand table) t with
+         | Keep ->
+            (* Filter out implicit arguments of the constructor: *)
+            not @@ Int.Set.mem (i + 1) implicits
+         | Kill _ ->
+            (* Logical argument - dropped by the Miniml *)
+            false in
+       let generic = List.filteri filter generic in
        Some (List.map (Mlutil.type_subst_list typs) generic)
     | _ -> None
   in
@@ -265,12 +271,8 @@ let branch_var_types typ ind pat =
 (* Calculate arities of variables bound by a case branch and add them
    to the context. *)
 let push_constr_arities ctx tp ind evars pat =
-  match branch_var_types tp ind pat with
+  match branch_var_types ctx.table tp ind pat with
   | Some tps ->
-     let tps = List.filter (fun t ->
-                   match type_to_sign (tglob_expand ctx.table) t with
-                   | Keep -> true
-                   | Kill _ -> false) tps in
      let rec go tt vv =
        match tt, vv with
        | [], [] ->

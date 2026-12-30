@@ -2,33 +2,8 @@
  (deps %{lib:rocq_on_beam:rocq_on_beam_plugin.cmxs}
        %{lib:rocq_on_beam:META}
        %{bin:unglue_erl}
+       (glob_files *.v)
+       (glob_files *_tests.erl)
        env.sh
        extr.erl
-       tnat.erl
-       constr.v
-       var_uniq.v
-       eta.v
-       eta_tests.erl
-       mutual_fix.v
-       struct.v
-       custom.v
-       lfix.v
-       locals.v
-       s_pattern.v
-       floats.v
-       pos_rect.v
-       let_projection.v
-       block_arg.v
-       block_scrutinee.v
-       block_nested_let.v
-       block_prim_record.v
-       block_cons.v
-       eta_singleton.v
-       eta_singleton_tests.erl
-       eta_let.v
-       eta_synonym.v
-       eta_synonym2.v
-       eta_prim_record.v
-       extraction_implicit.v
-       conservative_types.v
-       eta_logical_arg.v))
+       tnat.erl))
