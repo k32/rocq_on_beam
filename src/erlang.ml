@@ -35,7 +35,7 @@ let mlconstr_name = function
    about them. [None] eludes the arity check and eta-conversion, and
    assumes that arity of the callback = number of the applied
    arguments, i.e. the value is properly curried *)
-type loc_arity = (int option) EVarMap.t
+type loc_arity = int EVarMap.t
 
 (** Translation of terms to Erlang AST format *)
 
@@ -117,18 +117,18 @@ let bif_plus = ECallG (Atom "erlang", Atom "+", 2)
 let bif_mul = ECallG (Atom "erlang", Atom "*", 2)
 
 (* Add arity of a function bound to a local variable to the local context *)
-let push_loc_arity var arity ctx =
+let push_loc_arity ctx var arity =
   let l = ctx.local_arity in
   match EVarMap.find_opt var !l, arity with
-  | Some (Some a), Some b when a != b ->
-        panic ctx @@ str "Mismatched arity of local variable " ++ pr_var var ++ pr_comma () ++
-                       int a ++ str " != " ++ int b
+  | Some a, b when a != b ->
+     panic ctx @@ str "Mismatched arity of local variable " ++ pr_var var ++ pr_comma () ++
+                    int a ++ str " != " ++ int b
   | _, _ ->
      l := EVarMap.add var arity !l
 
-let maybe_push_loc_arity bound_to arity ctx =
+let maybe_push_loc_arity ctx bound_to arity =
   match bound_to with
-  | Some v -> push_loc_arity v arity ctx
+  | Some v -> push_loc_arity ctx v arity
   | None -> ()
 
 (* Iterate over nested lambdas, adding variables into the context.
@@ -139,10 +139,10 @@ let push_lams ctx ast =
     | MLlam (id, ast) ->
        let fresh = ctx_fresh_id ctx in
        let evar = Var (mlvar_to_name id, fresh) in
-       (* Any binder may be used as a function later: default to the
-          "assume properly curried" convention, like top-level args.
-          tr_lam / tr_fix overwrite with the exact arity when known. *)
-       push_loc_arity evar None ctx;
+       (* (\* Any binder may be used as a function later: default to the *)
+       (*    "assume properly curried" convention, like top-level args. *)
+       (*    tr_lam / tr_fix overwrite with the exact arity when known. *\) *)
+       (* push_loc_arity ctx evar None; *)
        let ctx = {ctx with scope = evar :: ctx.scope} in
        go ctx (evar :: vars) ast
     | ast ->
@@ -221,6 +221,18 @@ let mind_of_global {table = table} r =
 let tglob_expand table = function
   | {glob = ConstRef cr; inst} ->
      lookup_typedef table cr inst @@ Environ.lookup_constant cr (Global.env ())
+  | {glob = IndRef (kn, _); inst} ->
+     begin match Global.lookup_mind kn with
+     | exception _ ->
+        None
+     | mib ->
+        begin match lookup_ind table kn inst mib with
+        | Some ind when ind.ind_kind = Singleton ->
+           Some (List.hd ind.ind_packets.(0).ip_types.(0))
+        | _ ->
+           None
+        end
+     end
   | _ ->
      None
 
@@ -264,10 +276,7 @@ let push_constr_arities ctx tp ind evars pat =
        | [], [] ->
           ()
        | t :: tt, v :: vv ->
-          begin match type_arity ctx.table t with
-          | 0 -> ()
-          | n -> push_loc_arity v (Some n) ctx
-          end;
+          push_loc_arity ctx v @@ type_arity ctx.table t;
           go tt vv
        | _, _ ->
           panic ctx (str "Variable-type mismatch: " ++
@@ -537,7 +546,7 @@ let rec ml_to_erlang ctx bound_to = function
 and tr_var ctx bound_to idx =
   let var = lookup_var ctx idx in
   begin match loc_arity' ctx var with
-  | Some a -> maybe_push_loc_arity bound_to a ctx
+  | Some a -> maybe_push_loc_arity ctx bound_to a
   | None -> ()
   end;
   EVar var
@@ -597,11 +606,11 @@ and tr_fix ctx bound_to i ids defs =
     (* Compute and add arity of the fixpoint into the context: *)
     let ctx, vars, ast = push_lams ctx ast in
     let arity = List.length vars in
-    push_loc_arity id (Some arity) ctx;
+    push_loc_arity ctx id arity;
     (* Create the body: *)
     let ast = ml_to_erlang ctx None ast in
     (* Now add it to the arity lookup: *)
-    maybe_push_loc_arity bound_to (Some arity) ctx;
+    maybe_push_loc_arity ctx bound_to arity;
     EFix (id, vars, ast), arity
   else
     panic ctx (str "Mutual local fixpoints are not supported")
@@ -611,13 +620,13 @@ and tr_lam ctx bound_to ast =
   let arity = List.length vars in
   begin match bound_to with
   | None -> ()
-  | Some var -> push_loc_arity var (Some arity) ctx
+  | Some var -> push_loc_arity ctx var arity
   end;
   EFun (vars, ml_to_erlang ctx None ast), arity
 
 and tr_global ctx bound_to gl =
   let a = gl_arity ctx gl in
-  maybe_push_loc_arity bound_to (Some a) ctx;
+  maybe_push_loc_arity ctx bound_to a;
   (* TODO: distinguish global / local fun references - this is
      semantically important in Erlang, as it affects hot code swap.
      Possibly introduce a pseudo-BIF? *)
@@ -693,12 +702,7 @@ and tr_callee ctx args = function
         ECallG t, arity
      end
   | MLrel var ->
-     let arity = begin match loc_arity ctx var with
-                 | Some a ->
-                    a
-                 | None ->
-                    List.length args
-                 end in
+     let arity = loc_arity ctx var in
      (ECallV (lookup_var ctx var), arity)
   | MLlam (_, _) as lam ->
      let lam, arity = tr_lam ctx None lam in
@@ -721,15 +725,16 @@ and tr_app ctx bound_to callee args =
   | MLletin (id, e1, e2) ->
      (* Push the arguments under the let, so that the callee of the
         application stays a direct call (cf. [simpl_app] in mlutil). *)
-     ml_to_erlang ctx None
-       (MLletin (id, e1, MLapp (e2, List.map (ast_lift 1) args)))
+     ml_to_erlang ctx None @@
+       MLletin (id, e1, MLapp (e2, List.map (ast_lift 1) args))
   | MLcase (typ, e, br) ->
-     ml_to_erlang ctx None
-       (MLcase (typ, e,
-                Array.map (fun (l, p, t) ->
-                    (l, p, MLapp (t, List.map (ast_lift (List.length l)) args)))
-                  br))
+     ml_to_erlang ctx None @@
+       MLcase (typ, e,
+               Array.map (fun (l, p, t) ->
+                   (l, p, MLapp (t, List.map (ast_lift (List.length l)) args)))
+                 br)
   | _ ->
+     let args = List.filter (function MLdummy _ -> false | _ -> true) args in
      let callee, arity = tr_callee ctx args callee in
      let delta = arity - List.length args in
      let eargs = List.map (ml_to_erlang ctx None) args in
@@ -739,7 +744,7 @@ and tr_app ctx bound_to callee args =
        (* η-abstraction *)
        let vars, _ = push_n_vars "eta" delta ctx in
        let evars = List.map (fun i -> EVar i) vars in
-       maybe_push_loc_arity bound_to (Some delta) ctx;
+       maybe_push_loc_arity ctx bound_to delta;
        EFun (vars, EApply (callee, List.append eargs evars))
      else
        panic ctx (int (-delta) ++ str " extra argument(s) are applied to " ++ pr_callee callee ++ spc () ++
@@ -782,6 +787,19 @@ and tr_kill_reason = function
 
 (** Extraction of top-level definitions *)
 
+let push_args_arity ctx vars tp =
+  let rec go vv tps = match vv, tps with
+    | [], _ -> ()
+    | v :: vv, Tarr (t, tps) ->
+       (* Feedback.msg_warning @@ str "AAA " ++ pr_var v ++ spc () ++ pp_type t; *)
+       push_loc_arity ctx v @@ type_arity ctx.table t;
+       go vv tps
+    | vars, tp ->
+       panic ctx @@ str "Mismatch between the definition's type and args: " ++
+                      prlist_with_sep pr_comma pr_var vars ++ str ": " ++
+                      pp_type tp in
+  go vars tp
+
 let decl_to_erlang table gl ast tp =
   let name = label_of_global gl in
   let ctx = { table;
@@ -791,7 +809,7 @@ let decl_to_erlang table gl ast tp =
               scope = []
             } in
   let ctx, vars, ast = push_lams ctx ast in
-  List.iter (fun v -> push_loc_arity v None ctx) vars;
+  push_args_arity ctx vars @@ type_expand (tglob_expand table) tp;
   (* The simplifier eta-contracts bodies such as [fun x y -> add x y]
      into [add]; and custom fixpoint groups arrive as [MLexn "UNUSED"].
      The declared arity (from the ML type) is still 2, so we re-expand:

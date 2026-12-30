@@ -24,6 +24,7 @@
        block_prim_record.v
        block_cons.v
        eta_singleton.v
+       eta_singleton_tests.erl
        eta_let.v
        eta_synonym.v
        eta_synonym2.v

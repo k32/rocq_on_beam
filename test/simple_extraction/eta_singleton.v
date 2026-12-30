@@ -10,7 +10,7 @@ Fixpoint add2 (a b : nat) : nat :=
 
 (* One constructor with one field: a "singleton" inductive.  The match
    is translated as a pattern-binding let rather than a case. *)
-Inductive Box := box : (nat -> nat -> nat) -> Box.
+Inductive Box : Set := box : (nat -> nat -> nat) -> Box.
 
 (* [f 1] and [f 4] are partial applications of a function bound by a
    constructor pattern: they must be eta-expanded into arity-1 closures *)
