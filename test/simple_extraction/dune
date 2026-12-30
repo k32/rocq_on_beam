@@ -27,4 +27,6 @@
        eta_let.v
        eta_synonym.v
        eta_synonym2.v
-       eta_prim_record.v))
+       eta_prim_record.v
+       extraction_implicit.v
+       conservative_types.v))

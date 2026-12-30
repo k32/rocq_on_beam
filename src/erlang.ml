@@ -240,8 +240,11 @@ let branch_var_types typ ind pat =
   let of_constructor r =
     match r.glob with
     | GlobRef.ConstructRef ((_, i), j) ->
-        let generic = ind.ind_packets.(i).ip_types.(j - 1) in
-        Some (List.map (Mlutil.type_subst_list typs) generic)
+       (* Filter out implicit arguments of the constructor: *)
+       let implicits = implicits_of_global r in
+       let generic = ind.ind_packets.(i).ip_types.(j - 1) in
+       let generic = List.filteri (fun i _ -> not @@ Int.Set.mem (i + 1) implicits) generic in
+       Some (List.map (Mlutil.type_subst_list typs) generic)
     | _ -> None
   in
   match pat with
@@ -573,8 +576,8 @@ and tr_custom_match ctx bound_to scrutinee branches =
 
 and tr_case ctx bound_to tp scrutinee branches =
   match tp with
-  | Tglob (gl, _) ->
-     begin match mind_of_global ctx gl with
+  | Tglob (tp_gl, _) ->
+     begin match mind_of_global ctx tp_gl with
      | Some mind ->
         let branches = branches |>
                          Array.map (tr_branch ctx bound_to tp mind) |>
@@ -582,7 +585,7 @@ and tr_case ctx bound_to tp scrutinee branches =
         ECase (ml_to_erlang ctx None scrutinee,
                branches)
      | None ->
-        panic ctx @@ str "Match on unknown inductive " ++ str (Id.to_string (label_of_global gl))
+        panic ctx @@ str "Match on unknown inductive " ++ str (Id.to_string (label_of_global tp_gl))
      end
   | _ ->
      panic ctx @@ str "Unsupported match on " ++ pp_type tp
