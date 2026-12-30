@@ -229,11 +229,8 @@ let tglob_expand table = function
    has been eta-contracted by the simplifier (e.g. [fun x y -> add x y]
    becomes [add]), or replaced by [MLexn "UNUSED"] for custom fixpoints. *)
 let type_arity (table : Table.t) tp =
-  let tp = type_expand (tglob_expand table) tp in
-  let rec go acc = function
-    | Tarr (_, t) -> go (acc + 1) t
-    | _ -> acc in
-  go 0 tp
+  let sign = type_to_signature (tglob_expand table) tp in
+  List.count (function Keep -> true | _ -> false) sign
 
 let branch_var_types typ ind pat =
   let typs = match typ with Tglob (_, l) -> l | _ -> [] in
