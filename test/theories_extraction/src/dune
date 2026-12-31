@@ -16,7 +16,9 @@
              ../integers.gluerl
              ../gen_server_test.gluerl
              ../edge_cases.gluerl
-             ../regression.gluerl))
+             ../regression.gluerl
+             ../fmap.gluerl
+             ../Int.gluerl))
  (targets dune.inc.gen (dir gen))
  (action
   (with-stdout-to

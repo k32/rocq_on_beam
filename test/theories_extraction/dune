@@ -18,7 +18,9 @@
    gen_server.gluerl
    gen_server_test.gluerl
    edge_cases.gluerl
-   regression.gluerl))
+   regression.gluerl
+   fmap.gluerl
+   Int.gluerl))
 
 (rule
  (target "_rbuild")
