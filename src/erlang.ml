@@ -906,6 +906,21 @@ and tr_app ctx bound_to callee args =
                    (l, p, MLapp (t, List.map (ast_lift (List.length l)) args)))
                  br)
   | _ ->
+     (* Rocq's extraction fills a branch that can't be reached with an
+        application of a dummy (OCaml prints it as [Obj.magic __ x]):
+        the [O] case of a [cons] in a dependent eliminator, e.g.  An
+        expression that never returns translates it faithfully. *)
+     let rec is_dummy = function
+       | MLdummy _ ->
+          true
+       | MLmagic e ->
+          is_dummy e
+       | _ ->
+          false in
+     if is_dummy callee then
+       EApply (ECallG (Atom "erlang", Atom "error", 1),
+               [ELit (EBinary (String.to_bytes "unreachable"))])
+     else (
      let untyped =
        match callee with
        | MLrel idx ->
@@ -941,7 +956,7 @@ and tr_app ctx bound_to callee args =
           called with its own arguments, the remaining ones apply to
           its result. *)
        let first, rest = List.chop arity eargs in
-       EApply (ECallExpr (EApply (callee, first)), rest)
+       EApply (ECallExpr (EApply (callee, first)), rest))
 
 and tr_constructor ctx tp gl args =
   let tag = tr_constr_tag ctx gl in
