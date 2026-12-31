@@ -936,8 +936,12 @@ and tr_app ctx bound_to callee args =
        maybe_push_loc_arity ctx bound_to delta;
        EFun (vars, EApply (callee, List.append eargs evars))
      else
-       panic ctx (int (-delta) ++ str " extra argument(s) are applied to " ++ pr_callee callee ++ spc () ++
-                    surround (prlist_with_sep pr_comma pr_ast eargs))
+       (* Over-application: Rocq's simplification writes [(f a) b] as
+          [f a b] for a curried target language.  The function is
+          called with its own arguments, the remaining ones apply to
+          its result. *)
+       let first, rest = List.chop arity eargs in
+       EApply (ECallExpr (EApply (callee, first)), rest)
 
 and tr_constructor ctx tp gl args =
   let tag = tr_constr_tag ctx gl in
