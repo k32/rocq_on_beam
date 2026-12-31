@@ -12,8 +12,11 @@ arity-1 closure and [g] itself, both applied to 9.
   $ unglue_erl.exe eta_synonym.gluerl
   eta_synonym
 
-  $ erlc -W tnat.erl eta_synonym.erl
+Compile:
 
-  $ erl -noshell -eval 'R = try {pair, F1, F2} = eta_synonym:use(eta_synonym:v()), {F1(eta_synonym:nine()), F2(eta_synonym:one(), eta_synonym:nine())} catch error:{badarity, _} -> {error, badarity}; C:E -> {C, E} end, io:format("~p~n", [tnat:conv(R)]), halt().'
-  {10,10}
+  $ erlc -W tnat.erl eta_synonym.erl eta_synonym_tests.erl
 
+Test:
+
+  $ erl -pa . -noshell -eval "eunit:test(eta_synonym_tests), erlang:halt()."
+    Test passed.

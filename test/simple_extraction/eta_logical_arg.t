@@ -37,7 +37,11 @@ arguments of [fL], so the call through the field passes both.
           end}.
   
 
-  $ erlc -W tnat.erl eta_logical_arg.erl
+Compile:
 
-  $ erl -noshell -eval 'R = try tnat:conv(eta_logical_arg:use(eta_logical_arg:v())) catch C:E -> {C,E} end, io:format("~p~n", [R]), halt().'
-  1
+  $ erlc -W tnat.erl eta_logical_arg.erl eta_logical_arg_tests.erl
+
+Test:
+
+  $ erl -pa . -noshell -eval "eunit:test(eta_logical_arg_tests), erlang:halt()."
+    Test passed.

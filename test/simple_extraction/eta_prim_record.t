@@ -9,8 +9,11 @@ projected field.
   $ unglue_erl.exe eta_prim_record.gluerl
   eta_prim_record
 
-  $ erlc -W tnat.erl eta_prim_record.erl
+Compile:
 
-  $ erl -noshell -eval 'R = try {pair, F1, R2} = eta_prim_record:use(eta_prim_record:v()), {F1(eta_prim_record:nine()), R2} catch error:{badarity, _} -> {error, badarity}; C:E -> {C, E} end, io:format("~p~n", [tnat:conv(R)]), halt().'
-  {10,13}
+  $ erlc -W tnat.erl eta_prim_record.erl eta_prim_record_tests.erl
 
+Test:
+
+  $ erl -pa . -noshell -eval "eunit:test(eta_prim_record_tests), erlang:halt()."
+    Test passed.

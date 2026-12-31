@@ -42,10 +42,14 @@ with all the arguments.  Expected: [10].
              end).
   
 
-  $ erlc -W tnat.erl eta_untyped_ok.erl
+Compile:
 
-  $ erl -noshell -eval 'R = try tnat:conv(eta_untyped_ok:r()) catch C:E -> {C,E} end, io:format("~p~n", [R]), halt().'
-  10
+  $ erlc -W tnat.erl eta_untyped_ok.erl eta_untyped_tests.erl
+
+Test:
+
+  $ erl -pa . -noshell -eval "eunit:test(eta_untyped_tests), erlang:halt()."
+    Test passed.
 
 Applied to a different number of arguments elsewhere:
 

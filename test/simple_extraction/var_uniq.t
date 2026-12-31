@@ -29,8 +29,10 @@ Extract:
     _f@4(_f@4(_a@1)).
 
 Compile:
-  $ erlc extr.erl
 
-Run:
-  $ erl -pa . -noshell -eval "extr:run(t_all_var_suff_unique, [{'S', {'S', 'O'}}])"
-  {'Some',{'S',{'S','O'}}}
+  $ erlc extr.erl var_uniq_tests.erl
+
+Test:
+
+  $ erl -pa . -noshell -eval "eunit:test(var_uniq_tests), erlang:halt()."
+    Test passed.

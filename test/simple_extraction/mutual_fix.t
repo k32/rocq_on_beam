@@ -30,9 +30,9 @@ Extract:
 
 Compile:
 
-  $ erlc extr.erl
+  $ erlc extr.erl mutual_fix_tests.erl
 
-Run:
+Test:
 
-  $ erl -pa . -noshell -eval "extr:run(t_mutual_fix, [{'S', {'S', 'O'}}])"
-  {'S','O'}
+  $ erl -pa . -noshell -eval "eunit:test(mutual_fix_tests), erlang:halt()."
+    Test passed.

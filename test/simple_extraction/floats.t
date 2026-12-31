@@ -34,7 +34,11 @@ Erlang float literal by construction):
   $ unglue_erl.exe floats.gluerl
   floats
 
-  $ erlc floats.erl
+Compile:
 
-  $ erl -pa . -noshell -eval 'io:format("~p~n", [[floats:fl_half(tt), floats:fl_one(tt), floats:fl_two(tt), floats:fl_big(tt), floats:fl_tiny(tt)]]), halt().'
-  [0.5,1.0,2.0,1.0e30,1.5e-10]
+  $ erlc floats.erl floats_tests.erl
+
+Test:
+
+  $ erl -pa . -noshell -eval "eunit:test(floats_tests), erlang:halt()."
+    Test passed.

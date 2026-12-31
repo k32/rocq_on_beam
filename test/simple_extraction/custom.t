@@ -96,27 +96,11 @@ Extract:
   $ unglue_erl.exe custom.gluerl
   custom
 
-Compile and run:
+Compile:
 
-  $ erlc custom.erl
+  $ erlc custom.erl custom_tests.erl
 
-  $ erl -pa . -noshell -eval 'io:format("~p~n", [custom:t_call_custom(1)]), halt().'
-  2
+Test:
 
-  $ erl -pa . -noshell -eval 'io:format("~p~n", [custom:constr_pair(1)]), halt().'
-  {1,1}
-
-  $ erl -pa . -noshell -eval 'io:format("~p~n", [custom:match_pair({1, 2})]), halt().'
-  1
-
-  $ erl -pa . -noshell -eval 'io:format("~p~n", [custom:constr_list(1)]), halt().'
-  [1,1,1]
-
-  $ erl -pa . -noshell -eval 'io:format("~p~n", [custom:mylen([1, 2, 3, 4])]), halt().'
-  {'S',{'S',{'S',{'S','O'}}}}
-
-  $ erl -pa . -noshell -eval 'io:format("~p~n", [custom:t_bool_ops(true, true)]), halt().'
-  false
-
-  $ erl -pa . -noshell -eval 'io:format("~p~n", [custom:t_bool_ops(false, true)]), halt().'
-  true
+  $ erl -pa . -noshell -eval "eunit:test(custom_tests), erlang:halt()."
+    All 6 tests passed.

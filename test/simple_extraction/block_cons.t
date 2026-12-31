@@ -28,7 +28,11 @@ followed by the argument list.
   $ unglue_erl.exe block_cons.gluerl
   block_cons
 
-  $ erlc -W tnat.erl block_cons.erl
+Compile:
 
-  $ erl -noshell -eval 'R = try tnat:conv(block_cons:cons_case(block_cons:v(), [1])) catch C:E -> {C,E} end, io:format("~p~n", [R]), halt().'
-  [3,1]
+  $ erlc -W tnat.erl block_cons.erl block_cons_tests.erl
+
+Test:
+
+  $ erl -pa . -noshell -eval "eunit:test(block_cons_tests), erlang:halt()."
+    Test passed.

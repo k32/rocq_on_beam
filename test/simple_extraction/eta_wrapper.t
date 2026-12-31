@@ -189,7 +189,11 @@ Expected: [use v = 1], [uselet = 2], [uselam = 2], [useeta = 1],
     end.
   
 
-  $ erlc -W tnat.erl eta_wrapper.erl
+Compile:
 
-  $ erl -noshell -eval 'R = try tnat:conv({eta_wrapper:use(eta_wrapper:v()), eta_wrapper:use(eta_wrapper:letL()), eta_wrapper:use(eta_wrapper:lamL()), eta_wrapper:use(eta_wrapper:etaL()), eta_wrapper:w1(), eta_wrapper:w2(5), eta_wrapper:w3(), eta_wrapper:ho(), eta_wrapper:bar(), eta_wrapper:baz(), eta_wrapper:baz2(), eta_wrapper:useu(), eta_wrapper:uselamu(), eta_wrapper:use2(eta_wrapper:v2()), eta_wrapper:use3(eta_wrapper:v3())}) catch C:E -> {C,E} end, io:format("~p~n", [R]), halt().'
-  {1,2,2,1,1,5,1,2,1,1,2,1,3,2,3}
+  $ erlc -W tnat.erl eta_wrapper.erl eta_wrapper_tests.erl
+
+Test:
+
+  $ erl -pa . -noshell -eval "eunit:test(eta_wrapper_tests), erlang:halt()."
+    All 15 tests passed.

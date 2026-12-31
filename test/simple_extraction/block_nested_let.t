@@ -36,7 +36,11 @@ A let in the value of another let.  Without the block the chain
   $ unglue_erl.exe block_nested_let.gluerl
   block_nested_let
 
-  $ erlc -W tnat.erl block_nested_let.erl
+Compile:
 
-  $ erl -noshell -eval 'R = try tnat:conv(block_nested_let:nested(block_nested_let:three())) catch C:E -> {C,E} end, io:format("~p~n", [R]), halt().'
-  18
+  $ erlc -W tnat.erl block_nested_let.erl block_nested_let_tests.erl
+
+Test:
+
+  $ erl -pa . -noshell -eval "eunit:test(block_nested_let_tests), erlang:halt()."
+    Test passed.

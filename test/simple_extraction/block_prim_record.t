@@ -33,7 +33,11 @@ Expected: the two fields, 3 and 7.
   $ unglue_erl.exe block_prim_record.gluerl
   block_prim_record
 
-  $ erlc -W tnat.erl block_prim_record.erl
+Compile:
 
-  $ erl -noshell -eval 'R = try tnat:conv(block_prim_record:use(block_prim_record:v())) catch C:E -> {C,E} end, io:format("~p~n", [R]), halt().'
-  {pair,3,7}
+  $ erlc -W tnat.erl block_prim_record.erl block_prim_record_tests.erl
+
+Test:
+
+  $ erl -pa . -noshell -eval "eunit:test(block_prim_record_tests), erlang:halt()."
+    Test passed.

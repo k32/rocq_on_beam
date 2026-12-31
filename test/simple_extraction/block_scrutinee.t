@@ -63,7 +63,11 @@ same as block_arg.t.  Expected: [(3 - 1) + 10] and [((3 + 3 + 3) - 1) + 10].
   $ unglue_erl.exe block_scrutinee.gluerl
   block_scrutinee
 
-  $ erlc -W tnat.erl block_scrutinee.erl
+Compile:
 
-  $ erl -noshell -eval 'R = try tnat:conv({block_scrutinee:scrut_case(block_scrutinee:v()), block_scrutinee:scrut_let(block_scrutinee:three())}) catch C:E -> {C,E} end, io:format("~p~n", [R]), halt().'
-  {12,18}
+  $ erlc -W tnat.erl block_scrutinee.erl block_scrutinee_tests.erl
+
+Test:
+
+  $ erl -pa . -noshell -eval "eunit:test(block_scrutinee_tests), erlang:halt()."
+    2 tests passed.

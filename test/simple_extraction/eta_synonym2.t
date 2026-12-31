@@ -8,8 +8,11 @@ type: the stored type is [Tglob (Endo, [nat])], arity 0.
   $ unglue_erl.exe eta_synonym2.gluerl
   eta_synonym2
 
-  $ erlc -W tnat.erl eta_synonym2.erl
+Compile:
 
-  $ erl -noshell -eval 'R = try {pair, F1, F2} = eta_synonym2:use(eta_synonym2:v()), {F1(eta_synonym2:nine()), F2(eta_synonym2:one(), eta_synonym2:nine())} catch error:{badarity, _} -> {error, badarity}; C:E -> {C, E} end, io:format("~p~n", [tnat:conv(R)]), halt().'
-  {10,10}
+  $ erlc -W tnat.erl eta_synonym2.erl eta_synonym2_tests.erl
 
+Test:
+
+  $ erl -pa . -noshell -eval "eunit:test(eta_synonym2_tests), erlang:halt()."
+    Test passed.

@@ -10,8 +10,11 @@ is evaluated and discarded.  Expected: the two fields of [mkP2 3 7].
   $ unglue_erl.exe let_projection.gluerl
   let_projection
 
-  $ erlc -W tnat.erl let_projection.erl
+Compile:
 
-  $ erl -noshell -eval 'R = try {tnat:conv(let_projection:getboth(let_projection:v())), tnat:conv(let_projection:getboth2(let_projection:v()))} catch C:E -> {C, E} end, io:format("~p~n", [R]), halt().'
-  {{pair,3,7},{pair,3,7}}
+  $ erlc -W tnat.erl let_projection.erl let_projection_tests.erl
 
+Test:
+
+  $ erl -pa . -noshell -eval "eunit:test(let_projection_tests), erlang:halt()."
+    2 tests passed.

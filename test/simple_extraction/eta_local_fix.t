@@ -35,7 +35,11 @@ applied to, and [g I] is eta-expanded.  Expected: [8].
                       {'S', {'S', {'S', {'S', {'S', {'S', {'S', 'O'}}}}}}}).
   
 
-  $ erlc -W tnat.erl eta_local_fix.erl
+Compile:
 
-  $ erl -noshell -eval 'R = try tnat:conv(eta_local_fix:r3()) catch C:E -> {C,E} end, io:format("~p~n", [R]), halt().'
-  8
+  $ erlc -W tnat.erl eta_local_fix.erl eta_local_fix_tests.erl
+
+Test:
+
+  $ erl -pa . -noshell -eval "eunit:test(eta_local_fix_tests), erlang:halt()."
+    Test passed.

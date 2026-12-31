@@ -9,7 +9,11 @@ arity-1 closure.
   $ unglue_erl.exe eta_let.gluerl
   eta_let
 
-  $ erlc -W tnat.erl eta_let.erl
+Compile:
 
-  $ erl -noshell -eval 'R = try {pair, F1, R2} = eta_let:t_let(eta_let:v()), {F1(eta_let:nine()), R2} catch error:{badarity, _} -> {error, badarity}; C:E -> {C, E} end, io:format("~p~n", [tnat:conv(R)]), halt().'
-  {10,10}
+  $ erlc -W tnat.erl eta_let.erl eta_let_tests.erl
+
+Test:
+
+  $ erl -pa . -noshell -eval "eunit:test(eta_let_tests), erlang:halt()."
+    Test passed.

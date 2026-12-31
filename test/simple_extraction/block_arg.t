@@ -49,7 +49,11 @@ comma splits the call.  Expected: [3 + 1] and [(3 + 3 + 3) + 1].
   $ unglue_erl.exe block_arg.gluerl
   block_arg
 
-  $ erlc -W tnat.erl block_arg.erl
+Compile:
 
-  $ erl -noshell -eval 'R = try tnat:conv({block_arg:arg_case(block_arg:v()), block_arg:arg_let(block_arg:three())}) catch C:E -> {C,E} end, io:format("~p~n", [R]), halt().'
-  {4,10}
+  $ erlc -W tnat.erl block_arg.erl block_arg_tests.erl
+
+Test:
+
+  $ erl -pa . -noshell -eval "eunit:test(block_arg_tests), erlang:halt()."
+    2 tests passed.
