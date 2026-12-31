@@ -327,9 +327,20 @@ let ml_arity ast = let rec go acc = function
     | MLlam (_, ast) -> go (acc + 1) ast
     | _ -> acc in go 0 ast
 
+(* The arity of a global is the number of leading arrows of its ML type:
+   Rocq's extraction passes exactly that many arguments at a saturated
+   call, logical ones included.  The body may have fewer lambdas (an
+   eta-contracted body, [MLexn] for a custom fixpoint); [decl_to_erlang]
+   re-expands it to that arity.  It can't have more. *)
 let push_arity gl ast tp (gctx : gctx) =
   let table = State.get_table gctx.state in
-  let arity = max (ml_arity ast) (type_arity table tp) in
+  let arity = type_arity table tp in
+  let n = ml_arity ast in
+  if n > arity then
+    CErrors.user_err Pp.(str "In " ++ GlobRef.print gl.glob ++
+                         str ": the definition has " ++ int n ++
+                         str " arguments but its type has " ++ int arity ++
+                         str " arrows: " ++ surround (pp_type tp));
   Arity.push (Table.repr_of_r gl) arity;
   gctx
 
