@@ -17,7 +17,8 @@
    integers.gluerl
    gen_server.gluerl
    gen_server_test.gluerl
-   edge_cases.gluerl))
+   edge_cases.gluerl
+   regression.gluerl))
 
 (rule
  (target "_rbuild")

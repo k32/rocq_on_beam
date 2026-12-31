@@ -78,3 +78,7 @@
       (aliases runtest)
       (deps ./gen/my_awesome_lib.integers.erl)
       (action (diff ./my_awesome_lib.integers.erl ./gen/my_awesome_lib.integers.erl)))
+(rule (mode promote)
+      (aliases runtest)
+      (deps ./gen/my_awesome_lib.regression.erl)
+      (action (diff ./my_awesome_lib.regression.erl ./gen/my_awesome_lib.regression.erl)))
