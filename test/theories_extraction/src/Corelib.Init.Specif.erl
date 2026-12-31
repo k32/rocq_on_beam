@@ -7,7 +7,7 @@
          'dependent_choice'/3,
          'bool_choice'/2,
          'Choice2'/1,
-         'Choice'/1,
+         'Choice'/2,
          'sumor_rec'/3,
          'sumor_rect'/3,
          'sumbool_rec'/3,
@@ -327,8 +327,8 @@
   end.
 
 %% ((_1 -> sig(_2)) -> sig((_1 -> _2)))
-'Choice'(_H@0) ->
-  _H@0.
+'Choice'(_H@0, _eta@1) ->
+  _H@0(_eta@1).
 
 %% ((_1 -> sigT(_2, _3)) -> sigT((_1 -> _2), (_1 -> _3)))
 'Choice2'(_H@0) ->
