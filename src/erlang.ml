@@ -151,10 +151,6 @@ let push_lams ctx ast =
     | MLlam (id, ast) ->
        let fresh = ctx_fresh_id ctx in
        let evar = Var (mlvar_to_name id, fresh) in
-       (* (\* Any binder may be used as a function later: default to the *)
-       (*    "assume properly curried" convention, like top-level args. *)
-       (*    tr_lam / tr_fix overwrite with the exact arity when known. *\) *)
-       (* push_loc_arity ctx evar None; *)
        let ctx = {ctx with scope = evar :: ctx.scope} in
        go ctx (evar :: vars) ast
     | ast ->
