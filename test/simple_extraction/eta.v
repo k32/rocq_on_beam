@@ -48,10 +48,36 @@ Definition t_local_eta {T} (a : nat) : T -> _ :=
   let fn {A B} (x : A) (y : B) := (x, y) in
   fn (fn a a).
 
+Inductive my_ind (A : Set) : Set :=
+| case1 : (A -> nat -> bool) -> my_ind A
+| case2 : (A -> A -> nat -> bool) -> my_ind A.
+
+Definition t_bound_by_case1 (a : my_ind nat) :=
+  match a with
+  | case1 _ f =>
+      (f 0, f 0 0)
+  | case2 _ f =>
+      (f 0 0, f 0 0 0)
+  end.
+
+Definition t_bound_by_case2 {A} (a : my_ind A) (b : A) :=
+  match a with
+  | case1 _ f =>
+      (f b, f)
+  | case2 _ f =>
+      (f b b, f b)
+  end.
+
+Definition zero := 0.
+
+Definition one := S zero.
+
 Set Extraction Output Directory ".".
 
 Separate Extraction t_local_lam1 t_local_lam2
   t_apply_var2 t_apply_var1
   t_plus2 t_plus1 t_plus0
   t_local_eta
-  t_let_chain t_let_match.
+  t_let_chain t_let_match
+  t_bound_by_case1 t_bound_by_case2
+  zero one.

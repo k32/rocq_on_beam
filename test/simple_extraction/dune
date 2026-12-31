@@ -2,16 +2,8 @@
  (deps %{lib:rocq_on_beam:rocq_on_beam_plugin.cmxs}
        %{lib:rocq_on_beam:META}
        %{bin:unglue_erl}
+       (glob_files *.v)
+       (glob_files *_tests.erl)
        env.sh
        extr.erl
-       constr.v
-       var_uniq.v
-       eta.v
-       mutual_fix.v
-       struct.v
-       custom.v
-       lfix.v
-       locals.v
-       s_pattern.v
-       floats.v
-       pos_rect.v))
+       tnat.erl))

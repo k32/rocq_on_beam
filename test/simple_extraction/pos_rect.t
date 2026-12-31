@@ -10,6 +10,7 @@ positive-eliminators pseudo-function:
   -compile([no_auto_import, nowarn_unused_function]).
   -export(['use_rect'/2]).
   
+  %% (nat() -> (positive() -> nat()))
   'use_rect'(_x@0, _p@1) ->
     fun(_eta@6) ->
       'match_on_positives_isnt_supported'(fun(_@2, _@3) ->
@@ -25,8 +26,8 @@ positive-eliminators pseudo-function:
   pos_rect
 
   $ erlc pos_rect.erl
-  pos_rect.erl:7:5: function match_on_positives_isnt_supported/5 undefined
-  %    7|     'match_on_positives_isnt_supported'(fun(_@2, _@3) ->
+  pos_rect.erl:8:5: function match_on_positives_isnt_supported/5 undefined
+  %    8|     'match_on_positives_isnt_supported'(fun(_@2, _@3) ->
   %     |     ^
   
   [1]

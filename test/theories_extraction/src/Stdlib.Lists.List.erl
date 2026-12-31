@@ -40,6 +40,7 @@
          'hd'/2
          ]).
 
+%% (_1 -> (list(_1) -> _1))
 'hd'(_default@0, _l@1) ->
   case _l@1 of
     [] ->
@@ -48,6 +49,7 @@
       _x@2
   end.
 
+%% (list(_1) -> option(_1))
 'hd_error'(_l@0) ->
   case _l@0 of
     [] ->
@@ -56,6 +58,7 @@
       {'value', _x@1}
   end.
 
+%% (list(_1) -> list(_1))
 'tl'(_l@0) ->
   case _l@0 of
     [] ->
@@ -64,6 +67,7 @@
       _@2
   end.
 
+%% (list(_1) -> sumor(sigT(_1, sig(list(_1)))))
 'destruct_list'(_l@0) ->
   case _l@0 of
     [] ->
@@ -72,6 +76,7 @@
       {'inleft', {'existT', _a@1, _l0@2}}
   end.
 
+%% ((_1 -> (_1 -> sumbool())) -> (_1 -> (list(_1) -> sumbool())))
 'in_dec'(_H@0, _a@1, _l@2) ->
   case _l@2 of
     [] ->
@@ -86,6 +91,7 @@
       end
   end.
 
+%% (nat() -> (list(_1) -> (_1 -> bool())))
 'nth_ok'(_n@0, _l@1, _default@2) ->
   case _n@0 of
     0 ->
@@ -105,6 +111,7 @@
       end
   end.
 
+%% (nat() -> (list(_1) -> (_1 -> sumbool())))
 'nth_in_or_default'(_n@0, _l@1, _d@2) ->
   case _l@1 of
     [] ->
@@ -119,6 +126,7 @@
       end
   end.
 
+%% (list(_1) -> (nat() -> option(_1)))
 'nth_error'(_l@0, _n@1) ->
   case _n@1 of
     0 ->
@@ -138,6 +146,7 @@
       end
   end.
 
+%% (_1 -> (list(_1) -> (nat() -> _1)))
 'nth_default'(_default@0, _l@1, _n@2) ->
   case 'nth_error'(_l@1, _n@2) of
     {'value', _x@3} ->
@@ -146,6 +155,7 @@
       _default@0
   end.
 
+%% (list(_1) -> (_1 -> _1))
 'last'(_l@0, _d@1) ->
   case _l@0 of
     [] ->
@@ -159,6 +169,7 @@
       end
   end.
 
+%% (list(_1) -> list(_1))
 'removelast'(_l@0) ->
   case _l@0 of
     [] ->
@@ -172,6 +183,7 @@
       end
   end.
 
+%% (list(_1) -> sigT(list(_1), sig(_1)))
 'exists_last'(_l@0) ->
   case _l@0 of
     [] ->
@@ -187,6 +199,7 @@
       end
   end.
 
+%% ((_1 -> (_1 -> sumbool())) -> (_1 -> (list(_1) -> list(_1))))
 'remove'(_@0, _x@1, _l@2) ->
   case _l@2 of
     [] ->
@@ -200,6 +213,7 @@
       end
   end.
 
+%% ((_1 -> (_1 -> sumbool())) -> (list(_1) -> (_1 -> nat())))
 'count_occ'(_@0, _l@1, _x@2) ->
   case _l@1 of
     [] ->
@@ -214,6 +228,7 @@
       end
   end.
 
+%% (list(_1) -> (list(_1) -> list(_1)))
 'rev_append'(_l@0, _@1) ->
   case _l@0 of
     [] ->
@@ -222,6 +237,7 @@
       'rev_append'(_l@3, [_a@2 | _@1])
   end.
 
+%% (list(list(_1)) -> list(_1))
 'concat'(_l@0) ->
   case _l@0 of
     [] ->
@@ -230,6 +246,7 @@
       'erlang':'++'(_x@1, 'concat'(_l@2))
   end.
 
+%% ((_1 -> (_1 -> sumbool())) -> (list(_1) -> (list(_1) -> sumbool())))
 'list_eq_dec'(_@0, _l@1, _@2) ->
   case _l@1 of
     [] ->
@@ -253,6 +270,7 @@
       end
   end.
 
+%% ((_1 -> list(_2)) -> (list(_1) -> list(_2)))
 'flat_map'(_f@0, _l@1) ->
   case _l@1 of
     [] ->
@@ -261,6 +279,7 @@
       'erlang':'++'(_f@0(_x@2), 'flat_map'(_f@0, _l@3))
   end.
 
+%% ((_1 -> (_2 -> _1)) -> (list(_2) -> (_1 -> _1)))
 'fold_left'(_f@0, _l@1, _a0@2) ->
   case _l@1 of
     [] ->
@@ -269,6 +288,7 @@
       'fold_left'(_f@0, _l@4, _f@0(_a0@2, _b@3))
   end.
 
+%% ((_2 -> (_1 -> _1)) -> (_1 -> (list(_2) -> _1)))
 'fold_right'(_f@0, _a0@1, _l@2) ->
   case _l@2 of
     [] ->
@@ -277,6 +297,7 @@
       _f@0(_b@3, 'fold_right'(_f@0, _a0@1, _l@4))
   end.
 
+%% (list(_1) -> (list(_2) -> list(list(prod(_1, _2)))))
 'list_power'(_l@0, _@1) ->
   case _l@0 of
     [] ->
@@ -289,6 +310,7 @@
                  end, 'list_power'(_l@3, _@1))
   end.
 
+%% ((_1 -> bool()) -> (list(_1) -> bool()))
 'existsb'(_f@0, _l@1) ->
   case _l@1 of
     [] ->
@@ -297,6 +319,7 @@
       (_f@0(_a@2)) orelse ('existsb'(_f@0, _l@3))
   end.
 
+%% ((_1 -> bool()) -> (list(_1) -> bool()))
 'forallb'(_f@0, _l@1) ->
   case _l@1 of
     [] ->
@@ -305,6 +328,7 @@
       (_f@0(_a@2)) andalso ('forallb'(_f@0, _l@3))
   end.
 
+%% ((_1 -> bool()) -> (list(_1) -> list(_1)))
 'filter'(_f@0, _l@1) ->
   case _l@1 of
     [] ->
@@ -318,6 +342,7 @@
       end
   end.
 
+%% ((_1 -> bool()) -> (list(_1) -> option(_1)))
 'find'(_f@0, _l@1) ->
   case _l@1 of
     [] ->
@@ -331,6 +356,7 @@
       end
   end.
 
+%% ((_1 -> bool()) -> (list(_1) -> prod(list(_1), list(_1))))
 'partition'(_f@0, _l@1) ->
   case _l@1 of
     [] ->
@@ -345,6 +371,7 @@
       end
   end.
 
+%% ((_1 -> (_1 -> sumbool())) -> (_1 -> (list(_1) -> list(_1))))
 'remove\''(_@0, _x@1, _eta@2) ->
   'filter'(fun(_y@3) ->
              case _@0(_x@1, _y@3) of
@@ -355,6 +382,7 @@
              end
            end, _eta@2).
 
+%% ((_1 -> (_1 -> sumbool())) -> (list(_1) -> (_1 -> nat())))
 'count_occ\''(_@0, _l@1, _x@2) ->
   'erlang':'length'('filter'(fun(_y@3) ->
                                case _@0(_y@3, _x@2) of
@@ -365,6 +393,7 @@
                                end
                              end, _l@1)).
 
+%% (list(prod(_1, _2)) -> prod(list(_1), list(_2)))
 'split'(_l@0) ->
   case _l@0 of
     [] ->
@@ -375,6 +404,7 @@
       {[_x@3 | _left@5], [_y@4 | _right@6]}
   end.
 
+%% (list(_1) -> (list(_2) -> list(prod(_1, _2))))
 'combine'(_l@0, _@1) ->
   case _l@0 of
     [] ->
@@ -388,6 +418,7 @@
       end
   end.
 
+%% (list(_1) -> (list(_2) -> list(prod(_1, _2))))
 'list_prod'(_l@0, _@1) ->
   case _l@0 of
     [] ->
@@ -399,6 +430,7 @@
                     'list_prod'(_t@3, _@1))
   end.
 
+%% ((_1 -> (_1 -> sumbool())) -> (list(_1) -> list(_1)))
 'nodup'(_decA@0, _l@1) ->
   case _l@1 of
     [] ->
@@ -412,6 +444,7 @@
       end
   end.
 
+%% (list(_1) -> ((_1 -> sumbool()) -> sumbool()))
 'Exists_dec'(_l@0, _Pdec@1) ->
   case _l@0 of
     [] ->
@@ -425,6 +458,7 @@
       end
   end.
 
+%% (_2 -> ((_1 -> (list(_1) -> (`Tdummy -> _2))) -> (list(_1) -> _2)))
 'Forall_rect'(_H@0, _@1, _l@2) ->
   case _l@2 of
     [] ->
@@ -433,6 +467,7 @@
       _@1(_a@3, _l0@4, '~ROCQ_PROP')
   end.
 
+%% ((_1 -> sumbool()) -> (list(_1) -> sumbool()))
 'Forall_dec'(_Pdec@0, _l@1) ->
   case _l@1 of
     [] ->
@@ -446,12 +481,15 @@
       end
   end.
 
+%% ((_1 -> sumbool()) -> (list(_1) -> sumbool()))
 'Forall_Exists_dec'(_eta@0, _eta@1) ->
   'Forall_dec'(_eta@0, _eta@1).
 
+%% (list(nat()) -> nat())
 'list_sum'(_l@0) ->
   'fold_right'(fun 'erlang':'+'/2, 0, _l@0).
 
+%% (list(nat()) -> nat())
 'list_max'(_l@0) ->
   'fold_right'(fun 'erlang':'max'/2, 0, _l@0).
 

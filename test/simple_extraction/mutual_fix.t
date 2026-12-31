@@ -5,6 +5,7 @@ Extract:
   $ rocq compile -I $TESTDIR mutual_fix.v > extr.hrl
 
   $ cat extr.hrl
+  %% (nat() -> nat())
   't_mutual_fix2'(_a@0) ->
     case _a@0 of
       'O' ->
@@ -13,6 +14,7 @@ Extract:
         't_mutual_fix'(_a@1)
     end.
   
+  %% (nat() -> nat())
   't_mutual_fix'(_a@0) ->
     _x@1 = {'S', _a@0},
     case _a@0 of
@@ -28,9 +30,9 @@ Extract:
 
 Compile:
 
-  $ erlc extr.erl
+  $ erlc extr.erl mutual_fix_tests.erl
 
-Run:
+Test:
 
-  $ erl -pa . -noshell -eval "extr:run(t_mutual_fix, [{'S', {'S', 'O'}}])"
-  {'S','O'}
+  $ erl -pa . -noshell -eval "eunit:test(mutual_fix_tests), erlang:halt()."
+    Test passed.

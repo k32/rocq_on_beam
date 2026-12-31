@@ -21,60 +21,79 @@
          'div2_double'/0
          ]).
 
+%% `Tdummy
 'div2_double'() ->
   '~ROCQ_PROP'.
 
+%% `Tdummy
 'div2_succ_double'() ->
   '~ROCQ_PROP'.
 
+%% `Tdummy
 'testbit_odd_0'() ->
   '~ROCQ_PROP'.
 
+%% `Tdummy
 'testbit_even_0'() ->
   '~ROCQ_PROP'.
 
+%% `Tdummy
 'shiftl_spec_low'() ->
   '~ROCQ_PROP'.
 
+%% `Tdummy
 'div2_bitwise'() ->
   '~ROCQ_PROP'.
 
+%% `Tdummy
 'odd_bitwise'() ->
   '~ROCQ_PROP'.
 
+%% `Tdummy
 'testbit_bitwise_1'() ->
   '~ROCQ_PROP'.
 
+%% `Tdummy
 'testbit_bitwise_2'() ->
   '~ROCQ_PROP'.
 
+%% `Tdummy
 'land_spec'() ->
   '~ROCQ_PROP'.
 
+%% `Tdummy
 'ldiff_spec'() ->
   '~ROCQ_PROP'.
 
+%% `Tdummy
 'lor_spec'() ->
   '~ROCQ_PROP'.
 
+%% `Tdummy
 'lxor_spec'() ->
   '~ROCQ_PROP'.
 
+%% `Tdummy
 'div2_spec'() ->
   '~ROCQ_PROP'.
 
+%% `Tdummy
 'testbit_odd_succ'() ->
   '~ROCQ_PROP'.
 
+%% `Tdummy
 'testbit_even_succ'() ->
   '~ROCQ_PROP'.
 
+%% `Tdummy
 'testbit_neg_r'() ->
   '~ROCQ_PROP'.
 
+%% `Tdummy
 'shiftl_spec_high'() ->
   '~ROCQ_PROP'.
 
+%% `Tdummy
 'shiftr_spec'() ->
   '~ROCQ_PROP'.
 

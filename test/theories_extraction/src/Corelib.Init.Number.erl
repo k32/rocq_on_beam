@@ -14,6 +14,7 @@
          'uint_beq'/2
          ]).
 
+%% (uint() -> (uint() -> bool()))
 'uint_beq'(_X@0, _Y@1) ->
   case _X@0 of
     {'UIntDecimal', _u@2} ->
@@ -32,6 +33,7 @@
       end
   end.
 
+%% (uint() -> (uint() -> sumbool()))
 'uint_eq_dec'(_x@0, _y@1) ->
   _b@2 = 'uint_beq'(_x@0, _y@1),
   case _b@2 of
@@ -41,6 +43,7 @@
       'false'
   end.
 
+%% (signed_int() -> (signed_int() -> bool()))
 'signed_int_beq'(_X@0, _Y@1) ->
   case _X@0 of
     {'IntDecimal', _i@2} ->
@@ -59,6 +62,7 @@
       end
   end.
 
+%% (signed_int() -> (signed_int() -> sumbool()))
 'signed_int_eq_dec'(_x@0, _y@1) ->
   _b@2 = 'signed_int_beq'(_x@0, _y@1),
   case _b@2 of
@@ -68,6 +72,7 @@
       'false'
   end.
 
+%% (number() -> (number() -> bool()))
 'number_beq'(_X@0, _Y@1) ->
   case _X@0 of
     {'Decimal', _d@2} ->
@@ -86,6 +91,7 @@
       end
   end.
 
+%% (number() -> (number() -> sumbool()))
 'number_eq_dec'(_x@0, _y@1) ->
   _b@2 = 'number_beq'(_x@0, _y@1),
   case _b@2 of
@@ -95,12 +101,15 @@
       'false'
   end.
 
+%% (uint() -> uint())
 'uint_of_uint'(_i@0) ->
   _i@0.
 
+%% (signed_int() -> signed_int())
 'int_of_int'(_i@0) ->
   _i@0.
 
+%% (uint() -> option(uint()))
 'to_dec_uint'(_i@0) ->
   case _i@0 of
     {'UIntDecimal', _u@1} ->
@@ -109,6 +118,7 @@
       'undefined'
   end.
 
+%% (uint() -> option(uint()))
 'to_hex_uint'(_i@0) ->
   case _i@0 of
     {'UIntDecimal', _@1} ->
@@ -117,6 +127,7 @@
       {'value', _u@2}
   end.
 
+%% (signed_int() -> option(signed_int()))
 'to_dec_int'(_i@0) ->
   case _i@0 of
     {'IntDecimal', _u@1} ->
@@ -125,6 +136,7 @@
       'undefined'
   end.
 
+%% (signed_int() -> option(signed_int()))
 'to_hex_int'(_i@0) ->
   case _i@0 of
     {'IntDecimal', _@1} ->

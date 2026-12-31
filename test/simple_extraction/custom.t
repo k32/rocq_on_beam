@@ -20,22 +20,28 @@ Extract:
            't_call_custom'/1
            ]).
   
+  %% (nat() -> nat())
   't_call_custom'(_a@0) ->
     'erlang':'+'(_a@0, _a@0).
   
+  %% (nat() -> (nat() -> nat()))
   't_call_custom_eta'(_a@0, _eta@1) ->
     'erlang':'+'('erlang':'+'(_a@0, {'S', 'O'}), _eta@1).
   
+  %% (_1 -> prod(_1, _1))
   'constr_pair'(_a@0) ->
     {_a@0, _a@0}.
   
+  %% (prod(_1, _1) -> _1)
   'match_pair'(_p@0) ->
     {_a@1, _@2} = _p@0,
     _a@1.
   
+  %% (_1 -> list(_1))
   'constr_list'(_a@0) ->
     [_a@0 | [_a@0 | [_a@0 | []]]].
   
+  %% (list(_1) -> nat())
   'mylen'(_l@0) ->
     (fun _fix@1(_len@2, _l@3) ->
        case _l@3 of
@@ -46,6 +52,7 @@ Extract:
        end
      end)('O', _l@0).
   
+  %% (bool() -> (bool() -> bool()))
   't_bool_ops'(_a@0, _b@1) ->
     (('erlang':'not'(_a@0)) andalso ((_a@0) orelse ('erlang':'xor'(_b@1, _a@0))))
       andalso
@@ -89,27 +96,11 @@ Extract:
   $ unglue_erl.exe custom.gluerl
   custom
 
-Compile and run:
+Compile:
 
-  $ erlc custom.erl
+  $ erlc custom.erl custom_tests.erl
 
-  $ erl -pa . -noshell -eval 'io:format("~p~n", [custom:t_call_custom(1)]), halt().'
-  2
+Test:
 
-  $ erl -pa . -noshell -eval 'io:format("~p~n", [custom:constr_pair(1)]), halt().'
-  {1,1}
-
-  $ erl -pa . -noshell -eval 'io:format("~p~n", [custom:match_pair({1, 2})]), halt().'
-  1
-
-  $ erl -pa . -noshell -eval 'io:format("~p~n", [custom:constr_list(1)]), halt().'
-  [1,1,1]
-
-  $ erl -pa . -noshell -eval 'io:format("~p~n", [custom:mylen([1, 2, 3, 4])]), halt().'
-  {'S',{'S',{'S',{'S','O'}}}}
-
-  $ erl -pa . -noshell -eval 'io:format("~p~n", [custom:t_bool_ops(true, true)]), halt().'
-  false
-
-  $ erl -pa . -noshell -eval 'io:format("~p~n", [custom:t_bool_ops(false, true)]), halt().'
-  true
+  $ erl -pa . -noshell -eval "eunit:test(custom_tests), erlang:halt()."
+    All 6 tests passed.
