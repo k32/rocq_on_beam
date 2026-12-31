@@ -1,11 +1,11 @@
 %% Tests of the extracted finite map with Z keys
-%% (my_awesome_lib.fmap.ZM, FMapAVL.Make Z_as_OT).
+%% (my_awesome_lib.fmap.ZM, FMapAVL.Make Z_OT).
 %%
 %% Two layers, both over the interface S of FMapInterface:
 %%
-%%  - oracle tests, same as regression_tests: every res_F/0 of the Rocq
-%%    module returns {F, Cases}, the cases being the ground truth
-%%    computed by Rocq itself;
+%%  - oracle tests (oracle.erl): every res_F/0 of the Rocq module
+%%    returns {F, Cases}, the cases being the ground truth computed by
+%%    Rocq itself;
 %%  - property-based tests: random maps and keys from a seeded
 %%    generator, the extracted map being compared with a model
 %%    (maps:map()) through every operation.  A failure reports the
@@ -22,40 +22,7 @@
 %% --------------------------------------------------------------------
 
 oracle_test_() ->
-    lists:append([oracle(Res) || Res <- oracles()]).
-
-oracles() ->
-    lists:sort([Res || {Res, 0} <- ?m:module_info(exports), is_res(Res)]).
-
-is_res(Res) ->
-    case atom_to_list(Res) of
-        "res_" ++ _ -> true;
-        _ -> false
-    end.
-
-oracle(Res) ->
-    {F, Cases} = ?m:Res(),
-    {arity, N} = erlang:fun_info(F, arity),
-    [check_oracle(Res, F, N, E) || E <- Cases].
-
-check_oracle(Res, F, N, E) ->
-    {Args, Expected} = entry(N, E),
-    Name = lists:flatten(io_lib:format("~s(~s)",
-                                       [Res,
-                                        string:join([io_lib:format("~p", [A]) || A <- Args],
-                                                    ", ")])),
-    {Name, fun() -> ?assertEqual(Expected, apply(F, Args)) end}.
-
-%% A Rocq tuple (a1, ..., aN, expected) is left-nested
-%% ((a1, ..., aN), expected) and extracts to nested Erlang pairs.
-
-entry(N, E) ->
-    {args(N, element(1, E)), element(2, E)}.
-
-args(1, T) ->
-    [T];
-args(N, T) ->
-    args(N - 1, element(1, T)) ++ [element(2, T)].
+    oracle:tests(?m).
 
 %% --------------------------------------------------------------------
 %% Property-based tests: the extracted map against a model

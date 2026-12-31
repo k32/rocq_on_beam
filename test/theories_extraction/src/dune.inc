@@ -130,3 +130,7 @@
       (aliases runtest)
       (deps ./gen/my_awesome_lib.regression.erl)
       (action (diff ./my_awesome_lib.regression.erl ./gen/my_awesome_lib.regression.erl)))
+(rule (mode promote)
+      (aliases runtest)
+      (deps ./gen/my_awesome_lib.typeclasses.erl)
+      (action (diff ./my_awesome_lib.typeclasses.erl ./gen/my_awesome_lib.typeclasses.erl)))

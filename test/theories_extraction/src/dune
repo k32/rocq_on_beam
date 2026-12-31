@@ -18,6 +18,7 @@
              ../edge_cases.gluerl
              ../regression.gluerl
              ../fmap.gluerl
+             ../typeclasses.gluerl
              ../Int.gluerl))
  (targets dune.inc.gen (dir gen))
  (action
