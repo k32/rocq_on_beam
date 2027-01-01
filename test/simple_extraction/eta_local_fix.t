@@ -16,18 +16,19 @@ applied to, and [g I] is eta-expanded.  Expected: [8].
   
   %% (nat() -> (nat() -> nat()))
   'local_fix_param'(_n@0, _eta@1) ->
-    ((fun _fix@2(_g@3, _m@4) ->
-        case _m@4 of
-          'O' ->
-            fun(_eta@5) ->
-              _g@3('~ROCQ_PROP', _eta@5)
-            end;
-          {'S', _@6} ->
-            _fix@2(_g@3, _@6)
-        end
-      end)(fun(_@7, _x@8) ->
-             {'S', _x@8}
-           end, _n@0))(_eta@1).
+    _MLapp@2 = (fun _fix@3(_g@4, _m@5) ->
+                  case _m@5 of
+                    'O' ->
+                      fun(_eta@6) ->
+                        _g@4('~ROCQ_PROP', _eta@6)
+                      end;
+                    {'S', _@7} ->
+                      _fix@3(_g@4, _@7)
+                  end
+                end)(fun(_@8, _x@9) ->
+                       {'S', _x@9}
+                     end, _n@0),
+    _MLapp@2(_eta@1).
   
   %% nat()
   'r3'() ->

@@ -617,6 +617,24 @@ let rec arity ctx k = function
   | _ ->
      None
 
+(** Flatten nested applications iff the total number of the arguments
+    applied to the deepest callee is exactly equal to its arity.
+    Otherwise return the original form. *)
+let flatten_mlapps ctx callee args =
+  let rec go callee args =
+    match callee with
+    | MLapp (callee, args') ->
+       go callee (args' @ args)
+    | _ ->
+       callee, args
+  in
+  let callee', args' = go callee args in
+  match arity ctx 0 callee' with
+  | Some a when a = List.length args' ->
+     callee', args'
+  | _ ->
+     callee, args
+
 let rec ml_to_erlang ctx bound_to = function
   | MLcons (tp, gl, args) as ast ->
      tr_cons ctx bound_to ast tp gl args
@@ -899,9 +917,11 @@ and tr_callee ctx args = function
   | MLmagic ast ->
      tr_callee ctx args ast
   | ast ->
+     (* Should not happen *)
      panic ctx (str "Unsupported type of callee " ++ str (mlconstr_name ast))
 
 and tr_app ctx bound_to callee args =
+  let callee, args = flatten_mlapps ctx callee args in
   match callee with
   | _ when is_dummy callee ->
      (* Unreachable branch. Rocq's extraction fills a branch that
@@ -910,32 +930,6 @@ and tr_app ctx bound_to callee args =
         dependent eliminator, e.g. An expression that never returns
         translates it faithfully. *)
      tr_exception "unreachable - dummy callee"
-  | MLapp (callee, args') ->
-     (* Rocq's simplification leaves no nested application, but the
-        re-expansion of a top-level definition in [decl_to_erlang] and
-        the flattening of a lambda in [tr_lam] do.  When the inner call
-        is saturated, its result is a value that the outer arguments
-        apply to; otherwise the application goes on as one call. *)
-     let saturated =
-       match arity ctx 0 callee with
-       | Some a ->
-          Int.equal a (List.length args')
-       | None ->
-          (* A function without type information is translated as
-             saturated (see [loc_arity]): its result is not a
-             function. *)
-          begin match callee with
-           | MLrel idx ->
-              untyped_app ctx (lookup_var ctx idx) (List.length args')
-           | _ ->
-              ()
-          end;
-          true in
-     if saturated then
-       EApply (ECallExpr (tr_app ctx None callee args'),
-               List.map (ml_to_erlang ctx None) args)
-     else
-       tr_app ctx bound_to callee (List.append args' args)
   | MLletin (id, e1, e2) ->
      (* Push the arguments under the let, so that the callee of the
         application stays a direct call (cf. [simpl_app] in mlutil). *)
