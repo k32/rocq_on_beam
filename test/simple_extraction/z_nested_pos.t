@@ -3,8 +3,6 @@ pseudo-function that stands for "matching on [positive] isn't
 supported" (see pos_rect.t); the module doesn't compile.  Matching on
 the constructors of [Z] alone works (z_match is custom-extracted).
 
-  $ . ./env.sh
-
   $ rocq compile -I $TESTDIR z_nested_pos.v
 
   $ unglue_erl.exe z_nested_pos.gluerl
@@ -16,3 +14,4 @@ the constructors of [Z] alone works (z_match is custom-extracted).
   %     |                          ^
   
   [1]
+

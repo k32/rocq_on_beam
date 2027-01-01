@@ -1,4 +1,5 @@
 (cram
+ (setup_scripts env.sh)
  (deps %{lib:rocq_on_beam:rocq_on_beam_plugin.cmxs}
        %{lib:rocq_on_beam:META}
        %{bin:unglue_erl}

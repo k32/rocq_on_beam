@@ -3,8 +3,6 @@ must be wrapped in [begin ... end]; without the block the let-bound
 variable receives the whole scrutinee instead of the field, and the field
 is evaluated and discarded.  Expected: the two fields of [mkP2 3 7].
 
-  $ . ./env.sh
-
   $ rocq compile -I $TESTDIR let_projection.v
 
   $ unglue_erl.exe let_projection.gluerl

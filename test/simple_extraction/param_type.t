@@ -1,8 +1,6 @@
 Type parameter instantiated with [Type]: the head variable is bound by
 the branch but its substituted ML type is [Tdummy].
 
-  $ . ./env.sh
-
   $ rocq compile -I $TESTDIR param_type.v
 
   $ cat param_type.gluerl
@@ -19,3 +17,4 @@ the branch but its substituted ML type is [Tdummy].
         _rest@2
     end.
   
+

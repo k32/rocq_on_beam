@@ -7,8 +7,6 @@ Expected: [use v = 1], [uselet = 2], [uselam = 2], [useeta = 1],
 [w1 = 1], [w2 5 = 5], [w3 = 1], [ho = 2], [bar = 1], [baz = 1],
 [baz2 = 2], [useu = 1], [uselamu = 3], [use2 = 3], [use3 = 14].
 
-  $ . ./env.sh
-
   $ rocq compile -I $TESTDIR eta_wrapper.v
 
   $ unglue_erl.exe eta_wrapper.gluerl
@@ -188,6 +186,34 @@ Expected: [use v = 1], [uselet = 2], [uselam = 2], [useeta = 1],
         'O'
     end.
   
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 Compile:
 

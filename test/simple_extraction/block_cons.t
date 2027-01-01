@@ -2,8 +2,6 @@ A single-branch case as the head of a list cell ([hd | tl]): the
 comma of the statement sequence must not end the cell.  Expected: [3]
 followed by the argument list.
 
-  $ . ./env.sh
-
   $ rocq compile -I $TESTDIR block_cons.v
 
   $ cat block_cons.gluerl
@@ -24,6 +22,9 @@ followed by the argument list.
      {'S', {'S', {'S', 'O'}}},
      {'S', {'S', {'S', {'S', {'S', {'S', {'S', 'O'}}}}}}}}.
   
+
+
+
 
   $ unglue_erl.exe block_cons.gluerl
   block_cons

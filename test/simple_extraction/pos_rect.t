@@ -1,8 +1,6 @@
 Local calls in custom extraction strings (the f/a form) and the
 positive-eliminators pseudo-function:
 
-  $ . ./env.sh
-
   $ rocq compile -I $TESTDIR pos_rect.v 2>/dev/null
 
   $ cat pos_rect.gluerl
@@ -21,6 +19,8 @@ positive-eliminators pseudo-function:
                                           end, _x@0, _p@1, _eta@6)
     end.
   
+
+
 
   $ unglue_erl.exe pos_rect.gluerl
   pos_rect

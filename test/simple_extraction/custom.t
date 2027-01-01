@@ -1,5 +1,3 @@
-  $ . ./env.sh
-
 Extract:
 
   $ rocq compile -I $TESTDIR custom.v
@@ -58,6 +56,14 @@ Extract:
       andalso
       ('erlang':'xor'(_a@0, _b@1)).
   
+
+
+
+
+
+
+
+
 
 
 

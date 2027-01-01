@@ -1,5 +1,3 @@
-  $ . ./env.sh
-
   $ rocq compile -I $TESTDIR constr.v
   %% nat()
   't_nat'() ->

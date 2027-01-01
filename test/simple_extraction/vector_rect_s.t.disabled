@@ -5,8 +5,6 @@ an unreachable branch that Rocq extracts as an application of a dummy
 [erlang:error(<<"unreachable">>)]: every generated module compiles,
 and [Vector.fold_left] runs.  Expected: [6].
 
-  $ . ./env.sh
-
   $ rocq compile -Q . "" vector_rect_s.v
   File "./vector_rect_s.v", line 8, characters 0-34:
   Warning: Using Vector.t is known to be technically difficult, see

@@ -2,8 +2,6 @@
 branch signature ([Kill (Kimplicit _)]) while its type is not a
 [Tdummy], so the variable-type check sees one more type than variables.
 
-  $ . ./env.sh
-
   $ rocq compile -I $TESTDIR extraction_implicit.v
 
   $ cat extraction_implicit.gluerl
@@ -24,3 +22,5 @@ branch signature ([Kill (Kimplicit _)]) while its type is not a
         {'pair', fun 'null1'/1, fun 'null1'/1}
     end.
   
+
+

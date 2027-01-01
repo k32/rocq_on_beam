@@ -1,8 +1,6 @@
 Float literal printing (always in scientific notation, which is a valid
 Erlang float literal by construction):
 
-  $ . ./env.sh
-
   $ rocq compile -I $TESTDIR floats.v 2>/dev/null
 
   $ cat floats.gluerl
@@ -30,6 +28,12 @@ Erlang float literal by construction):
   'fl_tiny'(_dummy@0) ->
     1.5e-10.
   
+
+
+
+
+
+
 
   $ unglue_erl.exe floats.gluerl
   floats

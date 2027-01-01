@@ -1,8 +1,6 @@
 A [Set]-valued constructor argument ([Set + nat]): the branch of [inl]
 binds one variable, whose type is [Tdummy] after substitution.
 
-  $ . ./env.sh
-
   $ rocq compile -I $TESTDIR param_sum.v
 
   $ cat param_sum.gluerl
@@ -19,3 +17,4 @@ binds one variable, whose type is [Tdummy] after substitution.
         _n@2
     end.
   
+

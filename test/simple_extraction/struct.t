@@ -1,5 +1,3 @@
-  $ . ./env.sh
-
   $ rocq compile -I $TESTDIR struct.v
   -module('struct.m').
   -compile([no_auto_import, nowarn_unused_function]).

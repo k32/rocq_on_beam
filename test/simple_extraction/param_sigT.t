@@ -1,8 +1,6 @@
 A [sigT] whose first parameter is [Set] (a type paired with a value):
 the first field is bound in the branch, but has a dummy ML type.
 
-  $ . ./env.sh
-
   $ rocq compile -I $TESTDIR param_sigT.v
 
   $ cat param_sigT.gluerl
@@ -19,3 +17,5 @@ the first field is bound in the branch, but has a dummy ML type.
   'v'() ->
     {'existT', '~ROCQ_TYPE', {'S', {'S', {'S', {'S', {'S', 'O'}}}}}}.
   
+
+

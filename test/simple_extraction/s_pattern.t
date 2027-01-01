@@ -1,5 +1,3 @@
-  $ . ./env.sh
-
 Extract:
 
   $ rocq compile -I $TESTDIR s_pattern.v
@@ -66,6 +64,11 @@ Extract:
          end}
     end.
   
+
+
+
+
+
 
 
 

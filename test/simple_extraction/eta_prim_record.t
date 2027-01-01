@@ -2,8 +2,6 @@ Record with primitive projections: [g 1] must become an arity-1
 closure.  Note: Rocq 9 extracts such record patterns as one [let] per
 projected field.
 
-  $ . ./env.sh
-
   $ rocq compile -I $TESTDIR eta_prim_record.v
 
   $ unglue_erl.exe eta_prim_record.gluerl

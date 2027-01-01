@@ -5,8 +5,6 @@ the constant back as [fun _ -> fL] when it is stored in the field.  The
 wrapper is translated as a function taking the dummy argument and the
 arguments of [fL], so the call through the field passes both.
 
-  $ . ./env.sh
-
   $ rocq compile -I $TESTDIR eta_logical_arg.v
 
   $ unglue_erl.exe eta_logical_arg.gluerl
@@ -36,6 +34,10 @@ arguments of [fL], so the call through the field passes both.
             'fL'(_@1)
           end}.
   
+
+
+
+
 
 Compile:
 

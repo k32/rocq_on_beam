@@ -3,8 +3,6 @@ constructor, one field) is partially applied.  The match is extracted
 as a let, so no arity is recorded for the bound variable.  Expected:
 two arity-1 closures, [add2 1] and [add2 4], applied to 9.
 
-  $ . ./env.sh
-
   $ rocq compile -I $TESTDIR eta_singleton.v
 
   $ unglue_erl.exe eta_singleton.gluerl
@@ -50,6 +48,13 @@ two arity-1 closures, [add2 1] and [add2 4], applied to 9.
   'nine'() ->
     {'S', {'S', {'S', {'S', {'S', {'S', {'S', {'S', {'S', 'O'}}}}}}}}}.
   
+
+
+
+
+
+
+
 
 
 

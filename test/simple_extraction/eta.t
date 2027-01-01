@@ -1,5 +1,3 @@
-  $ . ./env.sh
-
 Extract:
 
   $ rocq compile -I $TESTDIR eta.v
@@ -134,6 +132,22 @@ Extract:
   'one'() ->
     {'S', 'zero'()}.
   
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

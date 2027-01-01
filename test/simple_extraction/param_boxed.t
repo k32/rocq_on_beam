@@ -2,8 +2,6 @@ A user-defined container instantiated with a logical type
 ([boxed Prop]): the field is bound in the branch, but has a dummy ML
 type.
 
-  $ . ./env.sh
-
   $ rocq compile -I $TESTDIR param_boxed.v
 
   $ cat param_boxed.gluerl
@@ -24,3 +22,5 @@ type.
   'v'() ->
     {'mk_box', '~ROCQ_TYPE'}.
   
+
+

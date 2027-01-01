@@ -5,8 +5,6 @@ the constructor field is declared with a type synonym
 a non-function and no arity is recorded for it.  Expected: [g 1] as an
 arity-1 closure and [g] itself, both applied to 9.
 
-  $ . ./env.sh
-
   $ rocq compile -I $TESTDIR eta_synonym.v
 
   $ unglue_erl.exe eta_synonym.gluerl

@@ -2,8 +2,6 @@
 branch as a variable (its type is not expunged), so the number of
 branch variables is larger than the number of non-dummy types.
 
-  $ . ./env.sh
-
   $ rocq compile -I $TESTDIR conservative_types.v
 
   $ cat conservative_types.gluerl
