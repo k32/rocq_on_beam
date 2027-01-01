@@ -338,9 +338,12 @@ let check_exported gl =
     CErrors.user_err (str "Remote call to a non-exported function " ++ gl ++ fnl () ++
                         str "Fix using 'Erlang Export " ++ gl ++ str "'")
 
-let ml_arity ast = let rec go acc = function
+(** Derive arity of a term according to its structure *)
+let term_arity ast =
+  let rec go acc = function
     | MLlam (_, ast) -> go (acc + 1) ast
-    | _ -> acc in go 0 ast
+    | _ -> acc in
+  go 0 ast
 
 (* The arity of a global is the number of leading arrows of its ML type:
    Rocq's extraction passes exactly that many arguments at a saturated
@@ -350,7 +353,7 @@ let ml_arity ast = let rec go acc = function
 let push_arity gl ast tp (gctx : gctx) =
   let table = State.get_table gctx.state in
   let arity = type_arity table tp in
-  let n = ml_arity ast in
+  let n = term_arity ast in
   if n > arity then
     CErrors.user_err Pp.(str "In " ++ GlobRef.print gl.glob ++
                          str ": the definition has " ++ int n ++
@@ -359,6 +362,7 @@ let push_arity gl ast tp (gctx : gctx) =
   Arity.push (Table.repr_of_r gl) arity;
   gctx
 
+(** Get cached arity of a global definition *)
 let gl_arity ctx gl =
   match Arity.lookup (Table.repr_of_r gl) with
   | Some a ->
@@ -566,6 +570,45 @@ let is_untyped ctx = function
   | _ ->
      false
 
+(* For a strict curried target language Rocq's extraction expunges the
+   logical arguments of a definition ([fun _ x -> e] becomes [fun x -> e])
+   and, wherever the result is used at a type that still has the logical
+   arrow, wraps it back: [fun _ -> f], [fun x _ -> f x].  In OCaml the
+   wrapper is a curried function: applied to the dummy and then to the
+   arguments of [f].  In a language with fixed arities it is a function
+   of arity 1 returning [f], and a call with the arguments of [f] can't
+   go through it.
+
+   A lambda whose body is a (possibly partial) application of a function
+   value of known arity takes its own parameters and then the arguments
+   the body leaves to apply.  For a wrapper this gives
+
+     fun _ -> f       ~>  fun(_W, X1, ..., Xn) -> f(X1, ..., Xn)
+     fun x _ -> f x   ~>  fun(_X, _W, Y1, ..., Yr) -> f(_X, Y1, ..., Yr)
+
+   which is the arrow count of the lambda's type, as for any other
+   function.  The logical argument stays a real argument on both sides.
+
+   A Rocq wrapper only wraps a function value: a reference or a partial
+   application of one; its body is never a lambda. *)
+let rec arity ctx k = function
+  | MLglob gl ->
+     Some (gl_arity ctx gl)
+  | MLrel idx ->
+     (* The body is under the [k] wrapper's binders: skip them. *)
+     loc_arity' ctx @@ lookup_var ctx (idx - k)
+  | MLlam _ as lam ->
+     Some (term_arity lam)
+  | MLfix (i, _, defs) ->
+     Some (term_arity defs.(i))
+  | MLmagic e ->
+     arity ctx k e
+  | MLapp (callee, args) ->
+     (* A partial application: what is left to apply. *)
+     Option.map (fun n -> n - List.length args) (arity ctx k callee)
+  | _ ->
+     None
+
 let rec ml_to_erlang ctx bound_to = function
   | MLcons (tp, gl, args) as ast ->
      tr_cons ctx bound_to ast tp gl args
@@ -692,7 +735,7 @@ and tr_fix ctx bound_to i ids defs args =
   if Array.length ids = 1 && i = 0 then
     (* Arities of the arguments the fixpoint is applied to, resolved in
        the scope outside the fixpoint. *)
-    let arg_arities = List.map (value_arity ctx 0) args in
+    let arg_arities = List.map (arity ctx 0) args in
     (* Add function itself into the scope - that requires shifting the
        de Brujin indices: *)
     let id, ctx = push_var (Id (Id.of_string "fix")) ctx in
@@ -723,45 +766,6 @@ and tr_fix ctx bound_to i ids defs args =
   else
     panic ctx (str "Mutual local fixpoints are not supported")
 
-(* For a strict curried target language Rocq's extraction expunges the
-   logical arguments of a definition ([fun _ x -> e] becomes [fun x -> e])
-   and, wherever the result is used at a type that still has the logical
-   arrow, wraps it back: [fun _ -> f], [fun x _ -> f x].  In OCaml the
-   wrapper is a curried function: applied to the dummy and then to the
-   arguments of [f].  In a language with fixed arities it is a function
-   of arity 1 returning [f], and a call with the arguments of [f] can't
-   go through it.
-
-   A lambda whose body is a (possibly partial) application of a function
-   value of known arity takes its own parameters and then the arguments
-   the body leaves to apply.  For a wrapper this gives
-
-     fun _ -> f       ~>  fun(_W, X1, ..., Xn) -> f(X1, ..., Xn)
-     fun x _ -> f x   ~>  fun(_X, _W, Y1, ..., Yr) -> f(_X, Y1, ..., Yr)
-
-   which is the arrow count of the lambda's type, as for any other
-   function.  The logical argument stays a real argument on both sides.
-
-   A Rocq wrapper only wraps a function value: a reference or a partial
-   application of one; its body is never a lambda. *)
-and value_arity ctx k = function
-  | MLglob gl ->
-     Some (gl_arity ctx gl)
-  | MLrel idx ->
-     (* The body is under the [k] wrapper's binders: skip them. *)
-     loc_arity' ctx @@ lookup_var ctx (idx - k)
-  | MLlam _ as lam ->
-     Some (ml_arity lam)
-  | MLfix (i, _, defs) ->
-     Some (ml_arity defs.(i))
-  | MLmagic e ->
-     value_arity ctx k e
-  | MLapp (e, a) ->
-     (* A partial application: what is left to apply. *)
-     Option.map (fun n -> n - List.length a) (value_arity ctx k e)
-  | _ ->
-     None
-
 and tr_lam ctx bound_to ast =
   (* The parameters of the lambda chain and the body under them. *)
   let ctx, vars, e = push_lams ctx ast in
@@ -771,7 +775,7 @@ and tr_lam ctx bound_to ast =
      (* The body is a function value, possibly partially applied: as a
         function of the arrow count of its type, the lambda takes its
         own parameters and then the remaining arguments of the body. *)
-     begin match value_arity ctx 0 e with
+     begin match arity ctx 0 e with
       | Some r when r > 0 ->
          let xs, ctx = push_n_anon r ctx in
          (* [xs] is [X1] ... [Xr], i.e. [MLrel r] ... [MLrel 1]. *)
@@ -900,7 +904,7 @@ and tr_app ctx bound_to callee args =
         is saturated, its result is a value that the outer arguments
         apply to; otherwise the application goes on as one call. *)
      let saturated =
-       match value_arity ctx 0 callee with
+       match arity ctx 0 callee with
        | Some a ->
           Int.equal a (List.length args')
        | None ->
