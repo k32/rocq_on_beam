@@ -30,43 +30,43 @@
   _len@2.
 
 %% (_1 -> (_1 -> ((nat() -> _1) -> (Call() -> _1))))
-'Call_rect'(_@0, _@1, _@2, _c@3) ->
+'Call_rect'(_c_pop@0, _c_get_len@1, _c_push@2, _c@3) ->
   case _c@3 of
     'c_pop' ->
-      _@0;
+      _c_pop@0;
     'c_get_len' ->
-      _@1;
+      _c_get_len@1;
     {'c_push', _n@4} ->
-      _@2(_n@4)
+      _c_push@2(_n@4)
   end.
 
 %% (_1 -> (_1 -> ((nat() -> _1) -> (Call() -> _1))))
-'Call_rec'(_@0, _@1, _@2, _c@3) ->
+'Call_rec'(_c_pop@0, _c_get_len@1, _c_push@2, _c@3) ->
   case _c@3 of
     'c_pop' ->
-      _@0;
+      _c_pop@0;
     'c_get_len' ->
-      _@1;
+      _c_get_len@1;
     {'c_push', _n@4} ->
-      _@2(_n@4)
+      _c_push@2(_n@4)
   end.
 
 %% ((nat() -> _1) -> (_1 -> (Cast() -> _1)))
-'Cast_rect'(_@0, _@1, _c@2) ->
+'Cast_rect'(_c_apush@0, _c_adrop@1, _c@2) ->
   case _c@2 of
     {'c_apush', _n@3} ->
-      _@0(_n@3);
+      _c_apush@0(_n@3);
     'c_adrop' ->
-      _@1
+      _c_adrop@1
   end.
 
 %% ((nat() -> _1) -> (_1 -> (Cast() -> _1)))
-'Cast_rec'(_@0, _@1, _c@2) ->
+'Cast_rec'(_c_apush@0, _c_adrop@1, _c@2) ->
   case _c@2 of
     {'c_apush', _n@3} ->
-      _@0(_n@3);
+      _c_apush@0(_n@3);
     'c_adrop' ->
-      _@1
+      _c_adrop@1
   end.
 
 %% ((bool() -> _1) -> (Info() -> _1))

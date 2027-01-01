@@ -579,13 +579,13 @@
 
 %% (uint() -> prod(uint(), nat()))
 'nztail'(_d@0) ->
-  _aux@1 = fun _fix@2(_@3) ->
-             case _@3 of
-               {'D0', _@4} ->
-                 {_r@5, _n@6} = _fix@2(_@4),
+  _aux@1 = fun _fix@2(_d_rev@3) ->
+             case _d_rev@3 of
+               {'D0', _d_rev@4} ->
+                 {_r@5, _n@6} = _fix@2(_d_rev@4),
                  {_r@5, 'erlang':'+'(_n@6, 1)};
                _ ->
-                 {_@3, 0}
+                 {_d_rev@3, 0}
              end
            end,
   {_r@7, _n@8} = _aux@1('rev'(_d@0)),

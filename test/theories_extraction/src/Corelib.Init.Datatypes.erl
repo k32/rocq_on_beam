@@ -106,20 +106,20 @@
   end.
 
 %% (_1 -> (bool() -> _1))
-'eq_true_rect'(_@0, _@1) ->
-  _@0.
+'eq_true_rect'(_is_eq_true@0, _@1) ->
+  _is_eq_true@0.
 
 %% (_1 -> (bool() -> _1))
-'eq_true_rec'(_@0, _@1) ->
-  _@0.
+'eq_true_rec'(_is_eq_true@0, _@1) ->
+  _is_eq_true@0.
 
 %% (_1 -> (bool() -> _1))
-'eq_true_rew'(_@0, _@1) ->
-  _@0.
+'eq_true_rew'(_is_eq_true@0, _@1) ->
+  _is_eq_true@0.
 
 %% (_1 -> (bool() -> _1))
-'eq_true_rew_dep'(_@0, _@1) ->
-  _@0.
+'eq_true_rew_dep'(_is_eq_true@0, _@1) ->
+  _is_eq_true@0.
 
 %% (bool() -> (_1 -> _1))
 'eq_true_rew_fwd_dep'(_@0, _HC@1) ->

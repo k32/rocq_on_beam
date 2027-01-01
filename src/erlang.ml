@@ -90,7 +90,10 @@ let mlvar_to_name = function
      ""
   | Id i | Tmp i ->
      let str = Id.to_string i in
-     if String.for_all Char.Ascii.is_alphanum str then
+     let safe_char = function
+       | '_' -> true
+       | c -> Char.Ascii.is_alphanum c in
+     if String.for_all safe_char str then
        str
      else
        ""

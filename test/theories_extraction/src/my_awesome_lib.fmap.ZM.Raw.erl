@@ -304,18 +304,18 @@
 
 %% (triple(_1) -> tree(_1))
 't_left'(_t@0) ->
-  {'mktriple', _@1, _@2, _@3} = _t@0,
-  _@1.
+  {'mktriple', _t_left@1, _@2, _@3} = _t@0,
+  _t_left@1.
 
 %% (triple(_1) -> option(_1))
 't_opt'(_t@0) ->
-  {'mktriple', _@1, _@2, _@3} = _t@0,
-  _@2.
+  {'mktriple', _@1, _t_opt@2, _@3} = _t@0,
+  _t_opt@2.
 
 %% (triple(_1) -> tree(_1))
 't_right'(_t@0) ->
-  {'mktriple', _@1, _@2, _@3} = _t@0,
-  _@3.
+  {'mktriple', _@1, _@2, _t_right@3} = _t@0,
+  _t_right@3.
 
 %% (Z() -> (tree(_1) -> triple(_1)))
 'split'(_x@0, _m@1) ->
