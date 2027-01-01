@@ -171,9 +171,17 @@ let push_var id ctx =
 
 (* Make a temporary variable without adding it to the context -
    regular code cannot and should not reference it *)
-let tmp_var str ctx =
+let tmp_var ctx name =
   let fresh = ctx_fresh_id ctx in
-  Var (str, fresh)
+  Var (name, fresh)
+
+(* Can the term be called directly? *)
+let is_regular_callee = function
+  | MLglob _ | MLrel _ | MLlam (_, _) | MLfix (_, _, _) | MLmagic _ ->
+     (* TODO: MLlam and MLfix can be eliminated from here *)
+     true
+  | _ ->
+     false
 
 let rec push_vars ctx vars =
   let rec go ctx acc = function
@@ -547,7 +555,7 @@ let push_n_anon n ctx =
     if i = 0 then
       List.rev vars, ctx
     else
-      let v = tmp_var "" ctx in
+      let v = tmp_var ctx "" in
       go (i - 1) (v :: vars) {ctx with scope = v :: ctx.scope} in
   go n [] ctx
 
@@ -810,7 +818,7 @@ and tr_global ctx bound_to gl =
          let op = match find_custom gl with
            | "'orelse" -> EOrElse
            | _ -> EAndAlso in
-         let a = tmp_var "a" ctx and b = tmp_var "b" ctx in
+         let a = tmp_var ctx "a" and b = tmp_var ctx "b" in
          EFun ([a; b], EApply (op, [EVar a; EVar b]))
       | s ->
          (match parse_erl_mfa ctx s with
@@ -839,9 +847,9 @@ and tr_branch ctx bound_to tp ind (vars, pat, ast) =
   | Alit n ->
      ERegBranch (EPLit (EInt n), east)
   | Aplus (n, Prel 1) when not (ast_occurs 1 ast) ->
-     ESBranch (tmp_var "S" ctx, None, east)
+     ESBranch (tmp_var ctx "S", None, east)
   | Aplus (n, pat) ->
-     ESBranch (tmp_var "S" ctx, Some (tr_pattern ctx var_indices pat), east)
+     ESBranch (tmp_var ctx "S", Some (tr_pattern ctx var_indices pat), east)
   | Areg ->
      ERegBranch (tr_pattern ctx var_indices pat, east)
 
@@ -890,13 +898,18 @@ and tr_callee ctx args = function
      ECallExpr fix, arity
   | MLmagic ast ->
      tr_callee ctx args ast
-  | what ->
-     panic ctx (str "Unsupported type of callee " ++ str (mlconstr_name what))
+  | ast ->
+     panic ctx (str "Unsupported type of callee " ++ str (mlconstr_name ast))
 
 and tr_app ctx bound_to callee args =
-  (* TODO: refactor this function by introducing a let-in in complex
-     cases (e.g. mlcase) instead of duplicating the logic *)
   match callee with
+  | _ when is_dummy callee ->
+     (* Unreachable branch. Rocq's extraction fills a branch that
+        can't be reached with an application of a dummy (OCaml prints
+        it as [Obj.magic __ x]): the [O] case of a [cons] in a
+        dependent eliminator, e.g. An expression that never returns
+        translates it faithfully. *)
+     tr_exception "unreachable - dummy callee"
   | MLapp (callee, args') ->
      (* Rocq's simplification leaves no nested application, but the
         re-expansion of a top-level definition in [decl_to_erlang] and
@@ -926,21 +939,21 @@ and tr_app ctx bound_to callee args =
   | MLletin (id, e1, e2) ->
      (* Push the arguments under the let, so that the callee of the
         application stays a direct call (cf. [simpl_app] in mlutil). *)
-     ml_to_erlang ctx None @@
-       MLletin (id, e1, MLapp (e2, List.map (ast_lift 1) args))
+     let ast = MLletin (id, e1, MLapp (e2, List.map (ast_lift 1) args)) in
+     ml_to_erlang ctx None ast
   | MLcase (typ, e, br) ->
-     ml_to_erlang ctx None @@
-       MLcase (typ, e,
-               Array.map (fun (l, p, t) ->
-                   (l, p, MLapp (t, List.map (ast_lift (List.length l)) args)))
-                 br)
-  | _ when is_dummy callee ->
-     (* Unreachable branch. Rocq's extraction fills a branch that
-        can't be reached with an application of a dummy (OCaml prints
-        it as [Obj.magic __ x]): the [O] case of a [cons] in a
-        dependent eliminator, e.g. An expression that never returns
-        translates it faithfully. *)
-     tr_exception "unreachable"
+     (* Similarly, push the arguments under the case *)
+     let tr_branch (vars, pat, ast) =
+       let ast = MLapp (ast, List.map (ast_lift (List.length vars)) args) in
+       vars, pat, ast in
+     let ast = MLcase (typ, e, Array.map tr_branch br) in
+     ml_to_erlang ctx None ast
+  | _ when not (is_regular_callee callee) ->
+     (* Handle non-trivial cases by introducing a temporary variable *)
+     let tmp = Tmp (Id.of_string (mlconstr_name callee)) in
+     let args = List.map (ast_lift 1) args in
+     let ast = MLletin (tmp, callee, MLapp ((MLrel 1), args)) in
+     ml_to_erlang ctx bound_to ast
   | _ ->
      (* The variable this application is bound to holds the result of
         applying a function without type information. *)

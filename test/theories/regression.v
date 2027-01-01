@@ -154,7 +154,11 @@ Definition res_r_use2_mono := (r_use2_mono, r_use2_mono_cases).
 
 Inductive Tp := cp : (forall A : Type, list A -> nat) -> Tp | cp0 : Tp.
 
-Definition r_poly_field (t : Tp) : nat := match t with cp g => g nat [1; 2; 3] | cp0 => 0 end.
+Definition r_poly_field (t : Tp) : nat :=
+  match t with
+  | cp g => g nat [1; 2; 3]
+  | cp0 => 0
+  end.
 Definition r_poly_field_cases := Eval vm_compute in oracle r_poly_field [(cp lenp); cp0].
 Definition res_r_poly_field := (r_poly_field, r_poly_field_cases).
 
