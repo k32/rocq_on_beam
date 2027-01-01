@@ -21,7 +21,10 @@
    regression.gluerl
    fmap.gluerl
    typeclasses.gluerl
-   Int.gluerl))
+   Int.gluerl
+   vect.gluerl
+   Vector.gluerl
+   Fin.gluerl))
 
 (rule
  (target "_rbuild")
