@@ -9,7 +9,7 @@ It is implemented as an [[https://rocq-prover.org/doc/master/refman/addendum/ext
 Rocq is one of a very few languages suitable for formal verification.
 
 Logical properties of a function implemented in Rocq can be proven for all possible values of the arguments,
-which is roughly equivalent to running an infinite number of property-based tests in finite time.
+which is roughly equivalent to running infinite number of property-based tests in finite time.
 
 ** Strict type system and total functions
 
