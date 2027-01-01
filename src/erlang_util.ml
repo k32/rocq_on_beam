@@ -55,10 +55,31 @@ struct
 
   let table = Summary.local_ref ~name:"erlang_force_export" empty
 
+  let add kn =
+    table := Set.add kn !table
+
+  let mem name = Set.mem name !table
+
+  let debug () =
+    let f n = Pp.(str (KerName.debug_to_string n)) in
+    Feedback.msg_info Pp.(hv 0 (prlist_with_sep pr_comma f (Set.elements !table)))
+end
+
+(** Set of functions that should be ignored *)
+module IgnoreFun =
+struct
+  module Set = KerName.Set
+
+  type t = Set.t
+
+  let empty = Set.empty
+
+  let table = Summary.local_ref ~name:"erlang_function_ignore" empty
+
   let add name =
     table := Set.add name !table
 
-  let mem name = Set.mem name !table
+  let mem kn = Set.mem kn !table
 
   let debug () =
     let f n = Pp.(str (KerName.debug_to_string n)) in

@@ -235,7 +235,7 @@
   case 'Corelib.Init.Decimal':'norm'(_d@0) of
     {'Pos', _u@1} ->
       {'value', 'of_uint'(_u@1)};
-    {'Neg', _@2} ->
+    {'Neg', _dummy@2} ->
       'undefined'
   end.
 
@@ -244,7 +244,7 @@
   case 'Corelib.Init.Hexadecimal':'norm'(_d@0) of
     {'Pos', _u@1} ->
       {'value', 'of_hex_uint'(_u@1)};
-    {'Neg', _@2} ->
+    {'Neg', _dummy@2} ->
       'undefined'
   end.
 

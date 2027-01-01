@@ -143,12 +143,12 @@
 
 %% (Counted(_1) -> (_1 -> nat()))
 'count'(_Counted@0, _eta@1) ->
-  {'Build_Counted', _count@2, _@3} = _Counted@0,
+  {'Build_Counted', _count@2, _dummy@3} = _Counted@0,
   _count@2(_eta@1).
 
 %% (Counted(_1) -> nat())
 'total'(_Counted@0) ->
-  {'Build_Counted', _@1, _total@2} = _Counted@0,
+  {'Build_Counted', _dummy@1, _total@2} = _Counted@0,
   _total@2.
 
 %% Counted(nat())
@@ -297,11 +297,11 @@
 %% (nat() -> nat())
 'tc_count'(_n@0) ->
   'erlang':'+'(begin
-                 {'Build_Counted', _count@1, _@2} = 'nat_counted'(),
+                 {'Build_Counted', _count@1, _dummy@2} = 'nat_counted'(),
                  _count@1(_n@0)
                end,
                begin
-                 {'Build_Counted', _@3, _total@4} = 'nat_counted'(),
+                 {'Build_Counted', _dummy@3, _total@4} = 'nat_counted'(),
                  _total@4
                end).
 

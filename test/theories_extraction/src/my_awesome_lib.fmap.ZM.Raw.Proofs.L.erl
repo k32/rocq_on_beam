@@ -31,7 +31,7 @@
   case _l@0 of
     [] ->
       'true';
-    [_@1 | _@2] ->
+    [_dummy@1 | _dummy@2] ->
       'false'
   end.
 
@@ -41,7 +41,7 @@
     [] ->
       'false';
     [_p@2 | _l@3] ->
-      {_@4, _@5} = _p@2,
+      {_@4, _dummy@5} = _p@2,
       case 'my_awesome_lib.fmap.Z_OT':'compare'(_k@0, _@4) of
         'LT' ->
           'false';
@@ -124,7 +124,7 @@
       case _@2 of
         [] ->
           'true';
-        [_@3 | _@4] ->
+        [_dummy@3 | _dummy@4] ->
           'false'
       end;
     [_p@5 | _l@6] ->
@@ -277,11 +277,11 @@
 %% (option(_1) -> (option(_2) -> option(prod(option(_1), option(_2)))))
 'at_least_one'(_o@0, _@1) ->
   case _o@0 of
-    {'value', _@2} ->
+    {'value', _dummy@2} ->
       {'value', {_o@0, _@1}};
     'undefined' ->
       case _@1 of
-        {'value', _@3} ->
+        {'value', _dummy@3} ->
           {'value', {_o@0, _@1}};
         'undefined' ->
           'undefined'
@@ -295,11 +295,11 @@
 %%                                                  (_3))))
 'at_least_one_then_f'(_f@0, _o@1, _@2) ->
   case _o@1 of
-    {'value', _@3} ->
+    {'value', _dummy@3} ->
       _f@0(_o@1, _@2);
     'undefined' ->
       case _@2 of
-        {'value', _@4} ->
+        {'value', _dummy@4} ->
           _f@0(_o@1, _@2);
         'undefined' ->
           'undefined'

@@ -5,8 +5,6 @@ are generated, and they don't compile.  The extraction-library test
 suite lists the files it compiles, so it never sees them; a
 [Recursive Extraction Library] of a user module does.
 
-  $ . ./env.sh
-
   $ rocq compile -I $TESTDIR z_pos_deps.v
 
   $ unglue_erl.exe *.gluerl

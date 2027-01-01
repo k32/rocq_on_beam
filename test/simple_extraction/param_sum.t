@@ -1,8 +1,6 @@
 A [Set]-valued constructor argument ([Set + nat]): the branch of [inl]
 binds one variable, whose type is [Tdummy] after substitution.
 
-  $ . ./env.sh
-
   $ rocq compile -I $TESTDIR param_sum.v
 
   $ cat param_sum.gluerl
@@ -13,9 +11,10 @@ binds one variable, whose type is [Tdummy] after substitution.
   %% (sum(`Tdummy, nat()) -> nat())
   'pick'(_s@0) ->
     case _s@0 of
-      {'inl', _@1} ->
+      {'inl', _dummy@1} ->
         'O';
       {'inr', _n@2} ->
         _n@2
     end.
   
+

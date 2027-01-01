@@ -2,8 +2,6 @@ Record fields bound with a [let] under primitive projections (each
 [r.(f)] is a single-branch case in the value position of the let).
 Expected: the two fields, 3 and 7.
 
-  $ . ./env.sh
-
   $ rocq compile -I $TESTDIR block_prim_record.v
 
   $ cat block_prim_record.gluerl
@@ -14,11 +12,11 @@ Expected: the two fields, 3 and 7.
   %% (R() -> prod(nat(), nat()))
   'use'(_r@0) ->
     _g@1 = begin
-             {'mkR', _rx@2, _@3} = _r@0,
+             {'mkR', _rx@2, _dummy@3} = _r@0,
              _rx@2
            end,
     _n@4 = begin
-             {'mkR', _@5, _ry@6} = _r@0,
+             {'mkR', _dummy@5, _ry@6} = _r@0,
              _ry@6
            end,
     {'pair', _g@1, _n@4}.
@@ -29,6 +27,9 @@ Expected: the two fields, 3 and 7.
      {'S', {'S', {'S', 'O'}}},
      {'S', {'S', {'S', {'S', {'S', {'S', {'S', 'O'}}}}}}}}.
   
+
+
+
 
   $ unglue_erl.exe block_prim_record.gluerl
   block_prim_record

@@ -19,7 +19,10 @@
              ../regression.gluerl
              ../fmap.gluerl
              ../typeclasses.gluerl
-             ../Int.gluerl))
+             ../Int.gluerl
+             ../vect.gluerl
+             ../Vector.gluerl
+             ../Fin.gluerl))
  (targets dune.inc.gen (dir gen))
  (action
   (with-stdout-to

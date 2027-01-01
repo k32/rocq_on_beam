@@ -2,8 +2,6 @@ A let in the value of another let.  Without the block the chain
 [_x = _z = a, b, c] binds both variables to [a] and discards [b]:
 [(3 + 3 + 3) + (3 + 3 + 3)] was extracted as [(3 + 3) + (3 + 3)].
 
-  $ . ./env.sh
-
   $ rocq compile -I $TESTDIR block_nested_let.v
 
   $ cat block_nested_let.gluerl
@@ -32,6 +30,10 @@ A let in the value of another let.  Without the block the chain
   'three'() ->
     {'S', {'S', {'S', 'O'}}}.
   
+
+
+
+
 
   $ unglue_erl.exe block_nested_let.gluerl
   block_nested_let

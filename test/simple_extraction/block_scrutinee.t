@@ -1,8 +1,6 @@
 A single-branch case and a let as a scrutinee ([case <expr> of]):
 same as block_arg.t.  Expected: [(3 - 1) + 10] and [((3 + 3 + 3) - 1) + 10].
 
-  $ . ./env.sh
-
   $ rocq compile -I $TESTDIR block_scrutinee.v
 
   $ cat block_scrutinee.gluerl
@@ -22,7 +20,7 @@ same as block_arg.t.  Expected: [(3 - 1) + 10] and [((3 + 3 + 3) - 1) + 10].
   %% (P2() -> nat())
   'scrut_case'(_r@0) ->
     case begin
-           {'mkP2', _g@2, _@3} = _r@0,
+           {'mkP2', _g@2, _dummy@3} = _r@0,
            _g@2
          end of
       'O' ->
@@ -59,6 +57,12 @@ same as block_arg.t.  Expected: [(3 - 1) + 10] and [((3 + 3 + 3) - 1) + 10].
   'three'() ->
     {'S', {'S', {'S', 'O'}}}.
   
+
+
+
+
+
+
 
   $ unglue_erl.exe block_scrutinee.gluerl
   block_scrutinee

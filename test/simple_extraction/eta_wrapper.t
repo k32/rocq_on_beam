@@ -7,8 +7,6 @@ Expected: [use v = 1], [uselet = 2], [uselam = 2], [useeta = 1],
 [w1 = 1], [w2 5 = 5], [w3 = 1], [ho = 2], [bar = 1], [baz = 1],
 [baz2 = 2], [useu = 1], [uselamu = 3], [use2 = 3], [use3 = 14].
 
-  $ . ./env.sh
-
   $ rocq compile -I $TESTDIR eta_wrapper.v
 
   $ unglue_erl.exe eta_wrapper.gluerl
@@ -52,7 +50,7 @@ Expected: [use v = 1], [uselet = 2], [uselam = 2], [useeta = 1],
   
   %% T()
   'v'() ->
-    {'c', fun(_@0, _@1) ->
+    {'c', fun(_dummy@0, _@1) ->
             'fL'(_@1)
           end}.
   
@@ -61,19 +59,19 @@ Expected: [use v = 1], [uselet = 2], [uselam = 2], [useeta = 1],
     _g@0 = fun(_x@1) ->
              {'S', _x@1}
            end,
-    {'c', fun(_@2, _@3) ->
+    {'c', fun(_dummy@2, _@3) ->
             _g@0(_@3)
           end}.
   
   %% T()
   'lamL'() ->
-    {'c', fun(_@0, _x@1) ->
+    {'c', fun(_dummy@0, _x@1) ->
             {'S', _x@1}
           end}.
   
   %% T()
   'etaL'() ->
-    {'c', fun(_@0, _@1) ->
+    {'c', fun(_dummy@0, _@1) ->
             'fL'(_@1)
           end}.
   
@@ -103,11 +101,11 @@ Expected: [use v = 1], [uselet = 2], [uselam = 2], [useeta = 1],
     'fL'({'S', {'S', 'O'}}).
   
   %% (`Tdummy -> nat())
-  'foo'(_@0) ->
+  'foo'(_dummy@0) ->
     {'S', 'O'}.
   
   %% (`Tdummy -> nat())
-  'foo2'(_@0) ->
+  'foo2'(_dummy@0) ->
     {'S', {'S', 'O'}}.
   
   %% nat()
@@ -128,7 +126,7 @@ Expected: [use v = 1], [uselet = 2], [uselam = 2], [useeta = 1],
   
   %% nat()
   'baz2'() ->
-    'apply_foo2'(fun(_@0, _@1) ->
+    'apply_foo2'(fun(_dummy@0, _@1) ->
                    'foo2'(_@1)
                  end).
   
@@ -141,7 +139,7 @@ Expected: [use v = 1], [uselet = 2], [uselam = 2], [useeta = 1],
     'vu'('~ROCQ_PROP').
   
   %% U()
-  'lamu'(_@0) ->
+  'lamu'(_dummy@0) ->
     {'S', {'S', {'S', 'O'}}}.
   
   %% nat()
@@ -149,12 +147,12 @@ Expected: [use v = 1], [uselet = 2], [uselam = 2], [useeta = 1],
     'lamu'('~ROCQ_PROP').
   
   %% (nat() -> (nat() -> nat()))
-  'h'(_x@0, _@1) ->
+  'h'(_x@0, _dummy@1) ->
     {'S', _x@0}.
   
   %% T2()
   'v2'() ->
-    {'c2', fun(_x@0, _@1, _@2) ->
+    {'c2', fun(_x@0, _dummy@1, _@2) ->
              'h'(_x@0, _@2)
            end}.
   
@@ -168,12 +166,12 @@ Expected: [use v = 1], [uselet = 2], [uselam = 2], [useeta = 1],
     end.
   
   %% (nat() -> (nat() -> (nat() -> nat())))
-  'g3'(_a@0, _@1, _@2) ->
+  'g3'(_a@0, _dummy@1, _dummy@2) ->
     {'S', {'S', _a@0}}.
   
   %% T3()
   'v3'() ->
-    {'c3', fun(_a@0, _@1, _b@2, _@3) ->
+    {'c3', fun(_a@0, _dummy@1, _b@2, _@3) ->
              'g3'(_a@0, {'S', _b@2}, _@3)
            end}.
   
@@ -188,6 +186,34 @@ Expected: [use v = 1], [uselet = 2], [uselam = 2], [useeta = 1],
         'O'
     end.
   
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 Compile:
 

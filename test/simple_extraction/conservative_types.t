@@ -2,8 +2,6 @@
 branch as a variable (its type is not expunged), so the number of
 branch variables is larger than the number of non-dummy types.
 
-  $ . ./env.sh
-
   $ rocq compile -I $TESTDIR conservative_types.v
 
   $ cat conservative_types.gluerl
@@ -14,7 +12,7 @@ branch variables is larger than the number of non-dummy types.
   %% (K() -> nat())
   'use'(_x@0) ->
     case _x@0 of
-      {'k', _@1, _n@2} ->
+      {'k', _dummy@1, _n@2} ->
         _n@2;
       'k0' ->
         'O'

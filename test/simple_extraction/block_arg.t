@@ -3,8 +3,6 @@ printed as statement sequences ("pattern = scrutinee, body" / "x = a,
 body"), which must be wrapped in [begin ... end] there; otherwise the
 comma splits the call.  Expected: [3 + 1] and [(3 + 3 + 3) + 1].
 
-  $ . ./env.sh
-
   $ rocq compile -I $TESTDIR block_arg.v
 
   $ cat block_arg.gluerl
@@ -24,7 +22,7 @@ comma splits the call.  Expected: [3 + 1] and [(3 + 3 + 3) + 1].
   %% (P2() -> nat())
   'arg_case'(_r@0) ->
     'add2'(begin
-             {'mkP2', _g@1, _@2} = _r@0,
+             {'mkP2', _g@1, _dummy@2} = _r@0,
              _g@1
            end, {'S', 'O'}).
   
@@ -45,6 +43,12 @@ comma splits the call.  Expected: [3 + 1] and [(3 + 3 + 3) + 1].
   'three'() ->
     {'S', {'S', {'S', 'O'}}}.
   
+
+
+
+
+
+
 
   $ unglue_erl.exe block_arg.gluerl
   block_arg

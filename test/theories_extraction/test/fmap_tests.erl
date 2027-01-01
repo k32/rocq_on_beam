@@ -1,22 +1,5 @@
-%% Tests of the extracted finite map with Z keys
-%% (my_awesome_lib.fmap.ZM, FMapAVL.Make Z_OT).
-%%
-%% Two layers, both over the interface S of FMapInterface:
-%%
-%%  - oracle tests (oracle.erl): every res_F/0 of the Rocq module
-%%    returns {F, Cases}, the cases being the ground truth computed by
-%%    Rocq itself;
-%%  - property-based tests (Proper, a test dependency): random maps
-%%    and keys from generators, the extracted map being compared with
-%%    a model (maps:map()) through every operation.  A failure is
-%%    shrunk to a minimal counterexample, printed with the operation
-%%    and what was expected.
-%%
-%% The properties run through eunit (one test per prop_*/0, see
-%% quickcheck/1); they are plain Proper properties, so they also run
-%% with any Proper runner.
 -module(fmap_tests).
-%% proper.hrl first: eunit.hrl defines ?LET too, unless it exists already.
+
 -include_lib("proper/include/proper.hrl").
 -include_lib("eunit/include/eunit.hrl").
 

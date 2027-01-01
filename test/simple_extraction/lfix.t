@@ -1,5 +1,3 @@
-  $ . ./env.sh
-
 Extract:
 
   $ rocq compile -I $TESTDIR lfix.v
@@ -54,6 +52,10 @@ Extract:
                end,
     {'pair', _myfix@2(_n@0, _n@0), _myfix@2(_n@0, {'S', 'O'})}.
   
+
+
+
+
 
 
 

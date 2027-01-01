@@ -1,5 +1,3 @@
-  $ . ./env.sh
-
 Extract:
 
   $ rocq compile -I $TESTDIR var_uniq.v > extr.hrl

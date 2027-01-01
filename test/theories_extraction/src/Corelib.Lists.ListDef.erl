@@ -45,7 +45,7 @@
       case _l@1 of
         [] ->
           _default@2;
-        [_x@3 | _@4] ->
+        [_x@3 | _dummy@4] ->
           _x@3
       end;
     _S@8 when erlang:is_integer(_S@8), _S@8 > 0 ->
@@ -53,7 +53,7 @@
       case _l@1 of
         [] ->
           _default@2;
-        [_@6 | _@7] ->
+        [_dummy@6 | _@7] ->
           'nth'(_m@5, _@7, _default@2)
       end
   end.
@@ -83,7 +83,7 @@
       case _l@1 of
         [] ->
           [];
-        [_@3 | _l@4] ->
+        [_dummy@3 | _l@4] ->
           'skipn'(_n@2, _l@4)
       end
   end.
@@ -95,7 +95,7 @@
       case _ys@2 of
         [] ->
           'Eq';
-        [_@3 | _@4] ->
+        [_dummy@3 | _dummy@4] ->
           'Lt'
       end;
     [_x@5 | _xs@6] ->

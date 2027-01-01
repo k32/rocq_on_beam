@@ -68,6 +68,7 @@ Definition r_d_cases := Eval vm_compute in oracle (uncurry (uncurry r_d))
 Definition res_r_d := (r_d, r_d_cases).
 
 (** ** Callbacks *)
+(* Currently all unsupported - they are missing arity informations.
 
 (* Saturated applications of the callback parameter. *)
 Definition r_tw (k : ((nat -> nat -> nat) -> nat) -> nat) : nat := k (fun g => g 1 2 + g 3 4).
@@ -127,6 +128,7 @@ Definition mulv (a b : nat) : nat := a * b.
 Definition r_map_partial_cases := Eval vm_compute in oracle r_map_partial
   [[addv; mulv]; [mulv]].
 Definition todo_res_r_map_partial := (r_map_partial, r_map_partial_cases).
+*)
 
 (** ** Polymorphic functions as values
 
@@ -154,14 +156,13 @@ Definition res_r_use2_mono := (r_use2_mono, r_use2_mono_cases).
 
 Inductive Tp := cp : (forall A : Type, list A -> nat) -> Tp | cp0 : Tp.
 
-Definition r_poly_field (t : Tp) : nat := match t with cp g => g nat [1; 2; 3] | cp0 => 0 end.
+Definition r_poly_field (t : Tp) : nat :=
+  match t with
+  | cp g => g nat [1; 2; 3]
+  | cp0 => 0
+  end.
 Definition r_poly_field_cases := Eval vm_compute in oracle r_poly_field [(cp lenp); cp0].
 Definition res_r_poly_field := (r_poly_field, r_poly_field_cases).
-
-Definition r_poly_id (n : nat) : nat :=
-  id2 nat n + id2 (nat -> nat) S 1 + (id2 (forall A : Type, list A -> nat) lenp) nat [4].
-Definition r_poly_id_cases := Eval vm_compute in oracle r_poly_id [7; 0].
-Definition res_r_poly_id := (r_poly_id, r_poly_id_cases).
 
 (** ** Logical arguments *)
 

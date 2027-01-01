@@ -438,7 +438,7 @@
   case _l@0 of
     [] ->
       0;
-    [_@1 | _rest@2] ->
+    [_dummy@1 | _rest@2] ->
       'erlang':'+'('l_len'(_rest@2), 1)
   end.
 
@@ -515,7 +515,7 @@
 
 %% (prod(_1, _2) -> _1)
 'p_fst'(_p@0) ->
-  {_a@1, _@2} = _p@0,
+  {_a@1, _dummy@2} = _p@0,
   _a@1.
 
 %% (prod(_1, _2) -> prod(_2, _1))
@@ -531,18 +531,19 @@
 'z_class'(_z@0) ->
   (rocq_shim:z_match)(fun() ->
                         0
-                      end, fun(_@1) ->
+                      end, fun(_dummy@1) ->
                              1
-                           end, fun(_@2) ->
-                                  2
-                                end, _z@0).
+                           end,
+                      fun(_dummy@2) ->
+                        2
+                      end, _z@0).
 
 %% (unit() -> Z())
-'z_neg_lit'(_@0) ->
+'z_neg_lit'(_dummy@0) ->
   -3.
 
 %% (unit() -> Z())
-'z_pos_lit'(_@0) ->
+'z_pos_lit'(_dummy@0) ->
   18446744073709551617.
 
 %% ((nat() -> nat()) -> (nat() -> nat()))
@@ -630,7 +631,7 @@
       case _l0@2 of
         [] ->
           0;
-        [_b@3 | _@4] ->
+        [_b@3 | _dummy@4] ->
           'erlang':'+'(_a@1, _b@3)
       end
   end.

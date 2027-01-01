@@ -1,5 +1,3 @@
-  $ . ./env.sh
-
   $ rocq compile -I $TESTDIR struct.v
   -module('struct.m').
   -compile([no_auto_import, nowarn_unused_function]).
@@ -19,7 +17,7 @@
   
   %% (nat() -> nat())
   'bar'(_a@0) ->
-    {'pair', _@1, _x@2} = 'struct.m':'foo'(_a@0),
+    {'pair', _dummy@1, _x@2} = 'struct.m':'foo'(_a@0),
     'Corelib.Init.Nat':'add'(_x@2, _x@2).
   
   -module('Corelib.Init.Nat').

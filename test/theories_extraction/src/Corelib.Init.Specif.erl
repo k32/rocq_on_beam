@@ -108,29 +108,29 @@
 
 %% (sigT(_1, _2) -> _1)
 'projT1'(_x@0) ->
-  {'existT', _a@1, _@2} = _x@0,
+  {'existT', _a@1, _dummy@2} = _x@0,
   _a@1.
 
 %% (sigT(_1, _2) -> _2)
 'projT2'(_x@0) ->
-  {'existT', _@1, _h@2} = _x@0,
+  {'existT', _dummy@1, _h@2} = _x@0,
   _h@2.
 
 %% (sigT2(_1, _2, _3) -> sigT(_1, _2))
 'sigT_of_sigT2'(_X@0) ->
   {'existT',
    begin
-     {'existT2', _a@1, _@2, _@3} = _X@0,
+     {'existT2', _a@1, _dummy@2, _dummy@3} = _X@0,
      _a@1
    end,
    begin
-     {'existT2', _@4, _p@5, _@6} = _X@0,
+     {'existT2', _dummy@4, _p@5, _dummy@6} = _X@0,
      _p@5
    end}.
 
 %% (sigT2(_1, _2, _3) -> _3)
 'projT3'(_e@0) ->
-  {'existT2', _@1, _@2, _c@3} = _e@0,
+  {'existT2', _dummy@1, _dummy@2, _c@3} = _e@0,
   _c@3.
 
 %% (sigT(_1, `Tdummy) -> sig(_1))
@@ -160,7 +160,7 @@
   {'projT1'(_s@0), 'projT2'(_s@0)}.
 
 %% (sigT(_1, _2) -> (sigT(_1, _2) -> ((`Tdummy -> (`Tdummy -> _3)) -> _3)))
-'eq_sigT_rect'(_@0, _@1, _f@2) ->
+'eq_sigT_rect'(_dummy@0, _dummy@1, _f@2) ->
   _f@2('~ROCQ_PROP', '~ROCQ_PROP').
 
 %% (sigT(_1, _2) -> (sigT(_1, _2) -> ((`Tdummy -> (`Tdummy -> _3)) -> _3)))
@@ -181,7 +181,7 @@
 
 %% (sigT(_1, _2) -> (sigT(_1, _2) -> ((`Tdummy -> _3) -> _3)))
 'eq_sigT_rect_uncurried'(_u@0, _v@1, _f@2) ->
-  'eq_sigT_rect'(_u@0, _v@1, fun(_@3, _@4) ->
+  'eq_sigT_rect'(_u@0, _v@1, fun(_dummy@3, _dummy@4) ->
                                _f@2('~ROCQ_PROP')
                              end).
 
@@ -190,7 +190,7 @@
   'eq_sigT_rect_uncurried'(_eta@0, _eta@1, _eta@2).
 
 %% (sig(_1) -> (sig(_1) -> ((`Tdummy -> (`Tdummy -> _2)) -> _2)))
-'eq_sig_rect'(_@0, _@1, _f@2) ->
+'eq_sig_rect'(_dummy@0, _dummy@1, _f@2) ->
   _f@2('~ROCQ_PROP', '~ROCQ_PROP').
 
 %% (sig(_1) -> (sig(_1) -> ((`Tdummy -> (`Tdummy -> _2)) -> _2)))
@@ -211,7 +211,7 @@
 
 %% (sig(_1) -> (sig(_1) -> ((`Tdummy -> _2) -> _2)))
 'eq_sig_rect_uncurried'(_u@0, _v@1, _f@2) ->
-  'eq_sig_rect'(_u@0, _v@1, fun(_@3, _@4) ->
+  'eq_sig_rect'(_u@0, _v@1, fun(_dummy@3, _dummy@4) ->
                               _f@2('~ROCQ_PROP')
                             end).
 
@@ -222,7 +222,7 @@
 %% (sigT2(_1, _2, _3) -> (sigT2(_1, _2, _3) -> ((`Tdummy -> 
 %%                                               (`Tdummy -> 
 %%                                                (`Tdummy -> _4))) -> _4)))
-'eq_sigT2_rect'(_@0, _@1, _f@2) ->
+'eq_sigT2_rect'(_dummy@0, _dummy@1, _f@2) ->
   _f@2('~ROCQ_PROP', '~ROCQ_PROP', '~ROCQ_PROP').
 
 %% (sigT2(_1, _2, _3) -> (sigT2(_1, _2, _3) -> ((`Tdummy -> 
@@ -252,16 +252,17 @@
 
 %% (sigT2(_1, _2, _3) -> (sigT2(_1, _2, _3) -> ((`Tdummy -> _4) -> _4)))
 'eq_sigT2_rect_uncurried'(_u@0, _v@1, _f@2) ->
-  'eq_sigT2_rect'(_u@0, _v@1, fun(_@3, _@4, _@5) ->
-                                _f@2('~ROCQ_PROP')
-                              end).
+  'eq_sigT2_rect'(_u@0, _v@1,
+                  fun(_dummy@3, _dummy@4, _dummy@5) ->
+                    _f@2('~ROCQ_PROP')
+                  end).
 
 %% (sigT2(_1, _2, _3) -> (sigT2(_1, _2, _3) -> ((`Tdummy -> _4) -> _4)))
 'eq_sigT2_rec_uncurried'(_eta@0, _eta@1, _eta@2) ->
   'eq_sigT2_rect_uncurried'(_eta@0, _eta@1, _eta@2).
 
 %% (sig2(_1) -> (sig2(_1) -> ((`Tdummy -> (`Tdummy -> (`Tdummy -> _2))) -> _2)))
-'eq_sig2_rect'(_@0, _@1, _f@2) ->
+'eq_sig2_rect'(_dummy@0, _dummy@1, _f@2) ->
   _f@2('~ROCQ_PROP', '~ROCQ_PROP', '~ROCQ_PROP').
 
 %% (sig2(_1) -> (sig2(_1) -> ((`Tdummy -> (`Tdummy -> (`Tdummy -> _2))) -> _2)))
@@ -282,9 +283,10 @@
 
 %% (sig2(_1) -> (sig2(_1) -> ((`Tdummy -> _2) -> _2)))
 'eq_sig2_rect_uncurried'(_u@0, _v@1, _f@2) ->
-  'eq_sig2_rect'(_u@0, _v@1, fun(_@3, _@4, _@5) ->
-                               _f@2('~ROCQ_PROP')
-                             end).
+  'eq_sig2_rect'(_u@0, _v@1,
+                 fun(_dummy@3, _dummy@4, _dummy@5) ->
+                   _f@2('~ROCQ_PROP')
+                 end).
 
 %% (sig2(_1) -> (sig2(_1) -> ((`Tdummy -> _2) -> _2)))
 'eq_sig2_rec_uncurried'(_eta@0, _eta@1, _eta@2) ->
@@ -338,7 +340,7 @@
    end,
    fun(_z@2) ->
      _s@3 = _H@0(_z@2),
-     {'existT', _@4, _r@5} = _s@3,
+     {'existT', _dummy@4, _r@5} = _s@3,
      _r@5
    end}.
 
@@ -370,10 +372,10 @@
   'undefined'.
 
 %% (`Tdummy -> _1)
-'except'(_@0) ->
+'except'(_dummy@0) ->
   'erlang':'error'(<<97, 98, 115, 117, 114, 100, 32, 99, 97, 115, 101>>).
 
 %% (`Tdummy -> _1)
-'absurd_set'(_@0) ->
+'absurd_set'(_dummy@0) ->
   'erlang':'error'(<<97, 98, 115, 117, 114, 100, 32, 99, 97, 115, 101>>).
 

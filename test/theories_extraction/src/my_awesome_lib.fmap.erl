@@ -120,7 +120,7 @@
   {fun 'fm_of_list_obs'/1, 'fm_of_list_cases'()}.
 
 %% (nat() -> prod(prod(bool(), nat()), list(prod(Z(), Z()))))
-'fm_empty'(_@0) ->
+'fm_empty'(_dummy@0) ->
   {{'my_awesome_lib.fmap.ZM':'is_empty'('my_awesome_lib.fmap.ZM':'empty'()),
     'my_awesome_lib.fmap.ZM':'cardinal'('my_awesome_lib.fmap.ZM':'empty'())},
    'my_awesome_lib.fmap.ZM':'elements'('my_awesome_lib.fmap.ZM':'empty'())}.

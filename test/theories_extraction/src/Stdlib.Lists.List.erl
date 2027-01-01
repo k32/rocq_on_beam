@@ -45,7 +45,7 @@
   case _l@1 of
     [] ->
       _default@0;
-    [_x@2 | _@3] ->
+    [_x@2 | _dummy@3] ->
       _x@2
   end.
 
@@ -54,7 +54,7 @@
   case _l@0 of
     [] ->
       'undefined';
-    [_x@1 | _@2] ->
+    [_x@1 | _dummy@2] ->
       {'value', _x@1}
   end.
 
@@ -63,7 +63,7 @@
   case _l@0 of
     [] ->
       [];
-    [_@1 | _@2] ->
+    [_dummy@1 | _@2] ->
       _@2
   end.
 
@@ -98,7 +98,7 @@
       case _l@1 of
         [] ->
           'false';
-        [_@3 | _@4] ->
+        [_dummy@3 | _dummy@4] ->
           'true'
       end;
     _S@8 when erlang:is_integer(_S@8), _S@8 > 0 ->
@@ -106,7 +106,7 @@
       case _l@1 of
         [] ->
           'false';
-        [_@6 | _@7] ->
+        [_dummy@6 | _@7] ->
           'nth_ok'(_m@5, _@7, _default@2)
       end
   end.
@@ -116,7 +116,7 @@
   case _l@1 of
     [] ->
       'false';
-    [_@3 | _l0@4] ->
+    [_dummy@3 | _l0@4] ->
       case _n@0 of
         0 ->
           'true';
@@ -133,7 +133,7 @@
       case _l@0 of
         [] ->
           'undefined';
-        [_x@2 | _@3] ->
+        [_x@2 | _dummy@3] ->
           {'value', _x@2}
       end;
     _S@7 when erlang:is_integer(_S@7), _S@7 > 0 ->
@@ -141,7 +141,7 @@
       case _l@0 of
         [] ->
           'undefined';
-        [_@5 | _@6] ->
+        [_dummy@5 | _@6] ->
           'nth_error'(_@6, _n@4)
       end
   end.
@@ -164,7 +164,7 @@
       case _@3 of
         [] ->
           _a@2;
-        [_@4 | _@5] ->
+        [_dummy@4 | _dummy@5] ->
           'last'(_@3, _d@1)
       end
   end.
@@ -178,7 +178,7 @@
       case _@2 of
         [] ->
           [];
-        [_@3 | _@4] ->
+        [_dummy@3 | _dummy@4] ->
           [_a@1 | 'removelast'(_@2)]
       end
   end.
@@ -192,7 +192,7 @@
       case _l0@2 of
         [] ->
           {'existT', [], _a@1};
-        [_@3 | _@4] ->
+        [_dummy@3 | _dummy@4] ->
           _s@5 = 'exists_last'(_l0@2),
           {'existT', _x@6, _s@7} = _s@5,
           {'existT', [_a@1 | _x@6], _s@7}
@@ -200,27 +200,27 @@
   end.
 
 %% ((_1 -> (_1 -> sumbool())) -> (_1 -> (list(_1) -> list(_1))))
-'remove'(_@0, _x@1, _l@2) ->
+'remove'(_eq_dec@0, _x@1, _l@2) ->
   case _l@2 of
     [] ->
       [];
     [_y@3 | _tl@4] ->
-      case _@0(_x@1, _y@3) of
+      case _eq_dec@0(_x@1, _y@3) of
         'true' ->
-          'remove'(_@0, _x@1, _tl@4);
+          'remove'(_eq_dec@0, _x@1, _tl@4);
         'false' ->
-          [_y@3 | 'remove'(_@0, _x@1, _tl@4)]
+          [_y@3 | 'remove'(_eq_dec@0, _x@1, _tl@4)]
       end
   end.
 
 %% ((_1 -> (_1 -> sumbool())) -> (list(_1) -> (_1 -> nat())))
-'count_occ'(_@0, _l@1, _x@2) ->
+'count_occ'(_eq_dec@0, _l@1, _x@2) ->
   case _l@1 of
     [] ->
       0;
     [_y@3 | _tl@4] ->
-      _n@5 = 'count_occ'(_@0, _tl@4, _x@2),
-      case _@0(_y@3, _x@2) of
+      _n@5 = 'count_occ'(_eq_dec@0, _tl@4, _x@2),
+      case _eq_dec@0(_y@3, _x@2) of
         'true' ->
           'erlang':'+'(_n@5, 1);
         'false' ->
@@ -247,13 +247,13 @@
   end.
 
 %% ((_1 -> (_1 -> sumbool())) -> (list(_1) -> (list(_1) -> sumbool())))
-'list_eq_dec'(_@0, _l@1, _@2) ->
+'list_eq_dec'(_eq_dec@0, _l@1, _@2) ->
   case _l@1 of
     [] ->
       case _@2 of
         [] ->
           'true';
-        [_@3 | _@4] ->
+        [_dummy@3 | _dummy@4] ->
           'false'
       end;
     [_a@5 | _l0@6] ->
@@ -261,9 +261,9 @@
         [] ->
           'false';
         [_a@7 | _l@8] ->
-          case _@0(_a@5, _a@7) of
+          case _eq_dec@0(_a@5, _a@7) of
             'true' ->
-              'list_eq_dec'(_@0, _l0@6, _l@8);
+              'list_eq_dec'(_eq_dec@0, _l0@6, _l@8);
             'false' ->
               'false'
           end
@@ -372,9 +372,9 @@
   end.
 
 %% ((_1 -> (_1 -> sumbool())) -> (_1 -> (list(_1) -> list(_1))))
-'remove\''(_@0, _x@1, _eta@2) ->
+'remove\''(_eq_dec@0, _x@1, _eta@2) ->
   'filter'(fun(_y@3) ->
-             case _@0(_x@1, _y@3) of
+             case _eq_dec@0(_x@1, _y@3) of
                'true' ->
                  'false';
                'false' ->
@@ -383,9 +383,9 @@
            end, _eta@2).
 
 %% ((_1 -> (_1 -> sumbool())) -> (list(_1) -> (_1 -> nat())))
-'count_occ\''(_@0, _l@1, _x@2) ->
+'count_occ\''(_eq_dec@0, _l@1, _x@2) ->
   'erlang':'length'('filter'(fun(_y@3) ->
-                               case _@0(_y@3, _x@2) of
+                               case _eq_dec@0(_y@3, _x@2) of
                                  'true' ->
                                    'true';
                                  'false' ->

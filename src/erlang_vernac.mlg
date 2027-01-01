@@ -19,6 +19,16 @@ VERNAC COMMAND EXTEND ErlangForcedExports CLASSIFIED AS QUERY
 END
 
 VERNAC COMMAND EXTEND ErlangExport CLASSIFIED AS SIDEFF
-| [ "Erlang" "Export" global(gl) ]
+| [ "Erlang" "Export" global_list(gl) ]
   -> { Erlang.force_export gl }
+END
+
+VERNAC COMMAND EXTEND ErlangIgnoreFun CLASSIFIED AS SIDEFF
+| [ "Erlang" "Ignore" "Function" global_list(gl) ]
+  -> { Erlang.ignore_functions gl }
+END
+
+VERNAC COMMAND EXTEND ErlangListIgnored CLASSIFIED AS SIDEFF
+| [ "Erlang" "List" "Ignored" ]
+  -> { IgnoreFun.debug () }
 END

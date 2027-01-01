@@ -1,5 +1,3 @@
-  $ . ./env.sh
-
 Extract:
 
   $ rocq compile -I $TESTDIR s_pattern.v
@@ -54,7 +52,7 @@ Extract:
   'm4'(_a@0) ->
     case _a@0 of
       0 ->
-        {1, fun(_@1) ->
+        {1, fun(_dummy@1) ->
               0
             end};
       _S@5 when erlang:is_integer(_S@5), _S@5 > 0 ->
@@ -66,6 +64,11 @@ Extract:
          end}
     end.
   
+
+
+
+
+
 
 
 

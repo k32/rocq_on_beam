@@ -2,8 +2,6 @@ Type parameter of an inductive instantiated with a logical type: the
 variable-type check must count the variables the extraction actually
 binds, not the non-dummy substituted types.
 
-  $ . ./env.sh
-
   $ rocq compile -I $TESTDIR param_prop.v
 
   $ cat param_prop.gluerl
@@ -16,7 +14,8 @@ binds, not the non-dummy substituted types.
     case _l@0 of
       'nil' ->
         'nil';
-      {'cons', _@1, _rest@2} ->
+      {'cons', _dummy@1, _rest@2} ->
         _rest@2
     end.
   
+
