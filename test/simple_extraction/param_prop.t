@@ -16,7 +16,7 @@ binds, not the non-dummy substituted types.
     case _l@0 of
       'nil' ->
         'nil';
-      {'cons', _@1, _rest@2} ->
+      {'cons', _dummy@1, _rest@2} ->
         _rest@2
     end.
   

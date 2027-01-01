@@ -14,11 +14,11 @@ Expected: the two fields, 3 and 7.
   %% (R() -> prod(nat(), nat()))
   'use'(_r@0) ->
     _g@1 = begin
-             {'mkR', _rx@2, _@3} = _r@0,
+             {'mkR', _rx@2, _dummy@3} = _r@0,
              _rx@2
            end,
     _n@4 = begin
-             {'mkR', _@5, _ry@6} = _r@0,
+             {'mkR', _dummy@5, _ry@6} = _r@0,
              _ry@6
            end,
     {'pair', _g@1, _n@4}.

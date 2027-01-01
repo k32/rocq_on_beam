@@ -1117,24 +1117,24 @@
 
 %% list(prod(prod((`Tdummy -> (list(`Tunknown) -> nat())), list(nat())), nat()))
 'r_use2_cases'() ->
-  [{{fun(_@6, _x@7) ->
+  [{{fun(_dummy@6, _x@7) ->
        (fun _fix@8(_x@9) ->
           case _x@9 of
             [] ->
               0;
-            [_@10 | _x@11] ->
+            [_dummy@10 | _x@11] ->
               'erlang':'+'(_fix@8(_x@11), 1)
           end
         end)(_x@7)
      end,
      [1 | [2 | [3 | []]]]},
     3} |
-   [{{fun(_@0, _x@1) ->
+   [{{fun(_dummy@0, _x@1) ->
         (fun _fix@2(_x@3) ->
            case _x@3 of
              [] ->
                0;
-             [_@4 | _x@5] ->
+             [_dummy@4 | _x@5] ->
                'erlang':'+'(_fix@2(_x@5), 1)
            end
          end)(_x@1)
@@ -1155,19 +1155,19 @@
 
 %% list(prod(prod((`Tdummy -> (list(`Tunknown) -> nat())), list(nat())), nat()))
 'r_use3_cases'() ->
-  [{{fun(_@11, _x@12) ->
+  [{{fun(_dummy@11, _x@12) ->
        (fun _fix@13(_x@14) ->
           case _x@14 of
             [] ->
               0;
-            [_@15 | _x@16] ->
+            [_dummy@15 | _x@16] ->
               'erlang':'+'(_fix@13(_x@16), 1)
           end
         end)(_x@12)
      end,
      [1 | [2 | [3 | []]]]},
     3} |
-   [{{fun(_@0, _x@1) ->
+   [{{fun(_dummy@0, _x@1) ->
         (fun _fix@2(_x@3, _x@4) ->
            case _x@3 of
              0 ->
@@ -1180,7 +1180,7 @@
                  case _x@8 of
                    [] ->
                      0;
-                   [_@9 | _x@10] ->
+                   [_dummy@9 | _x@10] ->
                      'erlang':'+'(_fix@7(_x@10), 1)
                  end
                end)(_x@1),
@@ -1206,7 +1206,7 @@
        case _x@5 of
          [] ->
            0;
-         [_@6 | _x@7] ->
+         [_dummy@6 | _x@7] ->
            'erlang':'+'(_fix@4(_x@7), 1)
        end
      end,
@@ -1216,7 +1216,7 @@
         case _x@1 of
           [] ->
             0;
-          [_@2 | _x@3] ->
+          [_dummy@2 | _x@3] ->
             'erlang':'+'(_fix@0(_x@3), 1)
         end
       end,
@@ -1259,12 +1259,12 @@
 %% list(prod(Tp(), nat()))
 'r_poly_field_cases'() ->
   [{{'cp',
-     fun(_@0, _x@1) ->
+     fun(_dummy@0, _x@1) ->
        (fun _fix@2(_x@3) ->
           case _x@3 of
             [] ->
               0;
-            [_@4 | _x@5] ->
+            [_dummy@4 | _x@5] ->
               'erlang':'+'(_fix@2(_x@5), 1)
           end
         end)(_x@1)
@@ -1282,28 +1282,29 @@
 
 %% list(prod(prod((nat() -> (nat() -> (`Tdummy -> nat()))), `Tdummy), nat()))
 'r_h_cases'() ->
-  [{{fun(_x@0, _b@1, _@2) ->
+  [{{fun(_x@0, _b@1, _dummy@2) ->
        case _b@1 of
          0 ->
            _b@1;
          _S@15 when erlang:is_integer(_S@15), _S@15 > 0 ->
            _x@3 = _S@15 - 1,
-           {_x@4, _@5} = (fun _fix@6(_x@7, _x@8, _x@9, _x@10) ->
-                            case _x@7 of
-                              0 ->
-                                {_x@9, _x@10};
-                              _S@14 when erlang:is_integer(_S@14), _S@14 > 0 ->
-                                _x@11 = _S@14 - 1,
-                                case _x@10 of
-                                  0 ->
-                                    _fix@6(_x@11, _x@8, 'erlang':'+'(_x@9, 1),
-                                           _x@8);
-                                  _S@13 when erlang:is_integer(_S@13), _S@13 > 0 ->
-                                    _x@12 = _S@13 - 1,
-                                    _fix@6(_x@11, _x@8, _x@9, _x@12)
-                                end
-                            end
-                          end)(_x@0, _x@3, 0, _x@3),
+           {_x@4, _dummy@5} = (fun _fix@6(_x@7, _x@8, _x@9, _x@10) ->
+                                 case _x@7 of
+                                   0 ->
+                                     {_x@9, _x@10};
+                                   _S@14 when erlang:is_integer(_S@14), _S@14 > 0 ->
+                                     _x@11 = _S@14 - 1,
+                                     case _x@10 of
+                                       0 ->
+                                         _fix@6(_x@11, _x@8,
+                                                'erlang':'+'(_x@9, 1), 
+                                                _x@8);
+                                       _S@13 when erlang:is_integer(_S@13), _S@13 > 0 ->
+                                         _x@12 = _S@13 - 1,
+                                         _fix@6(_x@11, _x@8, _x@9, _x@12)
+                                     end
+                                 end
+                               end)(_x@0, _x@3, 0, _x@3),
            _x@4
        end
      end,
@@ -1315,7 +1316,7 @@
 %%      list(prod(prod((nat() -> (nat() -> (`Tdummy -> nat()))), `Tdummy),
 %%                nat())))
 'res_r_h'() ->
-  {fun(_x@0, _@1) ->
+  {fun(_x@0, _dummy@1) ->
      'r_h'(_x@0)
    end, 'r_h_cases'()}.
 
@@ -1345,7 +1346,7 @@
 
 %% (nat() -> nat())
 'r_pp'(_n@0) ->
-  'erlang':'+'('r_k'(fun(_@1) ->
+  'erlang':'+'('r_k'(fun(_dummy@1) ->
                        _n@0
                      end), 'r_fL'(5)).
 
@@ -1358,7 +1359,7 @@
   {fun 'r_pp'/1, 'r_pp_cases'()}.
 
 %% (_1 -> nat())
-'r_check'(_@0) ->
+'r_check'(_dummy@0) ->
   1.
 
 %% (nat() -> nat())
@@ -1808,14 +1809,14 @@
           case _l0@2 of
             [] ->
               1;
-            [_@3 | _@4] ->
+            [_dummy@3 | _dummy@4] ->
               3
           end;
         _S@8 when erlang:is_integer(_S@8), _S@8 > 0 ->
           case _l0@2 of
             [] ->
               'erlang':'+'(2, _x@1);
-            [_@6 | _@7] ->
+            [_dummy@6 | _dummy@7] ->
               3
           end
       end
@@ -1842,7 +1843,7 @@
           case _l1@4 of
             [] ->
               'erlang':'+'(_a@1, _b@3);
-            [_@5 | _@6] ->
+            [_dummy@5 | _dummy@6] ->
               _a@1
           end
       end
@@ -1868,7 +1869,7 @@
           case _rest@2 of
             [] ->
               _x@3;
-            [_o@4 | _@5] ->
+            [_o@4 | _dummy@5] ->
               case _o@4 of
                 {'value', _y@6} ->
                   'erlang':'+'(_x@3, _y@6);
@@ -1915,11 +1916,12 @@
 'r_zsign'(_z@0) ->
   (rocq_shim:z_match)(fun() ->
                         0
-                      end, fun(_@1) ->
+                      end, fun(_dummy@1) ->
                              1
-                           end, fun(_@2) ->
-                                  2
-                                end, _z@0).
+                           end,
+                      fun(_dummy@2) ->
+                        2
+                      end, _z@0).
 
 %% list(prod(Z(), nat()))
 'r_zsign_cases'() ->
@@ -2014,24 +2016,24 @@
 
 %% (R() -> (nat() -> nat()))
 'f'(_r@0, _eta@1) ->
-  {'mkR', _f@2, _@3} = _r@0,
+  {'mkR', _f@2, _dummy@3} = _r@0,
   _f@2(_eta@1).
 
 %% (R() -> nat())
 'n'(_r@0) ->
-  {'mkR', _@1, _n@2} = _r@0,
+  {'mkR', _dummy@1, _n@2} = _r@0,
   _n@2.
 
 %% (R() -> nat())
 'r_use'(_r@0) ->
   'erlang':'+'(begin
-                 {'mkR', _f@1, _@2} = _r@0,
+                 {'mkR', _f@1, _dummy@2} = _r@0,
                  _f@1(1)
                end,
                begin
-                 {'mkR', _f@3, _@4} = _r@0,
+                 {'mkR', _f@3, _dummy@4} = _r@0,
                  _f@3(begin
-                        {'mkR', _@5, _n@6} = _r@0,
+                        {'mkR', _dummy@5, _n@6} = _r@0,
                         _n@6
                       end)
                end).
@@ -2290,8 +2292,8 @@
                                                                case _l2@14 of
                                                                  [] ->
                                                                    100;
-                                                                 [_@16 |
-                                                                  _@17] ->
+                                                                 [_dummy@16 |
+                                                                  _dummy@17] ->
                                                                    0
                                                                end;
                                                              _S@19 when erlang:is_integer(_S@19), _S@19 > 0 ->
@@ -2372,7 +2374,7 @@
   case _l@0 of
     [] ->
       0;
-    [_@1 | _l0@2] ->
+    [_dummy@1 | _l0@2] ->
       'erlang':'+'('r_len'(_l0@2), 1)
   end.
 
@@ -2451,10 +2453,10 @@
 'r_ztwice'(_z@0) ->
   (rocq_shim:z_match)(fun() ->
                         'rocq_shim':'nat_to_z'(0)
-                      end, fun(_@1) ->
+                      end, fun(_dummy@1) ->
                              'erlang':'+'(_z@0, _z@0)
                            end,
-                      fun(_@2) ->
+                      fun(_dummy@2) ->
                         'erlang':'*'(_z@0, 'rocq_shim':'nat_to_z'(2))
                       end, _z@0).
 
@@ -2467,7 +2469,7 @@
   {fun 'r_ztwice'/1, 'r_ztwice_cases'()}.
 
 %% (nat() -> (nat() -> nat()))
-'r_cap'(_eta@0, _@1) ->
+'r_cap'(_eta@0, _dummy@1) ->
   _eta@2 = 'erlang':'+'(_eta@0, 1),
   _w@3 = 'erlang':'*'(_eta@2, 2),
   'erlang':'+'(_w@3, _w@3).

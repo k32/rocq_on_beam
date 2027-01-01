@@ -14,7 +14,7 @@ followed by the argument list.
   %% (P2() -> (list(nat()) -> list(nat())))
   'cons_case'(_r@0, _l@1) ->
     [begin
-       {'mkP2', _g@2, _@3} = _r@0,
+       {'mkP2', _g@2, _dummy@3} = _r@0,
        _g@2
      end | _l@1].
   

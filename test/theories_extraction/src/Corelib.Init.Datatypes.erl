@@ -45,19 +45,19 @@
          ]).
 
 %% (Empty_set() -> _1)
-'Empty_set_rect'(_@0) ->
+'Empty_set_rect'(_dummy@0) ->
   'erlang':'error'(<<97, 98, 115, 117, 114, 100, 32, 99, 97, 115, 101>>).
 
 %% (Empty_set() -> _1)
-'Empty_set_rec'(_@0) ->
+'Empty_set_rec'(_dummy@0) ->
   'erlang':'error'(<<97, 98, 115, 117, 114, 100, 32, 99, 97, 115, 101>>).
 
 %% (_1 -> (unit() -> _1))
-'unit_rect'(_tt@0, _@1) ->
+'unit_rect'(_tt@0, _dummy@1) ->
   _tt@0.
 
 %% (_1 -> (unit() -> _1))
-'unit_rec'(_tt@0, _@1) ->
+'unit_rec'(_tt@0, _dummy@1) ->
   _tt@0.
 
 %% (_1 -> (_1 -> (bool() -> _1)))
@@ -79,7 +79,7 @@
   end.
 
 %% ((`Tdummy -> _1) -> ((`Tdummy -> _1) -> (bool() -> (reflect() -> _1))))
-'reflect_rect'(_ReflectT@0, _ReflectF@1, _@2, _r@3) ->
+'reflect_rect'(_ReflectT@0, _ReflectF@1, _dummy@2, _r@3) ->
   case _r@3 of
     'ReflectT' ->
       _ReflectT@0('~ROCQ_PROP');
@@ -88,7 +88,7 @@
   end.
 
 %% ((`Tdummy -> _1) -> ((`Tdummy -> _1) -> (bool() -> (reflect() -> _1))))
-'reflect_rec'(_ReflectT@0, _ReflectF@1, _@2, _r@3) ->
+'reflect_rec'(_ReflectT@0, _ReflectF@1, _dummy@2, _r@3) ->
   case _r@3 of
     'ReflectT' ->
       _ReflectT@0('~ROCQ_PROP');
@@ -106,35 +106,35 @@
   end.
 
 %% (_1 -> (bool() -> _1))
-'eq_true_rect'(_is_eq_true@0, _@1) ->
+'eq_true_rect'(_is_eq_true@0, _dummy@1) ->
   _is_eq_true@0.
 
 %% (_1 -> (bool() -> _1))
-'eq_true_rec'(_is_eq_true@0, _@1) ->
+'eq_true_rec'(_is_eq_true@0, _dummy@1) ->
   _is_eq_true@0.
 
 %% (_1 -> (bool() -> _1))
-'eq_true_rew'(_is_eq_true@0, _@1) ->
+'eq_true_rew'(_is_eq_true@0, _dummy@1) ->
   _is_eq_true@0.
 
 %% (_1 -> (bool() -> _1))
-'eq_true_rew_dep'(_is_eq_true@0, _@1) ->
+'eq_true_rew_dep'(_is_eq_true@0, _dummy@1) ->
   _is_eq_true@0.
 
 %% (bool() -> (_1 -> _1))
-'eq_true_rew_fwd_dep'(_@0, _HC@1) ->
+'eq_true_rew_fwd_dep'(_dummy@0, _HC@1) ->
   _HC@1.
 
 %% (bool() -> (_1 -> _1))
-'eq_true_rew_r'(_@0, _HC@1) ->
+'eq_true_rew_r'(_dummy@0, _HC@1) ->
   _HC@1.
 
 %% (bool() -> (_1 -> _1))
-'eq_true_rec_r'(_@0, _H@1) ->
+'eq_true_rec_r'(_dummy@0, _H@1) ->
   _H@1.
 
 %% (bool() -> (_1 -> _1))
-'eq_true_rect_r'(_@0, _H@1) ->
+'eq_true_rect_r'(_dummy@0, _H@1) ->
   _H@1.
 
 %% (_1 -> ((nat() -> (_1 -> _1)) -> (nat() -> _1)))
@@ -232,12 +232,12 @@
 
 %% (prod(_1, _2) -> _1)
 'fst'(_p@0) ->
-  {_x@1, _@2} = _p@0,
+  {_x@1, _dummy@2} = _p@0,
   _x@1.
 
 %% (prod(_1, _2) -> _2)
 'snd'(_p@0) ->
-  {_@1, _y@2} = _p@0,
+  {_dummy@1, _y@2} = _p@0,
   _y@2.
 
 %% ((prod(_1, _2) -> _3) -> (_1 -> (_2 -> _3)))
@@ -303,7 +303,7 @@
 %% ((`Tdummy -> _1) -> ((`Tdummy -> _1) -> ((`Tdummy -> _1) -> 
 %%                                          (comparison
 %%                                           () -> (CompareSpecT() -> _1)))))
-'CompareSpecT_rect'(_CompEqT@0, _CompLtT@1, _CompGtT@2, _@3, _c0@4) ->
+'CompareSpecT_rect'(_CompEqT@0, _CompLtT@1, _CompGtT@2, _dummy@3, _c0@4) ->
   case _c0@4 of
     'CompEqT' ->
       _CompEqT@0('~ROCQ_PROP');
@@ -316,7 +316,7 @@
 %% ((`Tdummy -> _1) -> ((`Tdummy -> _1) -> ((`Tdummy -> _1) -> 
 %%                                          (comparison
 %%                                           () -> (CompareSpecT() -> _1)))))
-'CompareSpecT_rec'(_CompEqT@0, _CompLtT@1, _CompGtT@2, _@3, _c0@4) ->
+'CompareSpecT_rec'(_CompEqT@0, _CompLtT@1, _CompGtT@2, _dummy@3, _c0@4) ->
   case _c0@4 of
     'CompEqT' ->
       _CompEqT@0('~ROCQ_PROP');
@@ -338,7 +338,7 @@
   end.
 
 %% (_1 -> (_1 -> (comparison() -> CompSpecT(_1))))
-'CompSpec2Type'(_@0, _@1, _eta@2) ->
+'CompSpec2Type'(_dummy@0, _dummy@1, _eta@2) ->
   'CompareSpec2Type'(_eta@2).
 
 %% (`Tunknown -> `Tunknown)

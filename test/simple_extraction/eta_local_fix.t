@@ -25,7 +25,7 @@ applied to, and [g I] is eta-expanded.  Expected: [8].
                     {'S', _@7} ->
                       _fix@3(_g@4, _@7)
                   end
-                end)(fun(_@8, _x@9) ->
+                end)(fun(_dummy@8, _x@9) ->
                        {'S', _x@9}
                      end, _n@0),
     _MLapp@2(_eta@1).

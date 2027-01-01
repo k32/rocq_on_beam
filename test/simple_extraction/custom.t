@@ -34,7 +34,7 @@ Extract:
   
   %% (prod(_1, _1) -> _1)
   'match_pair'(_p@0) ->
-    {_a@1, _@2} = _p@0,
+    {_a@1, _dummy@2} = _p@0,
     _a@1.
   
   %% (_1 -> list(_1))
@@ -47,7 +47,7 @@ Extract:
        case _l@3 of
          [] ->
            _len@2;
-         [_@4 | _l@5] ->
+         [_dummy@4 | _l@5] ->
            _fix@1({'S', _len@2}, _l@5)
        end
      end)('O', _l@0).

@@ -12,7 +12,7 @@ the constructors of [Z] alone works (z_match is custom-extracted).
 
   $ erlc z_nested_pos.erl
   z_nested_pos.erl:11:26: function match_on_positives_isnt_supported/4 undefined
-  %   11|                         (match_on_positives_isnt_supported)(fun(_@2) ->
+  %   11|                         (match_on_positives_isnt_supported)(fun(_dummy@2) ->
   %     |                          ^
   
   [1]

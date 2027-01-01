@@ -24,7 +24,7 @@ comma splits the call.  Expected: [3 + 1] and [(3 + 3 + 3) + 1].
   %% (P2() -> nat())
   'arg_case'(_r@0) ->
     'add2'(begin
-             {'mkP2', _g@1, _@2} = _r@0,
+             {'mkP2', _g@1, _dummy@2} = _r@0,
              _g@1
            end, {'S', 'O'}).
   

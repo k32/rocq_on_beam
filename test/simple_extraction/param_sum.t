@@ -13,7 +13,7 @@ binds one variable, whose type is [Tdummy] after substitution.
   %% (sum(`Tdummy, nat()) -> nat())
   'pick'(_s@0) ->
     case _s@0 of
-      {'inl', _@1} ->
+      {'inl', _dummy@1} ->
         'O';
       {'inr', _n@2} ->
         _n@2

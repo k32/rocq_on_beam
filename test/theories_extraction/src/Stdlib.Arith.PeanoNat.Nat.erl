@@ -436,7 +436,7 @@
   case 'Corelib.Init.Decimal':'norm'(_d@0) of
     {'Pos', _u@1} ->
       {'value', 'of_uint'(_u@1)};
-    {'Neg', _@2} ->
+    {'Neg', _dummy@2} ->
       'undefined'
   end.
 
@@ -445,7 +445,7 @@
   case 'Corelib.Init.Hexadecimal':'norm'(_d@0) of
     {'Pos', _u@1} ->
       {'value', 'of_hex_uint'(_u@1)};
-    {'Neg', _@2} ->
+    {'Neg', _dummy@2} ->
       'undefined'
   end.
 
@@ -682,11 +682,11 @@
 
 %% ((_1 -> nat()) -> (nat() -> ((_1 -> (`Tdummy -> ((_1 -> (`Tdummy -> _2)) -> _2))) -> 
 %%                              (_1 -> _2))))
-'measure_right_induction'(_f@0, _@1, _IH@2, _x@3) ->
+'measure_right_induction'(_f@0, _dummy@1, _IH@2, _x@3) ->
   _t0@4 = _f@0(_x@3),
-  (fun _fix@5(_@6, _y@7) ->
+  (fun _fix@5(_dummy@6, _y@7) ->
      _IH@2(_y@7, '~ROCQ_PROP',
-           fun(_@8, _@9) ->
+           fun(_@8, _dummy@9) ->
              _y@10 = _f@0(_@8),
              _fix@5(_y@10, _@8)
            end)
@@ -694,11 +694,11 @@
 
 %% ((_1 -> nat()) -> (nat() -> ((_1 -> (`Tdummy -> ((_1 -> (`Tdummy -> _2)) -> _2))) -> 
 %%                              (_1 -> _2))))
-'measure_left_induction'(_f@0, _@1, _IH@2, _x@3) ->
+'measure_left_induction'(_f@0, _dummy@1, _IH@2, _x@3) ->
   _t0@4 = _f@0(_x@3),
-  (fun _fix@5(_@6, _y@7) ->
+  (fun _fix@5(_dummy@6, _y@7) ->
      _IH@2(_y@7, '~ROCQ_PROP',
-           fun(_@8, _@9) ->
+           fun(_@8, _dummy@9) ->
              _y@10 = _f@0(_@8),
              _fix@5(_y@10, _@8)
            end)
@@ -707,9 +707,9 @@
 %% ((_1 -> nat()) -> ((_1 -> ((_1 -> (`Tdummy -> _2)) -> _2)) -> (_1 -> _2)))
 'measure_induction'(_f@0, _IH@1, _x@2) ->
   'measure_right_induction'(_f@0, 0,
-                            fun(_y@3, _@4, _@5) ->
+                            fun(_y@3, _dummy@4, _@5) ->
                               _IH@1(_y@3,
-                                    fun(_y@6, _@7) ->
+                                    fun(_y@6, _dummy@7) ->
                                       _@5(_y@6, '~ROCQ_PROP')
                                     end)
                             end, _x@2).
@@ -717,9 +717,9 @@
 %% (nat() -> (nat() -> ((`Tdummy -> _1) -> ((`Tdummy -> _1) -> _1))))
 'max_case_strong'(_n@0, _m@1, _x@2, _x@3) ->
   'Stdlib.Arith.PeanoNat.Nat.Private_Dec':'max_case_strong'(_n@0, _m@1,
-                                                            fun(_@4, 
-                                                                _@5, 
-                                                                _@6, 
+                                                            fun(_dummy@4,
+                                                                _dummy@5,
+                                                                _dummy@6,
                                                                 _X1@7) ->
                                                               _X1@7
                                                             end, _x@2, 
@@ -727,11 +727,12 @@
 
 %% (nat() -> (nat() -> (_1 -> (_1 -> _1))))
 'max_case'(_n@0, _m@1, _x@2, _x@3) ->
-  'max_case_strong'(_n@0, _m@1, fun(_@4) ->
+  'max_case_strong'(_n@0, _m@1, fun(_dummy@4) ->
                                   _x@2
-                                end, fun(_@5) ->
-                                       _x@3
-                                     end).
+                                end,
+                    fun(_dummy@5) ->
+                      _x@3
+                    end).
 
 %% (nat() -> (nat() -> sumbool()))
 'max_dec'(_eta@0, _eta@1) ->
@@ -740,9 +741,9 @@
 %% (nat() -> (nat() -> ((`Tdummy -> _1) -> ((`Tdummy -> _1) -> _1))))
 'min_case_strong'(_n@0, _m@1, _x@2, _x@3) ->
   'Stdlib.Arith.PeanoNat.Nat.Private_Dec':'min_case_strong'(_n@0, _m@1,
-                                                            fun(_@4, 
-                                                                _@5, 
-                                                                _@6, 
+                                                            fun(_dummy@4,
+                                                                _dummy@5,
+                                                                _dummy@6,
                                                                 _X1@7) ->
                                                               _X1@7
                                                             end, _x@2, 
@@ -750,11 +751,12 @@
 
 %% (nat() -> (nat() -> (_1 -> (_1 -> _1))))
 'min_case'(_n@0, _m@1, _x@2, _x@3) ->
-  'min_case_strong'(_n@0, _m@1, fun(_@4) ->
+  'min_case_strong'(_n@0, _m@1, fun(_dummy@4) ->
                                   _x@2
-                                end, fun(_@5) ->
-                                       _x@3
-                                     end).
+                                end,
+                    fun(_dummy@5) ->
+                      _x@3
+                    end).
 
 %% (nat() -> (nat() -> sumbool()))
 'min_dec'(_eta@0, _eta@1) ->
@@ -851,7 +853,7 @@
   0.
 
 %% (nat() -> (EvenT() -> EvenT()))
-'EvenT_2'(_@0, _H0@1) ->
+'EvenT_2'(_dummy@0, _H0@1) ->
   'erlang':'+'(_H0@1, 1).
 
 %% OddT()
@@ -859,11 +861,11 @@
   0.
 
 %% (nat() -> (OddT() -> OddT()))
-'OddT_2'(_@0, _H0@1) ->
+'OddT_2'(_dummy@0, _H0@1) ->
   'erlang':'+'(_H0@1, 1).
 
 %% (nat() -> (EvenT() -> OddT()))
-'EvenT_S_OddT'(_@0, _H@1) ->
+'EvenT_S_OddT'(_dummy@0, _H@1) ->
   case _H@1 of
     0 ->
       'erlang':'error'(<<97, 98, 115, 117, 114, 100, 32, 99, 97, 115, 101>>);
@@ -873,7 +875,7 @@
   end.
 
 %% (nat() -> (OddT() -> EvenT()))
-'OddT_S_EvenT'(_@0, _H@1) ->
+'OddT_S_EvenT'(_dummy@0, _H@1) ->
   _H@1.
 
 %% (nat() -> EvenT())

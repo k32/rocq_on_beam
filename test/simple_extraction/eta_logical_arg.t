@@ -32,7 +32,7 @@ arguments of [fL], so the call through the field passes both.
   
   %% T()
   'v'() ->
-    {'c', fun(_@0, _@1) ->
+    {'c', fun(_dummy@0, _@1) ->
             'fL'(_@1)
           end}.
   

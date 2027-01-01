@@ -19,7 +19,7 @@
   
   %% (nat() -> nat())
   'bar'(_a@0) ->
-    {'pair', _@1, _x@2} = 'struct.m':'foo'(_a@0),
+    {'pair', _dummy@1, _x@2} = 'struct.m':'foo'(_a@0),
     'Corelib.Init.Nat':'add'(_x@2, _x@2).
   
   -module('Corelib.Init.Nat').

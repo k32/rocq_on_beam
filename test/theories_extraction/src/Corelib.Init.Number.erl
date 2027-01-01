@@ -21,12 +21,12 @@
       case _Y@1 of
         {'UIntDecimal', _u@3} ->
           'Corelib.Init.Decimal':'uint_beq'(_u@2, _u@3);
-        {'UIntHexadecimal', _@4} ->
+        {'UIntHexadecimal', _dummy@4} ->
           'false'
       end;
     {'UIntHexadecimal', _u@5} ->
       case _Y@1 of
-        {'UIntDecimal', _@6} ->
+        {'UIntDecimal', _dummy@6} ->
           'false';
         {'UIntHexadecimal', _u@7} ->
           'Corelib.Init.Hexadecimal':'uint_beq'(_u@5, _u@7)
@@ -50,12 +50,12 @@
       case _Y@1 of
         {'IntDecimal', _i@3} ->
           'Corelib.Init.Decimal':'signed_int_beq'(_i@2, _i@3);
-        {'IntHexadecimal', _@4} ->
+        {'IntHexadecimal', _dummy@4} ->
           'false'
       end;
     {'IntHexadecimal', _i@5} ->
       case _Y@1 of
-        {'IntDecimal', _@6} ->
+        {'IntDecimal', _dummy@6} ->
           'false';
         {'IntHexadecimal', _i@7} ->
           'Corelib.Init.Hexadecimal':'signed_int_beq'(_i@5, _i@7)
@@ -79,12 +79,12 @@
       case _Y@1 of
         {'Decimal', _d@3} ->
           'Corelib.Init.Decimal':'decimal_beq'(_d@2, _d@3);
-        {'Hexadecimal', _@4} ->
+        {'Hexadecimal', _dummy@4} ->
           'false'
       end;
     {'Hexadecimal', _h@5} ->
       case _Y@1 of
-        {'Decimal', _@6} ->
+        {'Decimal', _dummy@6} ->
           'false';
         {'Hexadecimal', _h@7} ->
           'Corelib.Init.Hexadecimal':'hexadecimal_beq'(_h@5, _h@7)
@@ -114,14 +114,14 @@
   case _i@0 of
     {'UIntDecimal', _u@1} ->
       {'value', _u@1};
-    {'UIntHexadecimal', _@2} ->
+    {'UIntHexadecimal', _dummy@2} ->
       'undefined'
   end.
 
 %% (uint() -> option(uint()))
 'to_hex_uint'(_i@0) ->
   case _i@0 of
-    {'UIntDecimal', _@1} ->
+    {'UIntDecimal', _dummy@1} ->
       'undefined';
     {'UIntHexadecimal', _u@2} ->
       {'value', _u@2}
@@ -132,14 +132,14 @@
   case _i@0 of
     {'IntDecimal', _u@1} ->
       {'value', _u@1};
-    {'IntHexadecimal', _@2} ->
+    {'IntHexadecimal', _dummy@2} ->
       'undefined'
   end.
 
 %% (signed_int() -> option(signed_int()))
 'to_hex_int'(_i@0) ->
   case _i@0 of
-    {'IntDecimal', _@1} ->
+    {'IntDecimal', _dummy@1} ->
       'undefined';
     {'IntHexadecimal', _u@2} ->
       {'value', _u@2}

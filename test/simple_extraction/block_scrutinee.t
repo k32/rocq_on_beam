@@ -22,7 +22,7 @@ same as block_arg.t.  Expected: [(3 - 1) + 10] and [((3 + 3 + 3) - 1) + 10].
   %% (P2() -> nat())
   'scrut_case'(_r@0) ->
     case begin
-           {'mkP2', _g@2, _@3} = _r@0,
+           {'mkP2', _g@2, _dummy@3} = _r@0,
            _g@2
          end of
       'O' ->

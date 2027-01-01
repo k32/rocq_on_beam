@@ -239,12 +239,12 @@
       case _Y@1 of
         {'Pos', _d@3} ->
           'uint_beq'(_d@2, _d@3);
-        {'Neg', _@4} ->
+        {'Neg', _dummy@4} ->
           'false'
       end;
     {'Neg', _d@5} ->
       case _Y@1 of
-        {'Pos', _@6} ->
+        {'Pos', _dummy@6} ->
           'false';
         {'Neg', _d@7} ->
           'uint_beq'(_d@5, _d@7)
@@ -268,12 +268,12 @@
       case _Y@1 of
         {'Decimal', _i@4, _f@5} ->
           ('signed_int_beq'(_i@2, _i@4)) andalso ('uint_beq'(_f@3, _f@5));
-        {'DecimalExp', _@6, _@7, _@8} ->
+        {'DecimalExp', _dummy@6, _dummy@7, _dummy@8} ->
           'false'
       end;
     {'DecimalExp', _i@9, _f@10, _e@11} ->
       case _Y@1 of
-        {'Decimal', _@12, _@13} ->
+        {'Decimal', _dummy@12, _dummy@13} ->
           'false';
         {'DecimalExp', _i@14, _f@15, _e@16} ->
           ('signed_int_beq'(_i@9, _i@14))

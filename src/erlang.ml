@@ -87,7 +87,7 @@ let lookup_var ctx idx =
 
 let mlvar_to_name = function
   | Dummy ->
-     ""
+     "dummy"
   | Id i | Tmp i ->
      let str = Id.to_string i in
      let safe_char = function

@@ -12,7 +12,7 @@ branch signature ([Kill (Kimplicit _)]) while its type is not a
   -export(['use'/1, 'null1'/1]).
   
   %% (nat() -> nat())
-  'null1'(_@0) ->
+  'null1'(_dummy@0) ->
     'O'.
   
   %% (J() -> prod((nat() -> nat()), (nat() -> nat())))

@@ -26,15 +26,16 @@
 %% (nat() -> (nat() -> ((nat() -> (nat() -> (`Tdummy -> (_1 -> _1)))) -> 
 %%                      (_1 -> (_1 -> _1)))))
 'max_case'(_n@0, _m@1, _x@2, _x@3, _x@4) ->
-  'max_case_strong'(_n@0, _m@1, _x@2, fun(_@5) ->
+  'max_case_strong'(_n@0, _m@1, _x@2, fun(_dummy@5) ->
                                         _x@3
-                                      end, fun(_@6) ->
-                                             _x@4
-                                           end).
+                                      end,
+                    fun(_dummy@6) ->
+                      _x@4
+                    end).
 
 %% (nat() -> (nat() -> sumbool()))
 'max_dec'(_n@0, _m@1) ->
-  'max_case'(_n@0, _m@1, fun(_@2, _@3, _@4, _H0@5) ->
+  'max_case'(_n@0, _m@1, fun(_dummy@2, _dummy@3, _dummy@4, _H0@5) ->
                            _H0@5
                          end,
              'true', 'false').
@@ -57,15 +58,16 @@
 %% (nat() -> (nat() -> ((nat() -> (nat() -> (`Tdummy -> (_1 -> _1)))) -> 
 %%                      (_1 -> (_1 -> _1)))))
 'min_case'(_n@0, _m@1, _x@2, _x@3, _x@4) ->
-  'min_case_strong'(_n@0, _m@1, _x@2, fun(_@5) ->
+  'min_case_strong'(_n@0, _m@1, _x@2, fun(_dummy@5) ->
                                         _x@3
-                                      end, fun(_@6) ->
-                                             _x@4
-                                           end).
+                                      end,
+                    fun(_dummy@6) ->
+                      _x@4
+                    end).
 
 %% (nat() -> (nat() -> sumbool()))
 'min_dec'(_n@0, _m@1) ->
-  'min_case'(_n@0, _m@1, fun(_@2, _@3, _@4, _H0@5) ->
+  'min_case'(_n@0, _m@1, fun(_dummy@2, _dummy@3, _dummy@4, _H0@5) ->
                            _H0@5
                          end,
              'true', 'false').

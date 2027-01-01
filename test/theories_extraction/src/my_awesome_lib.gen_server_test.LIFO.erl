@@ -21,12 +21,12 @@
 
 %% (State() -> list(nat()))
 'data'(_s@0) ->
-  {'Build_State', _data@1, _@2} = _s@0,
+  {'Build_State', _data@1, _dummy@2} = _s@0,
   _data@1.
 
 %% (State() -> nat())
 'len'(_s@0) ->
-  {'Build_State', _@1, _len@2} = _s@0,
+  {'Build_State', _dummy@1, _len@2} = _s@0,
   _len@2.
 
 %% (_1 -> (_1 -> ((nat() -> _1) -> (Call() -> _1))))
@@ -96,14 +96,14 @@
       case _d@2 of
         [] ->
           {'noreply', _s@1};
-        [_@6 | _d@7] ->
+        [_dummy@6 | _d@7] ->
           _@8 = {'Build_State', _d@7, 'rocq_shim':'nat_sub'(_l@3, 1)},
           {'noreply', _@8}
       end
   end.
 
 %% (call_t() -> (_1 -> (state_t() -> call_res())))
-'handle_call'(_call@0, _@1, _s@2) ->
+'handle_call'(_call@0, _dummy@1, _s@2) ->
   {'Build_State', _d@3, _l@4} = _s@2,
   case _call@0 of
     'c_pop' ->
@@ -122,7 +122,7 @@
   end.
 
 %% (info_t() -> (state_t() -> info_res()))
-'handle_info'(_@0, _@1) ->
+'handle_info'(_dummy@0, _dummy@1) ->
   _@2 = {'Build_State', [], 0},
   {'noreply', _@2}.
 

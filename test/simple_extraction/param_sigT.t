@@ -12,7 +12,7 @@ the first field is bound in the branch, but has a dummy ML type.
   
   %% (dyn(_1) -> _1)
   'untag'(_x@0) ->
-    {'existT', _@1, _r@2} = _x@0,
+    {'existT', _dummy@1, _r@2} = _x@0,
     _r@2.
   
   %% dyn(nat())

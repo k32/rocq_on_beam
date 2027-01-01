@@ -14,7 +14,7 @@ type.
   %% (boxed(`Tdummy) -> nat())
   'size'(_b@0) ->
     case _b@0 of
-      {'mk_box', _@1} ->
+      {'mk_box', _dummy@1} ->
         'O';
       'no_box' ->
         {'S', 'O'}
