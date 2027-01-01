@@ -75,7 +75,7 @@ let badconstr ctx constr =
   panic ctx (str "Invalid args are passed to constructor " ++ constr ++
                str ". Invalid Extract Inductive.")
 
-(* Resolve a de Brujin index into a variable name *)
+(** Resolve a de Brujin index into a variable name *)
 let lookup_var ctx idx =
   let idx = idx - 1 in (* de Brujin indices in MiniML are 1-based *)
   match List.nth_opt ctx.scope idx with
@@ -307,18 +307,7 @@ let branch_var_types ctx tp ind pat =
 let push_constr_arities ctx tp ind evars pat =
   match branch_var_types ctx tp ind pat with
   | Some tps ->
-     let rec go tt vv =
-       match tt, vv with
-       | [], [] ->
-          ()
-       | t :: tt, v :: vv ->
-          push_loc_arity ctx v @@ type_arity ctx.table t;
-          go tt vv
-       | _, _ ->
-          panic ctx (str "Variable-type mismatch: " ++
-                       prlist_with_sep pr_comma pr_var evars ++
-                       str ";" ++ spc () ++ prlist_with_sep pr_comma pp_type tps)
-     in go tps evars
+     List.iter2 (fun t v -> push_loc_arity ctx v @@ type_arity ctx.table t) tps evars
   | None ->
      ()
 
@@ -972,12 +961,12 @@ and tr_app ctx bound_to callee args =
        maybe_push_loc_arity ctx bound_to delta;
        EFun (vars, EApply (callee, List.append eargs evars))
      else
-       panic ctx @@ str "over-application of functions is not supported"
        (* Over-application: Rocq's simplification writes [(f a) b] as
           [f a b] for a curried target language. The function is
           called with its own arguments, the remaining ones apply to
           its result. Theoretically, this can be nested, which is when
           things get hairy, so we plainly refuse to translate that. *)
+       panic ctx @@ str "over-application of functions is not supported"
 
 and tr_regular_cons ctx tp gl args =
   begin match mind_of_global ctx gl with
@@ -1088,7 +1077,7 @@ let decl_to_erlang table gl ast tp =
   { name = Atom (Id.to_string name);
     args = vars @ vars2;
     ast = ml_to_erlang ctx None ast;
-    ml_type = string_of_ppcmds @@ h (pp_type tp)
+    ml_type = string_of_ppcmds @@ pp_type tp
   }
 
 let tr_top_fun mod_path gl ast tp (gctx : gctx) =
