@@ -296,12 +296,25 @@ let push_constr_arities ctx tp ind evars pat =
   | None ->
      ()
 
-let force_export qualid =
-  match Smartlocate.global_with_alias qualid with
-  | ConstRef const ->
-     ForceExport.add (Constant.canonical const)
-  | _ ->
-     CErrors.user_err (str "Only constants can be force-exported")
+(** Add these functions to the -export list, even if they are marked as #[local] *)
+let force_export qualids =
+  let force qualid =
+    match Smartlocate.global_with_alias qualid with
+    | ConstRef const ->
+       ForceExport.add (Constant.canonical const)
+    | _ ->
+       CErrors.user_err (str "Only constants can be force-exported") in
+  List.iter force qualids
+
+(** Do not extract these functions. *)
+let ignore_functions qualids =
+  let ignore qualid =
+    match Smartlocate.global_with_alias qualid with
+      | ConstRef const ->
+         IgnoreFun.add (Constant.canonical const)
+      | _ ->
+         CErrors.user_err (str "Only constants can be ignored") in
+  List.iter ignore qualids
 
 (** We treat #[local] definitions as non-exported. *)
 let is_exported {glob = gl} =
@@ -1026,25 +1039,27 @@ let pp_decl state mldecl =
 
 (** Extraction of modules *)
 
-let rec tr_struct1 mod_path (ctx : gctx) = function
+let is_ignored gl = gl |> Table.repr_of_r |> IgnoreFun.mem
+
+let rec tr_struct mod_path (ctx : gctx) = function
   | _, SEdecl d ->
      begin match d with
-     | Dterm (_, _, _) ->
+     | Dterm (gl, _, _) when not (is_ignored gl) ->
         tr_decl ctx mod_path d
-     | Dfix (_, _, _) ->
+     | Dfix (gl_arr, _, _) when not (Array.exists is_ignored gl_arr) ->
         tr_decl ctx mod_path d
      | _ ->
         ctx
      end
   | _, SEmodule {ml_mod_expr = MEstruct (mod_path, m)} ->
-     let f i gctx = tr_struct1 mod_path i gctx in
+     let f i gctx = tr_struct mod_path i gctx in
      List.fold_left f ctx m
   | _, _ ->
      ctx
 
 let pp_struct state stcts =
   let ctx = new_gctx state in
-  let f ctx (mod_path, mstructs) = List.fold_left (tr_struct1 mod_path) ctx mstructs in
+  let f ctx (mod_path, mstructs) = List.fold_left (tr_struct mod_path) ctx mstructs in
   let ctx = List.fold_left f ctx stcts in
   let pr_mod _ m acc = pr_module m ++ fnl () ++ fnl () ++ acc in
   fold_modules pr_mod (mt ()) ctx
