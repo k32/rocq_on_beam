@@ -128,6 +128,8 @@ let bif_plus = ECallG (Atom "erlang", Atom "+", 2)
 
 let bif_mul = ECallG (Atom "erlang", Atom "*", 2)
 
+let bif_negate = ECallG (Atom "erlang", Atom "-", 1)
+
 (* Add arity of a function bound to a local variable to the local context *)
 let push_loc_arity ctx var arity =
   let l = ctx.local_arity in
@@ -566,29 +568,7 @@ let is_untyped ctx = function
 
 let rec ml_to_erlang ctx bound_to = function
   | MLcons (tp, gl, args) as ast ->
-     begin match constr_type ctx ast with
-     | Alit n ->
-        ELit (EInt n)
-     | Aplus (n, ast) ->
-        let east = ml_to_erlang ctx None ast in
-        EApply (bif_plus, [east; ELit (EInt n)])
-     | Areg ->
-        if is'xH gl || is'xO gl || is'xI gl then
-          tr_pos_constr_ast ctx ast
-        else if is'pos gl then
-          (* Zpos p is the integer p itself. *)
-          (match args with
-           | [a] -> tr_pos_constr_ast ctx a
-           | _ -> badconstr ctx @@ str "Zpos")
-        else if is'neg gl then
-          (* Zneg p is -p. *)
-          (match args with
-           | [a] -> EApply (ECallG (Atom "erlang", Atom "-", 1),
-                            [tr_pos_constr_ast ctx a])
-           | _ -> badconstr ctx @@ str "Zneg")
-        else
-          tr_constructor ctx tp gl args
-     end
+     tr_cons ctx bound_to ast tp gl args
   | MLtuple elems ->
      ETuple (List.map (ml_to_erlang ctx None) elems)
   | MLuint int ->
@@ -629,6 +609,31 @@ let rec ml_to_erlang ctx bound_to = function
   | MLparray (asts, _) ->
      (* Array is translated into a tuple: *)
      ETuple (List.map (ml_to_erlang ctx None) (Array.to_list asts))
+
+and tr_cons ctx bound_to ast tp gl args =
+  match constr_type ctx ast with
+  | Alit n ->
+     ELit (EInt n)
+  | Aplus (n, ast) ->
+     let east = ml_to_erlang ctx None ast in
+     EApply (bif_plus, [east; ELit (EInt n)])
+  | Areg ->
+     if is'xH gl || is'xO gl || is'xI gl then
+       tr_pos_constr_ast ctx ast
+     else if is'pos gl then
+       (* Zpos p is the integer p itself. *)
+       begin match args with
+        | [a] -> tr_pos_constr_ast ctx a
+        | _ -> badconstr ctx @@ str "Zpos"
+       end
+     else if is'neg gl then
+       (* Zneg p is -p. *)
+       begin match args with
+        | [a] -> EApply (bif_negate, [tr_pos_constr_ast ctx a])
+        | _ -> badconstr ctx @@ str "Zneg"
+       end
+     else
+       tr_regular_cons ctx tp gl args
 
 and tr_var ctx bound_to idx =
   let var = lookup_var ctx idx in
@@ -931,8 +936,7 @@ and tr_app ctx bound_to callee args =
         it as [Obj.magic __ x]): the [O] case of a [cons] in a
         dependent eliminator, e.g. An expression that never returns
         translates it faithfully. *)
-     EApply (ECallG (Atom "erlang", Atom "error", 1),
-             [ELit (EBinary (String.to_bytes "unreachable"))])
+     tr_exception "unreachable"
   | _ ->
      (* The variable this application is bound to holds the result of
         applying a function without type information. *)
@@ -961,39 +965,12 @@ and tr_app ctx bound_to callee args =
           its result. Theoretically, this can be nested, which is when
           things get hairy, so we plainly refuse to translate that. *)
 
-and tr_constructor ctx tp gl args =
-  (* A field of a function type can only hold a function: an argument
-     that is an application of a function without type information is
-     then a partial application. *)
-  let check arg t =
-    let not_local_fun idx = lookup_var ctx idx |> loc_arity' ctx |> Option.is_empty in
-    match arg with
-    | MLapp (MLrel idx, _) when not_local_fun idx && type_arity ctx.table t > 0 ->
-       begin match mind_of_global ctx gl with
-        | Some _ ->
-           panic ctx (str "The result of applying " ++ pr_var (lookup_var ctx idx) ++
-                      str ", a function without type information, is stored in a " ++
-                      str "field of a function type: the application is partial.  " ++
-                      str "A partial application of such a function has no Erlang arity")
-        | None ->
-           ()
-       end
-    | _ ->
-       () in
-  begin match tp with
-   | Tglob _ ->
-     begin match mind_of_global ctx gl with
-      | Some ind ->
-         (match constructor_field_types ctx tp ind gl with
-          | Some tps when Int.equal (List.length tps) (List.length args) ->
-             List.iter2 check args tps
-          | _ ->
-             ())
-      | None ->
-         ()
-     end
-   | _ ->
-      ()
+and tr_regular_cons ctx tp gl args =
+  begin match mind_of_global ctx gl with
+  | Some mind ->
+     check_constructor ctx gl mind args tp
+  | None ->
+     panic ctx @@ str "Constructor of unknown inductive type " ++ pp_type tp
   end;
   let tag = tr_constr_tag ctx gl in
   match tag, args with
@@ -1013,6 +990,28 @@ and tr_constructor ctx tp gl args =
      ELit tag
   | CTLit tag, _ ->
      ETuple (ELit tag :: List.map (ml_to_erlang ctx None) args)
+
+and check_constructor ctx gl ind args tp =
+  match constructor_field_types ctx tp ind gl with
+  | Some tps when List.length tps = List.length args ->
+     List.iter2 (check_constr_arg ctx ind) args tps
+  | _ ->
+     (* TODO: support partial application of constructors *)
+     panic ctx @@ str "Unsupported constructor application of type " ++ pp_type tp
+
+and check_constr_arg ctx mind arg t =
+  (* A field of a function type can only hold a function: an argument
+     that is an application of a function without type information is
+     then a partial application. *)
+  let not_local_fun idx = lookup_var ctx idx |> loc_arity' ctx |> Option.is_empty in
+  match arg with
+  | MLapp (MLrel idx, _) when not_local_fun idx && type_arity ctx.table t > 0 ->
+     panic ctx (str "The result of applying " ++ pr_var (lookup_var ctx idx) ++
+                  str ", a function without type information, is stored in a " ++
+                  str "field of a function type: the application is partial.  " ++
+                  str "A partial application of such a function has no Erlang arity")
+  | _ ->
+     ()
 
 and tr_exception str =
   let callee = ECallG ((Atom "erlang"), (Atom "error"), 1) in
@@ -1105,7 +1104,8 @@ let pp_decl state mldecl =
   let mod_path = MPfile DirPath.empty in
   let gctx = tr_decl gctx mod_path mldecl in
   match ModPath.Map.find_opt mod_path gctx.modules with
-  | Some {locals = fns} -> pr_toplevels fns
+  | Some {locals = fns} ->
+     pr_toplevels fns
   | None ->
      (* Nothing printable, e.g. the declaration is fully custom-extracted. *)
      mt ()
