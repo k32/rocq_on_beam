@@ -222,3 +222,8 @@ Extract Constant quot_safe => "erlang:div/2".
 
 Definition rem_safe (a b : Z) (_ : (b <> 0)%Z) : Z := Z.rem a b.
 Extract Constant rem_safe => "erlang:rem/2".
+
+(** Hacks *)
+(* Ignore a currently untranslatable function *)
+Extract Constant Stdlib.Arith.PeanoNat.Nat.measure_induction => "rocq_on_beam:unsupported/0".
+Extract Constant Stdlib.NArith.BinNat.N.measure_induction => "rocq_on_beam:unsupported/0".

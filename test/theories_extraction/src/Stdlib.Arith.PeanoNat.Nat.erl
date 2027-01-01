@@ -30,7 +30,6 @@
          'max_dec'/2,
          'max_case'/4,
          'max_case_strong'/4,
-         'measure_induction'/3,
          'measure_left_induction'/4,
          'measure_right_induction'/4,
          'ltb_spec0'/2,
@@ -703,16 +702,6 @@
              _fix@5(_y@10, _@8)
            end)
    end)(_t0@4, _x@3).
-
-%% ((_1 -> nat()) -> ((_1 -> ((_1 -> (`Tdummy -> _2)) -> _2)) -> (_1 -> _2)))
-'measure_induction'(_f@0, _IH@1, _x@2) ->
-  'measure_right_induction'(_f@0, 0,
-                            fun(_y@3, _dummy@4, _@5) ->
-                              _IH@1(_y@3,
-                                    fun(_y@6, _dummy@7) ->
-                                      _@5(_y@6, '~ROCQ_PROP')
-                                    end)
-                            end, _x@2).
 
 %% (nat() -> (nat() -> ((`Tdummy -> _1) -> ((`Tdummy -> _1) -> _1))))
 'max_case_strong'(_n@0, _m@1, _x@2, _x@3) ->

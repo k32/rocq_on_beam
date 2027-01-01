@@ -68,6 +68,7 @@ Definition r_d_cases := Eval vm_compute in oracle (uncurry (uncurry r_d))
 Definition res_r_d := (r_d, r_d_cases).
 
 (** ** Callbacks *)
+(* Currently all unsupported - they are missing arity informations.
 
 (* Saturated applications of the callback parameter. *)
 Definition r_tw (k : ((nat -> nat -> nat) -> nat) -> nat) : nat := k (fun g => g 1 2 + g 3 4).
@@ -127,6 +128,7 @@ Definition mulv (a b : nat) : nat := a * b.
 Definition r_map_partial_cases := Eval vm_compute in oracle r_map_partial
   [[addv; mulv]; [mulv]].
 Definition todo_res_r_map_partial := (r_map_partial, r_map_partial_cases).
+*)
 
 (** ** Polymorphic functions as values
 

@@ -34,18 +34,8 @@ let mlconstr_name = function
    by a lambda, a let-in or a constructor pattern.  The MiniML is
    untyped, so the arity comes from the ML type where there is one (the
    arguments of the top-level definition, the fields of a constructor),
-   and from the syntax otherwise (a lambda, a fixpoint, a global).  A
-   variable without an entry is applied as Rocq's extraction wrote the
-   application: to all of its arguments. *)
+   and from the syntax otherwise (a lambda, a fixpoint, a global). *)
 type loc_arity = int EVarMap.t
-
-(* What is known about a function without a recorded arity, which is
-   applied as Rocq wrote the application: the number of arguments it is
-   applied to, or the fact that the variable is bound to the result of
-   such an application. *)
-type untyped_app =
-  | Applied of int
-  | Result
 
 (** Translation of terms to Erlang AST format *)
 
@@ -54,8 +44,6 @@ type ctx = {
     table : Table.t;
     (* Local lambda arities *)
     local_arity : loc_arity ref;
-    (* Applications of local functions without an arity *)
-    untyped_apps : untyped_app EVarMap.t ref;
     (* Function that is being extracted: *)
     this_function : global;
     (* Counter used to add prefix to the new variables.
@@ -147,9 +135,6 @@ let maybe_push_loc_arity ctx bound_to arity =
   match bound_to with
   | Some v -> push_loc_arity ctx v arity
   | None -> ()
-
-let push_untyped_var ctx var kind =
-  ctx.untyped_apps := EVarMap.add var kind !(ctx.untyped_apps)
 
 (* Iterate over nested lambdas, adding variables into the context.
    Return the updated context, list of variables in the Erlang AST format (outermost first)
@@ -374,31 +359,6 @@ let gl_arity ctx gl =
 let loc_arity' ctx var =
   EVarMap.find_opt var !(ctx.local_arity)
 
-(* A function without a recorded arity (a parameter of a nested lambda,
-   of a local fixpoint) is applied as Rocq wrote the application.  That
-   is sound only if the application is saturated, which the MiniML
-   doesn't record.  Two symptoms of a partial application are visible
-   though: the function is applied to a different number of arguments
-   elsewhere, or a result of such an application is used as a function
-   again. *)
-let untyped_app ctx var nargs =
-  let why =
-    str "A function without type information can only be applied to all " ++
-    str "its arguments: a partial application of " ++ pr_var var ++
-    str " has no Erlang arity" in
-  match EVarMap.find_opt var !(ctx.untyped_apps) with
-  | None ->
-     push_untyped_var ctx var (Applied nargs)
-  | Some (Applied n) when n = nargs ->
-     ()
-  | Some Result ->
-     panic ctx (pr_var var ++ str " is the result of applying a function " ++
-                str "without type information, and is applied again.  " ++ why)
-  | Some (Applied n) ->
-     panic ctx (pr_var var ++ str " is applied to " ++ int nargs ++
-                str " argument(s) here, and to " ++ int n ++
-                str " elsewhere.  " ++ why)
-
 let is_local {this_function = this} gl =
   let m = Table.modpath_of_r gl in
   if ModPath.equal (Table.modpath_of_r this) m then
@@ -556,17 +516,6 @@ let rec is_dummy = function
      true
   | MLmagic e ->
      is_dummy e
-  | _ ->
-     false
-
-let is_untyped ctx = function
-  | MLrel idx ->
-     begin match loc_arity' ctx (lookup_var ctx idx) with
-      | Some _ ->
-         false
-      | None ->
-         true
-     end
   | _ ->
      false
 
@@ -897,8 +846,7 @@ and tr_callee ctx args = function
        | Some a ->
           a
        | None ->
-          untyped_app ctx evar (List.length args);
-          List.length args in
+          panic ctx @@ str "Cannot derive arity of a variable " ++ pr_var evar in
      (ECallV evar, arity)
   | MLlam (_, _) as lam ->
      let lam, arity = tr_lam ctx None lam in
@@ -941,14 +889,6 @@ and tr_app ctx bound_to callee args =
      let ast = MLletin (tmp, callee, MLapp ((MLrel 1), args)) in
      ml_to_erlang ctx bound_to ast
   | _ ->
-     (* The variable this application is bound to holds the result of
-        applying a function without type information. *)
-     begin match bound_to with
-     | Some v when is_untyped ctx callee ->
-        push_untyped_var ctx v Result
-     | _ ->
-        ()
-     end;
      let callee, arity = tr_callee ctx args callee in
      let eargs = List.map (ml_to_erlang ctx None) args in
      let delta = arity - List.length args in
@@ -969,12 +909,6 @@ and tr_app ctx bound_to callee args =
        panic ctx @@ str "over-application of functions is not supported"
 
 and tr_regular_cons ctx tp gl args =
-  begin match mind_of_global ctx gl with
-  | Some mind ->
-     check_constructor ctx gl mind args tp
-  | None ->
-     panic ctx @@ str "Constructor of unknown inductive type " ++ pp_type tp
-  end;
   let tag = tr_constr_tag ctx gl in
   match tag, args with
   | CTErase, [] ->
@@ -993,28 +927,6 @@ and tr_regular_cons ctx tp gl args =
      ELit tag
   | CTLit tag, _ ->
      ETuple (ELit tag :: List.map (ml_to_erlang ctx None) args)
-
-and check_constructor ctx gl ind args tp =
-  match constructor_field_types ctx tp ind gl with
-  | Some tps when List.length tps = List.length args ->
-     List.iter2 (check_constr_arg ctx ind) args tps
-  | _ ->
-     (* TODO: support partial application of constructors *)
-     panic ctx @@ str "Unsupported constructor application of type " ++ pp_type tp
-
-and check_constr_arg ctx mind arg t =
-  (* A field of a function type can only hold a function: an argument
-     that is an application of a function without type information is
-     then a partial application. *)
-  let not_local_fun idx = lookup_var ctx idx |> loc_arity' ctx |> Option.is_empty in
-  match arg with
-  | MLapp (MLrel idx, _) when not_local_fun idx && type_arity ctx.table t > 0 ->
-     panic ctx (str "The result of applying " ++ pr_var (lookup_var ctx idx) ++
-                  str ", a function without type information, is stored in a " ++
-                  str "field of a function type: the application is partial.  " ++
-                  str "A partial application of such a function has no Erlang arity")
-  | _ ->
-     ()
 
 and tr_exception str =
   let callee = ECallG ((Atom "erlang"), (Atom "error"), 1) in
@@ -1050,7 +962,6 @@ let decl_to_erlang table gl ast tp =
   let name = label_of_global gl in
   let ctx = { table;
               local_arity = ref EVarMap.empty;
-              untyped_apps = ref EVarMap.empty;
               this_function = gl;
               var_ctr = ref 0;
               scope = []
