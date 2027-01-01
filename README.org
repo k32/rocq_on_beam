@@ -1,12 +1,60 @@
 #+TITLE: Rocq Extraction to Erlang
 
-* Building
+=rocq_on_beam= is transpiler from [[https://rocq-prover.org/][Rocq]] to Erlang.
+It is implemented as an [[https://rocq-prover.org/doc/master/refman/addendum/extraction.html][extraction plugin]].
+
+* Why Rocq?
+** Formal verification
+
+Rocq is one of a very few languages suitable for formal verification.
+
+Logical properties of a function implemented in Rocq can be proven for all possible values of the arguments,
+which is roughly equivalent to running an infinite number of property-based tests in finite time.
+
+** Strict type system and total functions
+
+Rocq is a dependently-typed language;
+its type system is powerful enough to check and infer type of the result of a =gen_statem:call=.
+
+Even if you don't care about formal verification at all,
+Rocq can be used as an alternative to =dialyzer= and =xref= tools,
+that *reliably* catches *all* type errors, instantly.
+
+Additionally, Rocq functions are *total*:
+they cannot crash and loop infinitely.
+
+* Building the plugin
 
 This project relies on features that will be available in Rocq 9.4,
 which at the moment is not yet released.
 
 Currently, the easiest way to test this project is via the provided docker image:
 [[https://github.com/users/k32/packages/container/package/rocq_on_beam-base][ghcr.io/k32/rocq_on_beam-base:latest]] ([[.docker/Dockerfile][defined here]])
+
+* Using the plugin
+
+The easiest way to integrate Rocq code into an Erlang system is with the help of [[https://dune.readthedocs.io/][Dune]] build system
+and its [[https://dune.readthedocs.io/en/stable/concepts/promotion.html][promotion mechanism]].
+Dune makes it relatively easy to compile Rocq code and extract it to Erlang.
+The extracted code can be committed into a version control system,
+and changes to the Rocq sources will be automatically tracked and reflected.
+
+This way, the end-users of a library don't need to deal with the Rocq ecosystem at all --
+=rocq_on_beam= plugin and Rocq compiler are only needed to *modify* the code.
+
+Use test code in =test/theories= and =test/theories_extraction= directories as an inspiration for the project structure.
+
+* Trusted shim
+
+=shim= subdirectory contains /trusted shim/,
+an OTP application that implements the runtime support for the extracted code.
+OTP applications using extracted code must list it as a dependency.
+
+It can be included into rebar3 projects like this:
+
+#+begin_src erlang
+{rocq_shim, {git_subdir, "git://github.com/k32/rocq_on_beam.git", {branch, "master"}, "shim"}}
+#+end_src
 
 * Concept mapping
 ** Exported / private functions
@@ -20,8 +68,8 @@ To resolve such calls,
 =rocq_on_beam= plugin provides =Erlang Export <qualid>.= command
 that exports =#[local]= definitions.
 
-* Integer semantics
-** Representation
+** Integers
+*** Representation
 
 | Rocq       | Erlang              |                                               |
 |------------+---------------------+-----------------------------------------------|
@@ -30,7 +78,7 @@ that exports =#[local]= definitions.
 | =positive= | =pos_integer()=     |                                               |
 | =N=        |                     | not supported yet (no correct representation) |
 
-** Lowered operations
+*** Lowered operations
 
 The following standard functions translate to BIFs.
 The bitwise operations on =Z= and the shifts follow the two's complement
@@ -44,9 +92,9 @@ convention, as in Rocq, and a negative shift count shifts the other way.
 Every other numeric function keeps its Rocq definition,
 with the consequences described in the [[Efficiency guide]].
 
-** Division by zero
+*** Division by zero
 
-Rocq's divisions are total and have a convention for a zero divisor,
+Rocq's divisions are total and *return 0 on division by 0*,
 while Erlang's =div= and =rem= raise =badarith=.
 The extracted divisions therefore go through =rocq_shim=,
 which implements the conventions:
@@ -57,7 +105,7 @@ which implements the conventions:
 | =Z.div=, =Z.modulo=     | =0=, =x= | toward minus infinity           |
 | =Z.quot=, =Z.rem=       | =0=, =x= | toward zero, as =div= and =rem= |
 
-** Safe divisions
+*** Safe divisions
 
 When the divisor is known to be nonzero,
 use the safe versions from =rocq_on_beam_theories.erlang=.
@@ -77,55 +125,26 @@ rem_safe         : Z -> forall b, b <> 0 -> Z
 they round toward minus infinity, which no BIF provides,
 so they keep going through =rocq_shim= even for a nonzero divisor.
 
-* Efficiency guide
-** Prefer =Z= over =nat=
+* Limitations
 
-=nat= is unary.
-A =nat= function that isn't lowered runs in time proportional to its argument:
-=Nat.even=, =Nat.log2=, =Nat.to_uint= and =Nat.iter= take =n= recursive steps on =n=,
-and =Nat.pow= performs as many multiplications as its exponent.
-They compile, but hang on arguments in the range of machine integers.
-The lowered =Z= operations take constant or logarithmic time instead.
+The goal of this project is to translate a /practical/ subset of Rocq into /efficient/ Erlang code
+that can interface with regular Erlang code in both directions.
 
-** Don't use functions that recurse over positive
+This goal puts some limitations on the subset of Gallina language that can be translated.
 
-=Z.pow=, =Z.log2=, =Z.sqrt=, =Z.gcd= and all =N= functions recurse over a =positive= or an =N=.
-They extract to calls to =match_on_positives_isnt_supported=,
-and the modules fail to compile with
-=function match_on_positives_isnt_supported/5 undefined=.
-Define such functions from the lowered operations instead:
+** Functions passed as arguments of local lambdas
 
-#+begin_src Rocq
-Fixpoint zpow (a : Z) (n : nat) : Z :=
-  match n with
-  | O => 1
-  | S n' => a * zpow a n'
-  end.
-#+end_src
+There is a fundamental difference between Rocq and Erlang:
+the former is curried, while the latter is not.
+=rocq_on_beam= has to convert function calls into the uncurried form,
+which is not always possible to do safely.
+The plugin *fails soundly* with an error =Cannot derive arity of a variable ...=
+instead of mistranslating unsafe forms.
 
-** Use safe divisions
+One such example is when a function is passed as an argument of a local lambda or fixpoint.
+Thankfully, this pattern is rare enough that extraction of the Rocq standard library does not run into it.
 
-Besides documenting the precondition,
-a safe division is a plain BIF call,
-while a regular one adds a =rocq_shim= call with a zero test
-(and, for =Z.div= and =Z.modulo=, extra arithmetic to round toward minus infinity).
-
-** Use lowered list functions
-
-The Rocq definition of =rev= is quadratic;
-the extracted =rev= and =rev'= are =lists:reverse=,
-=app= is =erlang:++= and =length= is =erlang:length=.
-
-* Caveats
-
-** 0-ary functions
-Rocq is a curried language,
-and it doesn't have the concept of 0-ary function.
-Hence the extracted code *never* contains =f/0= function references.
-
-Pass a dummy argument of =unit= type when lazy evaluation is needed.
-
-* Not supported
+To work around this, extract a lambda into a top-level =Definition= or =Fixpoint=.
 
 ** Mutually-recursive closures
 
@@ -141,7 +160,7 @@ Definition ... :=
 
 ...There's no efficient way to implement them in Erlang.
 Thankfully, this feature is seldom used.
-Regular =fix='es with a single body and top-level mutually-recursive definitions are supported.
+Local =fix='es with a single body and top-level mutually-recursive definitions are supported.
 
 ** Pattern-matching on binary positive numbers
 
@@ -152,3 +171,42 @@ but it uses an inefficient custom match mechanism.
 
 This also applies to the standard functions that recurse over =positive=
 (see [[Don't use functions that recurse over positive]]).
+
+* Caveats
+** Lazyness
+Rocq is a curried language,
+and it doesn't have the concept of 0-ary function.
+Hence the extracted code never contains =f/0= function references,
+which are sometimes used in Erlang to represent thunks.
+
+To work around that, thunks must take a dummy argument of =unit= type.
+
+* Efficiency guide
+** Avoid pattern-matching on natural numbers
+
+While Peano-style pattern matching on natural numbers is technically supported,
+it is extremely inefficient.
+Use standard library functions instead -- they are lowered either to Erlang BIFs
+or calls to the trusted shim.
+
+** Prefer =Z= over =nat=
+
+=nat= is unary.
+A =nat= function that isn't lowered runs in time proportional to its argument:
+=Nat.even=, =Nat.log2=, =Nat.to_uint= and =Nat.iter= take =n= recursive steps on =n=,
+and =Nat.pow= performs as many multiplications as its exponent.
+They compile, but hang on arguments in the range of machine integers.
+The lowered =Z= operations take constant or logarithmic time instead.
+
+** Division: use =quot_safe= and =rem_safe=
+
+Besides documenting the precondition,
+a safe division is a plain BIF call,
+while a regular one adds a =rocq_shim= call with a zero test
+(and, for =Z.div= and =Z.modulo=, extra arithmetic to round toward minus infinity).
+
+** Use lowered list functions
+
+The Rocq definition of =rev= is quadratic;
+the extracted =rev= and =rev'= are =lists:reverse=,
+=app= is =erlang:++= and =length= is =erlang:length=.
