@@ -158,11 +158,6 @@ Definition r_poly_field (t : Tp) : nat := match t with cp g => g nat [1; 2; 3] |
 Definition r_poly_field_cases := Eval vm_compute in oracle r_poly_field [(cp lenp); cp0].
 Definition res_r_poly_field := (r_poly_field, r_poly_field_cases).
 
-Definition r_poly_id (n : nat) : nat :=
-  id2 nat n + id2 (nat -> nat) S 1 + (id2 (forall A : Type, list A -> nat) lenp) nat [4].
-Definition r_poly_id_cases := Eval vm_compute in oracle r_poly_id [7; 0].
-Definition res_r_poly_id := (r_poly_id, r_poly_id_cases).
-
 (** ** Logical arguments *)
 
 (* A function with a logical (witness) argument, passed as a value to

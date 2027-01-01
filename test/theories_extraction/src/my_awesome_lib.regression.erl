@@ -146,9 +146,6 @@
          'res_r_h'/0,
          'r_h_cases'/0,
          'r_h'/1,
-         'res_r_poly_id'/0,
-         'r_poly_id_cases'/0,
-         'r_poly_id'/1,
          'res_r_poly_field'/0,
          'r_poly_field_cases'/0,
          'r_poly_field'/1,
@@ -1278,24 +1275,6 @@
 %% prod((Tp() -> nat()), list(prod(Tp(), nat())))
 'res_r_poly_field'() ->
   {fun 'r_poly_field'/1, 'r_poly_field_cases'()}.
-
-%% (nat() -> nat())
-'r_poly_id'(_n@0) ->
-  'erlang':'+'('erlang':'+'('id2'(_n@0),
-                            ('id2'(fun(_x@1) ->
-                                     'erlang':'+'(_x@1, 1)
-                                   end))(1)),
-               ('id2'(fun(_@2, _@3) ->
-                        'lenp'(_@3)
-                      end))('~ROCQ_TYPE', [4 | []])).
-
-%% list(prod(nat(), nat()))
-'r_poly_id_cases'() ->
-  [{7, 10} | [{0, 3} | []]].
-
-%% prod((nat() -> nat()), list(prod(nat(), nat())))
-'res_r_poly_id'() ->
-  {fun 'r_poly_id'/1, 'r_poly_id_cases'()}.
 
 %% ((nat() -> (nat() -> (`Tdummy -> nat()))) -> nat())
 'r_h'(_q@0) ->

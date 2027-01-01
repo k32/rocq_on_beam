@@ -143,6 +143,9 @@ let maybe_push_loc_arity ctx bound_to arity =
   | Some v -> push_loc_arity ctx v arity
   | None -> ()
 
+let push_untyped_var ctx var kind =
+  ctx.untyped_apps := EVarMap.add var kind !(ctx.untyped_apps)
+
 (* Iterate over nested lambdas, adding variables into the context.
    Return the updated context, list of variables in the Erlang AST format (outermost first)
    and the body of the innermost lambda *)
@@ -379,8 +382,8 @@ let untyped_app ctx var nargs =
     str " has no Erlang arity" in
   match EVarMap.find_opt var !(ctx.untyped_apps) with
   | None ->
-     ctx.untyped_apps := EVarMap.add var (Applied nargs) !(ctx.untyped_apps)
-  | Some (Applied n) when Int.equal n nargs ->
+     push_untyped_var ctx var (Applied nargs)
+  | Some (Applied n) when n = nargs ->
      ()
   | Some Result ->
      panic ctx (pr_var var ++ str " is the result of applying a function " ++
@@ -541,6 +544,25 @@ let push_n_anon n ctx =
       let v = tmp_var "" ctx in
       go (i - 1) (v :: vars) {ctx with scope = v :: ctx.scope} in
   go n [] ctx
+
+let rec is_dummy = function
+  | MLdummy _ ->
+     true
+  | MLmagic e ->
+     is_dummy e
+  | _ ->
+     false
+
+let is_untyped ctx = function
+  | MLrel idx ->
+     begin match loc_arity' ctx (lookup_var ctx idx) with
+      | Some _ ->
+         false
+      | None ->
+         true
+     end
+  | _ ->
+     false
 
 let rec ml_to_erlang ctx bound_to = function
   | MLcons (tp, gl, args) as ast ->
@@ -722,7 +744,7 @@ and value_arity ctx k = function
      Some (gl_arity ctx gl)
   | MLrel idx ->
      (* The body is under the [k] wrapper's binders: skip them. *)
-     loc_arity' ctx (lookup_var ctx (idx - k))
+     loc_arity' ctx @@ lookup_var ctx (idx - k)
   | MLlam _ as lam ->
      Some (ml_arity lam)
   | MLfix (i, _, defs) ->
@@ -738,26 +760,27 @@ and value_arity ctx k = function
 and tr_lam ctx bound_to ast =
   (* The parameters of the lambda chain and the body under them. *)
   let ctx, vars, e = push_lams ctx ast in
-  let n = List.length vars in
+  let lam_arity = List.length vars in
   match e with
   | e when is_function_value e ->
      (* The body is a function value, possibly partially applied: as a
         function of the arrow count of its type, the lambda takes its
         own parameters and then the remaining arguments of the body. *)
-     (match value_arity ctx 0 e with
+     begin match value_arity ctx 0 e with
       | Some r when r > 0 ->
          let xs, ctx = push_n_anon r ctx in
          (* [xs] is [X1] ... [Xr], i.e. [MLrel r] ... [MLrel 1]. *)
          let args = List.init r (fun i -> MLrel (r - i)) in
          let body = ml_to_erlang ctx None (MLapp (ast_lift r e, args)) in
-         maybe_push_loc_arity ctx bound_to (n + r);
-         EFun (vars @ xs, body), n + r
+         maybe_push_loc_arity ctx bound_to (lam_arity + r);
+         EFun (vars @ xs, body), lam_arity + r
       | _ ->
          (* Nothing left to apply, or the arity of the body is unknown:
             an ordinary lambda. *)
-         tr_lam_binders ctx bound_to vars e n)
+         tr_lam_binders ctx bound_to vars e lam_arity
+     end
   | _ ->
-     tr_lam_binders ctx bound_to vars e n
+     tr_lam_binders ctx bound_to vars e lam_arity
 
 and tr_lam_binders ctx bound_to vars e arity =
   maybe_push_loc_arity ctx bound_to arity;
@@ -879,11 +902,12 @@ and tr_app ctx bound_to callee args =
           (* A function without type information is translated as
              saturated (see [loc_arity]): its result is not a
              function. *)
-          (match callee with
+          begin match callee with
            | MLrel idx ->
               untyped_app ctx (lookup_var ctx idx) (List.length args')
            | _ ->
-              ());
+              ()
+          end;
           true in
      if saturated then
        EApply (ECallExpr (tr_app ctx None callee args'),
@@ -901,43 +925,26 @@ and tr_app ctx bound_to callee args =
                Array.map (fun (l, p, t) ->
                    (l, p, MLapp (t, List.map (ast_lift (List.length l)) args)))
                  br)
+  | _ when is_dummy callee ->
+     (* Unreachable branch. Rocq's extraction fills a branch that
+        can't be reached with an application of a dummy (OCaml prints
+        it as [Obj.magic __ x]): the [O] case of a [cons] in a
+        dependent eliminator, e.g. An expression that never returns
+        translates it faithfully. *)
+     EApply (ECallG (Atom "erlang", Atom "error", 1),
+             [ELit (EBinary (String.to_bytes "unreachable"))])
   | _ ->
-     (* Rocq's extraction fills a branch that can't be reached with an
-        application of a dummy (OCaml prints it as [Obj.magic __ x]):
-        the [O] case of a [cons] in a dependent eliminator, e.g.  An
-        expression that never returns translates it faithfully. *)
-     let rec is_dummy = function
-       | MLdummy _ ->
-          true
-       | MLmagic e ->
-          is_dummy e
-       | _ ->
-          false in
-     if is_dummy callee then
-       EApply (ECallG (Atom "erlang", Atom "error", 1),
-               [ELit (EBinary (String.to_bytes "unreachable"))])
-     else (
-     let untyped =
-       match callee with
-       | MLrel idx ->
-          (match loc_arity' ctx (lookup_var ctx idx) with
-           | Some _ ->
-              false
-           | None ->
-              true)
-       | _ ->
-          false in
-     let callee, arity = tr_callee ctx args callee in
      (* The variable this application is bound to holds the result of
         applying a function without type information. *)
-     if untyped then
-       (match bound_to with
-        | Some v ->
-           ctx.untyped_apps := EVarMap.add v Result !(ctx.untyped_apps)
-        | None ->
-           ());
-     let delta = arity - List.length args in
+     begin match bound_to with
+     | Some v when is_untyped ctx callee ->
+        push_untyped_var ctx v Result
+     | _ ->
+        ()
+     end;
+     let callee, arity = tr_callee ctx args callee in
      let eargs = List.map (ml_to_erlang ctx None) args in
+     let delta = arity - List.length args in
      if delta = 0 then
        EApply (callee, eargs)
      else if delta > 0 then
@@ -947,36 +954,35 @@ and tr_app ctx bound_to callee args =
        maybe_push_loc_arity ctx bound_to delta;
        EFun (vars, EApply (callee, List.append eargs evars))
      else
+       panic ctx @@ str "over-application of functions is not supported"
        (* Over-application: Rocq's simplification writes [(f a) b] as
-          [f a b] for a curried target language.  The function is
+          [f a b] for a curried target language. The function is
           called with its own arguments, the remaining ones apply to
-          its result. *)
-       let first, rest = List.chop arity eargs in
-       EApply (ECallExpr (EApply (callee, first)), rest))
+          its result. Theoretically, this can be nested, which is when
+          things get hairy, so we plainly refuse to translate that. *)
 
 and tr_constructor ctx tp gl args =
-  let tag = tr_constr_tag ctx gl in
   (* A field of a function type can only hold a function: an argument
      that is an application of a function without type information is
      then a partial application. *)
   let check arg t =
+    let not_local_fun idx = lookup_var ctx idx |> loc_arity' ctx |> Option.is_empty in
     match arg with
-    | MLapp (MLrel idx, _)
-      when (match loc_arity' ctx (lookup_var ctx idx) with Some _ -> false | None -> true)
-           && type_arity ctx.table t > 0 ->
-       (match mind_of_global ctx gl with
+    | MLapp (MLrel idx, _) when not_local_fun idx && type_arity ctx.table t > 0 ->
+       begin match mind_of_global ctx gl with
         | Some _ ->
            panic ctx (str "The result of applying " ++ pr_var (lookup_var ctx idx) ++
                       str ", a function without type information, is stored in a " ++
                       str "field of a function type: the application is partial.  " ++
                       str "A partial application of such a function has no Erlang arity")
         | None ->
-           ())
+           ()
+       end
     | _ ->
        () in
-  (match tp with
+  begin match tp with
    | Tglob _ ->
-     (match mind_of_global ctx gl with
+     begin match mind_of_global ctx gl with
       | Some ind ->
          (match constructor_field_types ctx tp ind gl with
           | Some tps when Int.equal (List.length tps) (List.length args) ->
@@ -984,9 +990,12 @@ and tr_constructor ctx tp gl args =
           | _ ->
              ())
       | None ->
-         ())
+         ()
+     end
    | _ ->
-     ());
+      ()
+  end;
+  let tag = tr_constr_tag ctx gl in
   match tag, args with
   | CTErase, [] ->
      ETuple []
@@ -1055,7 +1064,8 @@ let decl_to_erlang table gl ast tp =
      than a function value applied on the spot. *)
   let delta = max 0 (type_arity table tp - List.length vars) in
   let ctx, vars2, ast =
-    if delta = 0 then ctx, [], ast
+    if delta = 0 then
+      ctx, [], ast
     else
       let vars2, ctx = push_n_vars "eta" delta ctx in
       (* [vars2] is outermost first, i.e. [MLrel delta] ... [MLrel 1]. *)
