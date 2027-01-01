@@ -591,21 +591,21 @@ let is_untyped ctx = function
 
    A Rocq wrapper only wraps a function value: a reference or a partial
    application of one; its body is never a lambda. *)
-let rec arity ctx k = function
+let rec arity ctx = function
   | MLglob gl ->
      Some (gl_arity ctx gl)
   | MLrel idx ->
      (* The body is under the [k] wrapper's binders: skip them. *)
-     loc_arity' ctx @@ lookup_var ctx (idx - k)
+     loc_arity' ctx @@ lookup_var ctx idx
   | MLlam _ as lam ->
      Some (term_arity lam)
   | MLfix (i, _, defs) ->
      Some (term_arity defs.(i))
   | MLmagic e ->
-     arity ctx k e
+     arity ctx e
   | MLapp (callee, args) ->
      (* A partial application: what is left to apply. *)
-     Option.map (fun n -> n - List.length args) (arity ctx k callee)
+     Option.map (fun n -> n - List.length args) (arity ctx callee)
   | _ ->
      None
 
@@ -621,7 +621,7 @@ let flatten_mlapps ctx callee args =
        callee, args
   in
   let callee', args' = go callee args in
-  match arity ctx 0 callee' with
+  match arity ctx callee' with
   | Some a when a = List.length args' ->
      callee', args'
   | _ ->
@@ -753,7 +753,7 @@ and tr_fix ctx bound_to i ids defs args =
   if Array.length ids = 1 && i = 0 then
     (* Arities of the arguments the fixpoint is applied to, resolved in
        the scope outside the fixpoint. *)
-    let arg_arities = List.map (arity ctx 0) args in
+    let arg_arities = List.map (arity ctx) args in
     (* Add function itself into the scope - that requires shifting the
        de Brujin indices: *)
     let id, ctx = push_var (Id (Id.of_string "fix")) ctx in
@@ -793,7 +793,7 @@ and tr_lam ctx bound_to ast =
      (* The body is a function value, possibly partially applied: as a
         function of the arrow count of its type, the lambda takes its
         own parameters and then the remaining arguments of the body. *)
-     begin match arity ctx 0 e with
+     begin match arity ctx e with
       | Some r when r > 0 ->
          let xs, ctx = push_n_anon r ctx in
          (* [xs] is [X1] ... [Xr], i.e. [MLrel r] ... [MLrel 1]. *)
