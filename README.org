@@ -1,6 +1,6 @@
 #+TITLE: Rocq Extraction to Erlang
 
-=rocq_on_beam= is transpiler from [[https://rocq-prover.org/][Rocq]] to Erlang.
+=rocq_on_beam= is a transpiler from [[https://rocq-prover.org/][Rocq]] to Erlang.
 It is implemented as an [[https://rocq-prover.org/doc/master/refman/addendum/extraction.html][extraction plugin]].
 
 * Why Rocq?
@@ -13,44 +13,44 @@ which is roughly equivalent to running infinite number of property-based tests i
 
 ** Strict type system and total functions
 
-Rocq is a dependently-typed language;
-its type system is powerful enough to check and infer type of the result of a =gen_statem:call=.
+Rocq is a dependently typed language;
+its type system is powerful enough to check and infer the type of the result of a =gen_statem:call=.
 
 Even if you don't care about formal verification at all,
-Rocq can be used as an alternative to =dialyzer= and =xref= tools,
-that *reliably* catches *all* type errors, instantly.
+Rocq can be used as an alternative to the =dialyzer= and =xref= tools,
+capable of catching *all* type errors *reliably* and instantly.
 
 Additionally, Rocq functions are *total*:
-they cannot crash and loop infinitely.
+they cannot crash or loop infinitely.
 
 * Building the plugin
 
 This project relies on features that will be available in Rocq 9.4,
-which at the moment is not yet released.
+which has not yet been released.
 
-Currently, the easiest way to test this project is via the provided docker image:
+Currently, the easiest way to test this project is via the provided Docker image:
 [[https://github.com/users/k32/packages/container/package/rocq_on_beam-base][ghcr.io/k32/rocq_on_beam-base:latest]] ([[.docker/Dockerfile][defined here]])
 
 * Using the plugin
 
-The easiest way to integrate Rocq code into an Erlang system is with the help of [[https://dune.readthedocs.io/][Dune]] build system
+The easiest way to integrate Rocq code into an Erlang system is with the help of the [[https://dune.readthedocs.io/][Dune]] build system
 and its [[https://dune.readthedocs.io/en/stable/concepts/promotion.html][promotion mechanism]].
 Dune makes it relatively easy to compile Rocq code and extract it to Erlang.
-The extracted code can be committed into a version control system,
+The extracted code can be committed to a version control system,
 and changes to the Rocq sources will be automatically tracked and reflected.
 
-This way, the end-users of a library don't need to deal with the Rocq ecosystem at all --
-=rocq_on_beam= plugin and Rocq compiler are only needed to *modify* the code.
+This way, end users of a library don't need to deal with the Rocq ecosystem at all --
+the =rocq_on_beam= plugin and Rocq compiler are only needed to *modify* the code.
 
-Use test code in =test/theories= and =test/theories_extraction= directories as an inspiration for the project structure.
+Use the test code in the =test/theories= and =test/theories_extraction= directories as inspiration for the project structure.
 
 * Trusted shim
 
-=shim= subdirectory contains /trusted shim/,
+The =shim= subdirectory contains a /trusted shim/,
 an OTP application that implements the runtime support for the extracted code.
 OTP applications using extracted code must list it as a dependency.
 
-It can be included into rebar3 projects like this:
+It can be included in rebar3 projects like this:
 
 #+begin_src erlang
 {rocq_shim, {git_subdir, "git://github.com/k32/rocq_on_beam.git", {branch, "master"}, "shim"}}
@@ -60,12 +60,12 @@ It can be included into rebar3 projects like this:
 ** Exported / private functions
 
 By default,
-Rocq definitions marked with =#[local]= attribute don't appear in the Erlang module's export list.
+Rocq definitions marked with the =#[local]= attribute don't appear in the Erlang module's export list.
 
-Please note that in Rocq this attribute only affects /importing/:
-it is still possible to call these functions from the outside by the fully qualified name.
+Please note that in Rocq, this attribute only affects /importing/:
+it is still possible to call these functions from outside by their fully qualified names.
 To resolve such calls,
-=rocq_on_beam= plugin provides =Erlang Export <qualid>.= command
+the =rocq_on_beam= plugin provides the =Erlang Export <qualid>.= command
 that exports =#[local]= definitions.
 
 ** Integers
@@ -82,7 +82,7 @@ that exports =#[local]= definitions.
 
 The following standard functions translate to BIFs.
 The bitwise operations on =Z= and the shifts follow the two's complement
-convention, as in Rocq, and a negative shift count shifts the other way.
+convention, as in Rocq, and a negative shift count shifts in the other direction.
 
 - =Nat=: =add= =sub= =mul= =div= =div2= =modulo= =max= =min= =compare= =eqb= =eq_dec= =leb= =ltb= =lxor= =lor= =land= =shiftl= =shiftr=
 - =Z=: =add= =sub= =mul= =opp= =abs= =max= =min= =compare= =eqb= =eq_dec= =leb= =ltb= =gtb= =geb= =div= =modulo= =quot= =rem= =land= =lor= =lxor= =lnot= =shiftl= =shiftr= =even= =odd= =of_nat= =to_nat= =to_pos=
@@ -97,7 +97,7 @@ with the consequences described in the [[Efficiency guide]].
 Rocq's divisions are total and *return 0 on division by 0*,
 while Erlang's =div= and =rem= raise =badarith=.
 The extracted divisions therefore go through =rocq_shim=,
-which implements the conventions:
+which implements the following conventions:
 
 | Rocq                    | =x op 0= | Rounding                        |
 |-------------------------+----------+---------------------------------|
@@ -130,7 +130,7 @@ so they keep going through =rocq_shim= even for a nonzero divisor.
 The goal of this project is to translate a /practical/ subset of Rocq into /efficient/ Erlang code
 that can interface with regular Erlang code in both directions.
 
-This goal puts some limitations on the subset of Gallina language that can be translated.
+This goal puts some limitations on the subset of the Gallina language that can be translated.
 
 ** Functions passed as arguments of local lambdas
 
@@ -141,7 +141,7 @@ which is not always possible to do safely.
 The plugin *fails soundly* with an error =Cannot derive arity of a variable ...=
 instead of mistranslating unsafe forms.
 
-One such example is when a function is passed as an argument of a local lambda or fixpoint.
+One such example is when a function is passed as an argument to a local lambda or fixpoint.
 Thankfully, this pattern is rare enough that extraction of the Rocq standard library does not run into it.
 
 To work around this, extract a lambda into a top-level =Definition= or =Fixpoint=.
@@ -160,29 +160,29 @@ Definition ... :=
 
 ...There's no efficient way to implement them in Erlang.
 Thankfully, this feature is seldom used.
-Local =fix='es with a single body and top-level mutually-recursive definitions are supported.
+Local =fix='es with a single body and top-level mutually recursive definitions are supported.
 
-** Pattern-matching on binary positive numbers
+** Pattern matching on binary positive numbers
 
 Use standard functions.
 
 Matching on =ZArith.Z= /is/ supported,
-but it uses an inefficient custom match mechanism.
+but it uses an inefficient custom matching mechanism.
 
 This also applies to the standard functions that recurse over =positive=
 (see [[Don't use functions that recurse over positive]]).
 
 * Caveats
-** Lazyness
+** Laziness
 Rocq is a curried language,
-and it doesn't have the concept of 0-ary function.
-Hence the extracted code never contains =f/0= function references,
+and it doesn't have the concept of a zero-ary function.
+Hence, the extracted code never contains =f/0= function references,
 which are sometimes used in Erlang to represent thunks.
 
-To work around that, thunks must take a dummy argument of =unit= type.
+To work around that, thunks must take a dummy argument of type =unit=.
 
 * Efficiency guide
-** Avoid pattern-matching on natural numbers
+** Avoid pattern matching on natural numbers
 
 While Peano-style pattern matching on natural numbers is technically supported,
 it is extremely inefficient.
